@@ -1,0 +1,1 @@
+{"detail":[{"type":"string_type","loc":["body","workspace_id"],"msg":"Input should be a valid string","input":5},{"type":"bool_parsing","loc":["body","delete_files"],"msg":"Input should be a valid boolean, unable to interpret input","input":"maybe"}]}

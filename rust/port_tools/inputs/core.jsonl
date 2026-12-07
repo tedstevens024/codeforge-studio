@@ -1,0 +1,93 @@
+{"name": "a00-get_", "method": "GET", "path": "/"}
+{"name": "a01-get_engine-editor", "method": "GET", "path": "/engine-editor"}
+{"name": "a02-get_levels", "method": "GET", "path": "/levels"}
+{"name": "a03-get_api_health", "method": "GET", "path": "/api/health"}
+{"name": "a04-get_api_ai_slot", "method": "GET", "path": "/api/ai/slot"}
+{"name": "a05-get_api_ai_howto", "method": "GET", "path": "/api/ai/howto"}
+{"name": "a06-get_api_ai_memory", "method": "GET", "path": "/api/ai/memory"}
+{"name": "a07-get_api_ai_failures", "method": "GET", "path": "/api/ai/failures"}
+{"name": "a08-get_api_ai_settings", "method": "GET", "path": "/api/ai/settings"}
+{"name": "a09-get_api_projects", "method": "GET", "path": "/api/projects"}
+{"name": "a10-get_api_assets", "method": "GET", "path": "/api/assets"}
+{"name": "a11-get_api_scene_list", "method": "GET", "path": "/api/scene/list"}
+{"name": "a12-get_api_levels", "method": "GET", "path": "/api/levels"}
+{"name": "a13-get_api_levels_schema", "method": "GET", "path": "/api/levels/schema"}
+{"name": "a14-get_api_levels_catalog", "method": "GET", "path": "/api/levels/catalog"}
+{"name": "a15-get_api_levels_sources", "method": "GET", "path": "/api/levels/sources"}
+{"name": "a16-get_api_levels_copilot_lessons", "method": "GET", "path": "/api/levels/copilot/lessons"}
+{"name": "a17-get_api_clips", "method": "GET", "path": "/api/clips"}
+{"name": "a18-get_api_library_search_q_crate", "method": "GET", "path": "/api/library/search?q=crate"}
+{"name": "a19-get_api_library_duplicates", "method": "GET", "path": "/api/library/duplicates"}
+{"name": "a20-get_api_library_superseded", "method": "GET", "path": "/api/library/superseded"}
+{"name": "a21-get_api_jobs", "method": "GET", "path": "/api/jobs"}
+{"name": "a22-get_api_skybox_presets", "method": "GET", "path": "/api/skybox/presets"}
+{"name": "a23-get_api_texture_presets", "method": "GET", "path": "/api/texture/presets"}
+{"name": "a24-get_api_engine_status", "method": "GET", "path": "/api/engine/status"}
+{"name": "a25-get_api_engine_scene_default_scene.json", "method": "GET", "path": "/api/engine/scene/default_scene.json"}
+{"name": "a26-get_api_engine_scene_missing.json", "method": "GET", "path": "/api/engine/scene/missing.json"}
+{"name": "a27-get_api_engine_lua_game_rules.lua", "method": "GET", "path": "/api/engine/lua/game_rules.lua"}
+{"name": "a28-get_api_engine_wgsl_energy_shield.wgsl", "method": "GET", "path": "/api/engine/wgsl/energy_shield.wgsl"}
+{"name": "a29-get_api_engine_prefabs", "method": "GET", "path": "/api/engine/prefabs"}
+{"name": "a30-get_api_engine_assets3d", "method": "GET", "path": "/api/engine/assets3d"}
+{"name": "a31-get_api_engine_update-status", "method": "GET", "path": "/api/engine/update-status"}
+{"name": "a32-get_api_workspaces", "method": "GET", "path": "/api/workspaces"}
+{"name": "a33-get_static_index.html", "method": "GET", "path": "/static/index.html"}
+{"name": "a34-get_static_js_engine_editor_3d.js", "method": "GET", "path": "/static/js/engine_editor_3d.js"}
+{"name": "a35-get_no_such_route", "method": "GET", "path": "/no/such/route"}
+{"name": "a36-get_api_no-such-api", "method": "GET", "path": "/api/no-such-api"}
+{"name": "w01-create", "method": "POST", "path": "/api/workspaces/create", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"Test World\", \"description\": \"made by the recording\"}"}
+{"name": "w02-create-again", "method": "POST", "path": "/api/workspaces/create", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"Test World\"}"}
+{"name": "w03-create-unicode", "method": "POST", "path": "/api/workspaces/create", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"  Zombie Caf\\u00e9 \\u2014 Night  \"}"}
+{"name": "w04-create-empty", "method": "POST", "path": "/api/workspaces/create", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"   \"}"}
+{"name": "w05-create-missing", "method": "POST", "path": "/api/workspaces/create", "headers": {"Content-Type": "application/json"}, "body": "{}"}
+{"name": "w06-create-badtype", "method": "POST", "path": "/api/workspaces/create", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": 5}"}
+{"name": "w07-create-badjson", "method": "POST", "path": "/api/workspaces/create", "headers": {"Content-Type": "application/json"}, "body": "{bad"}
+{"name": "w08-rename", "method": "POST", "path": "/api/workspaces/rename", "headers": {"Content-Type": "application/json"}, "body": "{\"workspace_id\": \"test_world\", \"new_name\": \"Renamed World\"}"}
+{"name": "w09-rename-missing", "method": "POST", "path": "/api/workspaces/rename", "headers": {"Content-Type": "application/json"}, "body": "{\"workspace_id\": \"nope\", \"new_name\": \"x\"}"}
+{"name": "w10-rename-empty", "method": "POST", "path": "/api/workspaces/rename", "headers": {"Content-Type": "application/json"}, "body": "{\"workspace_id\": \"demo\", \"new_name\": \"\"}"}
+{"name": "w11-select-demo", "method": "POST", "path": "/api/workspaces/select", "headers": {"Content-Type": "application/json"}, "body": "{\"workspace_id\": \"demo\"}"}
+{"name": "w12-list-after-select", "method": "GET", "path": "/api/workspaces"}
+{"name": "w13-select-nope", "method": "POST", "path": "/api/workspaces/select", "headers": {"Content-Type": "application/json"}, "body": "{\"workspace_id\": \"nope\"}"}
+{"name": "w14-remove-default", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body": "{\"workspace_id\": \"default\"}"}
+{"name": "w15-remove-test", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body": "{\"workspace_id\": \"test_world\", \"delete_files\": true}"}
+{"name": "w16-remove-keepfiles", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body": "{\"workspace_id\": \"test_world_2\"}"}
+{"name": "w17-remove-missing", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body": "{\"workspace_id\": \"test_world\"}"}
+{"name": "w18-list-final", "method": "GET", "path": "/api/workspaces"}
+{"name": "x00-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "text/plain"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ4In0="}
+{"name": "x01-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "WzEsMl0="}
+{"name": "x02-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "bnVsbA=="}
+{"name": "x03-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": ""}
+{"name": "x04-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "ICA="}
+{"name": "x05-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "InN0ciI="}
+{"name": "x06-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImRlbGV0ZV9maWxlcyI6InllcyJ9"}
+{"name": "x07-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImRlbGV0ZV9maWxlcyI6Im1heWJlIn0="}
+{"name": "x08-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImRlbGV0ZV9maWxlcyI6Mn0="}
+{"name": "x09-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImRlbGV0ZV9maWxlcyI6WzFdfQ=="}
+{"name": "x10-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImRlbGV0ZV9maWxlcyI6MS4wfQ=="}
+{"name": "x11-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImRlbGV0ZV9maWxlcyI6MC41fQ=="}
+{"name": "x12-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImRlbGV0ZV9maWxlcyI6bnVsbH0="}
+{"name": "x13-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImRlbGV0ZV9maWxlcyI6IiAgVFJVRSAifQ=="}
+{"name": "x14-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImRlbGV0ZV9maWxlcyI6Ik9GRiJ9"}
+{"name": "x15-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "77u/eyJ3b3Jrc3BhY2VfaWQiOiJ6eiJ9"}
+{"name": "x16-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiL/In0="}
+{"name": "x17-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsfQ=="}
+{"name": "x18-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJhIjoxfSB4"}
+{"name": "x19-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6elx4In0="}
+{"name": "x20-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJhCmIifQ=="}
+{"name": "x21-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJh"}
+{"name": "x22-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiICJhIn0="}
+{"name": "x23-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOnRydX0="}
+{"name": "x24-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJcdTEyIn0="}
+{"name": "x25-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiBOYU59"}
+{"name": "x26-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsIngiOk5hTn0="}
+{"name": "x27-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJcdWQ4MDAifQ=="}
+{"name": "x28-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/vnd.api+json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiJ9"}
+{"name": "x29-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json; charset=utf-8"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiIsImV4dHJhIjoxfQ=="}
+{"name": "x30-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "APPLICATION/JSON"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiJ9"}
+{"name": "x31-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "multipart/form-data"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiJ6eiJ9"}
+{"name": "x32-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOjUsImRlbGV0ZV9maWxlcyI6Im1heWJlIn0="}
+{"name": "x33-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "e30="}
+{"name": "x34-remove-body", "method": "POST", "path": "/api/workspaces/remove", "headers": {"Content-Type": "application/json"}, "body_base64": "eyJ3b3Jrc3BhY2VfaWQiOiLDqeKAlCJ9"}
+{"name": "x90-create-ctrl", "method": "POST", "path": "/api/workspaces/create", "headers": {"Content-Type": "application/json"}, "body": "{\"name\":\"\\u00e9\\u0000x\",\"description\":\"  d  \"}"}
+{"name": "x91-noctype", "method": "POST", "path": "/api/workspaces/select", "body": "{\"workspace_id\":\"demo\"}"}
+{"name": "x92-list", "method": "GET", "path": "/api/workspaces"}

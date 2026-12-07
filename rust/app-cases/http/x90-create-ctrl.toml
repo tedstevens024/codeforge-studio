@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/workspaces/create"
+body = '{"name":"\u00e9\u0000x","description":"  d  "}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

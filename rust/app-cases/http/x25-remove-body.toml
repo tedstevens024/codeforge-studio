@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/workspaces/remove"
+body_base64 = "eyJ3b3Jrc3BhY2VfaWQiOiBOYU59"
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 500
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

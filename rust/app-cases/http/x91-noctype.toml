@@ -1,0 +1,11 @@
+[request]
+method = "POST"
+path = "/api/workspaces/select"
+body = '{"workspace_id":"demo"}'
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

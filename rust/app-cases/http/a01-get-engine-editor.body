@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24'>⚡</text></svg>" />
+  <title>CodeForge Engine — 3D Scene Editor (Rust + Bevy 0.20 + Rapier3D + Lua 5.5 + WGSL)</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/static/vendor/three/build/three.module.js",
+      "three/addons/": "/static/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b0f19; --panel: #111827; --panel2: #161f31; --border: #263248;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #8b5cf6; --green: #22c55e; --red: #ef4444; --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, sans-serif; font-size: 12px; }
+    .app { display: grid; grid-template-rows: 42px 1fr 205px; height: 100vh; }
+    .topbar { display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #0f1626; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+    .main { display: grid; grid-template-columns: 260px 1fr 310px; min-height: 0; }
+    .dock { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+    .dock-right { border-right: none; border-left: 1px solid var(--border); }
+    .dock-hdr { padding: 7px 10px; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--panel2); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .dock-body { flex: 1; overflow-y: auto; padding: 8px; }
+    .vp-wrap { position: relative; background: #070b14; overflow: hidden; }
+    #vp-canvas { width: 100%; height: 100%; display: block; }
+    .vp-hud { position: absolute; top: 8px; left: 8px; background: rgba(11,15,25,0.82); border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font-size: 11px; color: #cbd5e1; pointer-events: none; display: flex; gap: 10px; }
+    .vp-status { position: absolute; bottom: 8px; left: 8px; background: rgba(11,15,25,0.86); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 11px; color: #4ade80; pointer-events: none; }
+    .bottom-dock { background: var(--panel); border-top: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+    .btabs { display: flex; gap: 4px; padding: 4px 8px; background: var(--panel2); border-bottom: 1px solid var(--border); align-items: center; }
+    .bbody { flex: 1; overflow-y: auto; padding: 8px; min-height: 0; }
+    .btn { background: #1e293b; color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4px 8px; font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .btn:hover { background: #273549; }
+    .btn.active, .btn-purple { background: var(--accent); border-color: #a78bfa; color: #fff; }
+    .btn-green { background: #16a34a; border-color: #22c55e; color: #fff; }
+    .btn-red { background: #dc2626; border-color: #ef4444; color: #fff; }
+    select, input[type="text"], input[type="number"] { background: #0b1120; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px; font-size: 11px; }
+    input[type="color"] { background: none; border: 1px solid var(--border); border-radius: 4px; height: 22px; width: 34px; padding: 0; cursor: pointer; }
+    .tree-item { display: flex; align-items: center; gap: 5px; padding: 4px 6px; border-radius: 5px; cursor: pointer; border: 1px solid transparent; margin-bottom: 2px; }
+    .tree-item:hover { background: rgba(255,255,255,0.04); }
+    .tree-item.sel { background: rgba(139,92,246,0.25); border-color: #a78bfa; }
+    .sec { border: 1px solid var(--border); border-radius: 6px; padding: 7px; margin-bottom: 8px; background: rgba(255,255,255,0.02); }
+    .sec-t { font-size: 11px; font-weight: 700; color: var(--cyan); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+    .lbl { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--muted); }
+    .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+    .asset-tile { border: 1px solid var(--border); border-radius: 6px; padding: 5px; background: #0b1120; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+    .asset-tile:hover { border-color: var(--accent); }
+    .asset-tile img { width: 100%; height: 64px; object-fit: cover; border-radius: 4px; background: #070b14; }
+    textarea.code { width: 100%; height: 115px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; background: #070b14; color: #e2e8f0; border: 1px solid var(--border); border-radius: 5px; padding: 6px; resize: none; }
+    .add-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP FYROX-STYLE TOOLBAR -->
+  <header class="topbar">
+    <a href="/" class="btn" style="text-decoration:none;">← Studio</a>
+    <strong style="color:#a78bfa;font-size:13px;">⚡ CodeForge Engine Editor</strong>
+    <select id="ed-ws-sel" title="Switch Active Project Workspace (Isolated Asset & Scene Folders)"></select>
+    <div class="sep"></div>
+    <select id="ed-scene-sel"></select>
+    <button class="btn" id="ed-new-scene" title="Create New Scene">+ New</button>
+    <button class="btn btn-green" id="ed-save-btn" title="Save Scene (Ctrl+S)">💾 Save</button>
+    <button class="btn" id="ed-import-map" title="Import CodeForge Map Maker Level">🗺 Import Map</button>
+    <div class="sep"></div>
+    <button class="btn active" id="gizmo-translate" title="Move Tool (W)">✥ Move (W)</button>
+    <button class="btn" id="gizmo-rotate" title="Rotate Tool (E)">⟳ Rotate (E)</button>
+    <button class="btn" id="gizmo-scale" title="Scale Tool (R)">⤢ Scale (R)</button>
+    <button class="btn" id="gizmo-space" title="Toggle World / Local Space (X)">🌐 World</button>
+    <select id="gizmo-snap" title="Grid Snap (G)">
+      <option value="0">Snap: Off</option>
+      <option value="0.25">Snap: 0.25m</option>
+      <option value="0.5" selected>Snap: 0.5m</option>
+      <option value="1">Snap: 1.0m</option>
+    </select>
+    <div class="sep"></div>
+    <button class="btn" id="ed-undo" title="Undo (Ctrl+Z)">↶</button>
+    <button class="btn" id="ed-redo" title="Redo (Ctrl+Y)">↷</button>
+    <button class="btn" id="ed-dup" title="Duplicate Selected (Ctrl+D)">⧉ Dup</button>
+    <button class="btn btn-red" id="ed-del" title="Delete Selected (Del)">🗑</button>
+    <button class="btn" id="ed-focus" title="Focus Camera (F)">🎯 Focus</button>
+    <div class="sep"></div>
+    <button class="btn active" id="ed-toggle-colliders" title="Show Rapier3D Colliders (C)">🟩 Colliders</button>
+    <button class="btn" id="ed-toggle-wire" title="Wireframe Shading (Z)">🕸 Wire</button>
+    <button class="btn active" id="ed-toggle-nav" title="Show NavMesh Waypoints (N)">🧭 Nav</button>
+    <select id="ed-cam-view" title="Camera Preset">
+      <option value="persp">🎥 Perspective</option>
+      <option value="top">⬆ Top</option>
+      <option value="front">➡ Front</option>
+      <option value="side">⬅ Side</option>
+    </select>
+    <div style="margin-left:auto;display:flex;gap:6px;">
+      <button class="btn" id="ed-export-game" title="Export Standalone Playable Game Folder (exe + scenes + Lua + WGSL)">📦 Export Game</button>
+      <button class="btn" id="ed-export-web" title="Export a browser version (three.js + Lua in WebAssembly) for itch.io, GitHub Pages or any web host, and open it">🌐 Export Web</button>
+      <button class="btn" id="ed-self-test" title="Run Headless Bevy+Rapier+Lua+WGSL Check">🧪 Self-Test</button>
+      <button class="btn btn-green" id="ed-play-native" title="Launch Native Rust + Bevy 0.20 + Rapier3D + Lua 5.5 Window">▶ Play Native</button>
+      <button class="btn btn-red" id="ed-stop-native" title="Stop Native Engine">⏹</button>
+    </div>
+  </header>
+
+  <!-- CENTER 3-PANE WORKSPACE -->
+  <div class="main">
+    <!-- LEFT DOCK: SCENE GRAPH & PREFABS -->
+    <aside class="dock">
+      <div class="dock-hdr">
+        <span>🌳 Scene Graph</span>
+        <span id="ed-ent-count" style="color:var(--cyan);">0</span>
+      </div>
+      <div class="dock-body">
+        <input id="ed-tree-search" type="text" placeholder="Filter entities..." style="width:100%;margin-bottom:6px;" />
+        <div class="add-grid">
+          <button class="btn" data-add="box">+ Box</button>
+          <button class="btn" data-add="sphere">+ Sphere</button>
+          <button class="btn" data-add="cylinder">+ Cyl</button>
+          <button class="btn" data-add="capsule">+ Capsule</button>
+          <button class="btn" data-add="point_light">+ 💡 Pt</button>
+          <button class="btn" data-add="spot_light">+ 🔦 Spot</button>
+          <button class="btn" data-add="trigger">+ 🚧 Trigger</button>
+          <button class="btn" data-add="audio_source">+ 🔊 Audio</button>
+          <button class="btn" data-add="sprite_2d">+ 🖼 2D</button>
+          <button class="btn" data-add="ragdoll">+ 🦴 Ragdoll</button>
+          <button class="btn" data-add="nav">+ 🧭 Nav</button>
+        </div>
+        <div id="ed-tree-list"></div>
+
+        <div class="sec" style="margin-top:10px;">
+          <div class="sec-t">
+            <span>🧩 Prefabs</span>
+            <button class="btn" id="ed-save-prefab" style="padding:1px 6px;">+ Save Sel</button>
+          </div>
+          <div id="ed-prefab-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER 3D VIEWPORT -->
+    <main class="vp-wrap">
+      <canvas id="vp-canvas"></canvas>
+      <div class="vp-hud" id="vp-hud">
+        <span>Bevy 0.20 + Rapier3D 0.37 + Lua 5.5 + WGSL</span>
+        <span id="hud-stats">0 tris</span>
+        <span id="hud-sel">No selection</span>
+      </div>
+      <div class="vp-status" id="ed-status">Ready</div>
+    </main>
+
+    <!-- RIGHT DOCK: COMPONENT INSPECTOR & ENVIRONMENT -->
+    <aside class="dock dock-right">
+      <div class="dock-hdr">
+        <span>🔧 Inspector</span>
+        <span style="font-size:10px;">Bevy ECS / Rapier3D</span>
+      </div>
+      <div class="dock-body">
+        <div id="ed-inspector">
+          <div style="color:var(--muted);padding:8px;">Click any entity in the 3D viewport or Scene Graph to inspect Transform, PBR Material, Rapier3D Physics, and WGSL Shader.</div>
+        </div>
+
+        <div class="sec" style="margin-top:10px;">
+          <div class="sec-t"><span>🌍 World Environment, Fog &amp; Lighting</span></div>
+          <div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
+            <button class="btn" data-lpreset="noon" style="padding:2px 6px;">☀ Noon</button>
+            <button class="btn" data-lpreset="sunset" style="padding:2px 6px;">🌇 Sunset</button>
+            <button class="btn" data-lpreset="cyber" style="padding:2px 6px;">🌃 Cyber</button>
+            <button class="btn" data-lpreset="horror" style="padding:2px 6px;">🌫 Horror</button>
+          </div>
+          <div class="grid2">
+            <label class="lbl">Gravity Y <input id="env-grav-y" type="number" step="0.5" value="-9.81" /></label>
+            <label class="lbl">Ambient <input id="env-ambient" type="number" step="0.05" min="0" max="2" value="0.45" /></label>
+            <label class="lbl">Sky Color <input id="env-sky" type="color" value="#121a29" /></label>
+            <label class="lbl">Fog Color <input id="env-fog-col" type="color" value="#121a29" /></label>
+            <label class="lbl">Fog Density <input id="env-fog-den" type="number" step="0.005" min="0" max="0.2" value="0" /></label>
+            <label class="lbl" title="Low = no AA; Medium = FXAA; High = SMAA + SSAO; Ultra = TAA + SSAO + sharpening">Graphics Quality
+              <select id="env-quality"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-purple" id="env-apply-btn" style="width:100%;">Apply Env</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM DOCK: ASSET BROWSER, LUA 5.5, WGSL, UPDATER -->
+  <section class="bottom-dock">
+    <div class="btabs">
+      <button class="btn active" data-btab="assets">📦 3D Assets</button>
+      <button class="btn" data-btab="terrain">🏔 Terrain Sculpt</button>
+      <button class="btn" data-btab="absm">🕸 Anim Graph (ABSM)</button>
+      <button class="btn" data-btab="lua">🌙 Lua 5.5</button>
+      <button class="btn" data-btab="wgsl">🎨 WGSL</button>
+      <button class="btn" data-btab="updates">🔄 Updates</button>
+      <span style="margin-left:auto;font-size:11px;color:var(--muted);">W Move · E Rotate · R Scale · C Colliders · Ctrl+D Dup · Ctrl+Z/Y · Ctrl+S</span>
+    </div>
+
+    <div class="bbody" id="btab-assets">
+      <div class="asset-grid" id="ed-asset-grid">Loading CodeForge 3D Library...</div>
+    </div>
+
+    <div class="bbody" id="btab-terrain" style="display:none;">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+        <button class="btn btn-green" id="terr-gen-hills">⛰ Generate Rolling Hills</button>
+        <button class="btn" id="terr-flat">▭ Flat Terrain</button>
+        <button class="btn btn-purple" id="terr-brush-raise">▲ Raise Brush</button>
+        <button class="btn" id="terr-brush-lower">▼ Lower Brush</button>
+        <button class="btn" id="terr-brush-smooth">〰 Smooth</button>
+        <button class="btn" id="terr-brush-off">✕ Stop Sculpt</button>
+        <label style="font-size:11px;">Radius <input id="terr-radius" type="range" min="2" max="14" value="6" style="width:70px;vertical-align:middle;" /></label>
+        <label style="font-size:11px;">Strength <input id="terr-strength" type="range" min="1" max="10" value="4" style="width:70px;vertical-align:middle;" /></label>
+        <button class="btn btn-red" id="terr-clear" style="margin-left:auto;">🗑 Remove Terrain</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);">Select Raise/Lower/Smooth and click directly on the 3D terrain mesh to sculpt hills &amp; valleys. Automatically generates a real Rapier3D HeightField collider + grass/rock/snow elevation splatting in the native Rust engine!</div>
+    </div>
+
+    <div class="bbody" id="btab-absm" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 220px;gap:8px;height:100%;">
+        <div style="border:1px solid var(--border);border-radius:6px;padding:6px;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b style="color:var(--cyan);">States</b><button class="btn" id="absm-add-state" style="padding:1px 6px;">+ State</button></div>
+          <div id="absm-states" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:6px;padding:6px;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b style="color:var(--cyan);">Transitions (Blend Time)</b><button class="btn" id="absm-add-trans" style="padding:1px 6px;">+ Rule</button></div>
+          <div id="absm-trans" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:6px;padding:6px;">
+          <b style="color:var(--cyan);">Live Blend Preview</b>
+          <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
+            <label class="lbl">Speed: <span id="absm-spd-val">0.0</span><input id="absm-param-speed" type="range" min="0" max="10" step="0.5" value="0" /></label>
+            <label style="display:flex;align-items:center;gap:5px;"><input id="absm-param-fire" type="checkbox" /> Firing</label>
+            <div id="absm-active-state" style="padding:5px;border-radius:5px;background:rgba(139,92,246,0.2);border:1px solid #a78bfa;font-weight:700;text-align:center;">Active: Idle</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bbody" id="btab-lua" style="display:none;">
+      <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <select id="ed-lua-sel"></select>
+        <input id="ed-lua-ai" type="text" placeholder="✨ Ask Local AI to write Lua 5.5 gameplay code..." style="flex:1;" />
+        <button class="btn btn-purple" id="ed-lua-ai-btn">✨ AI Write Lua</button>
+        <button class="btn btn-green" id="ed-lua-save-btn">💾 Save &amp; Validate</button>
+      </div>
+      <textarea id="ed-lua-code" class="code"></textarea>
+    </div>
+
+    <div class="bbody" id="btab-wgsl" style="display:none;">
+      <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <select id="ed-wgsl-sel"></select>
+        <input id="ed-wgsl-ai" type="text" placeholder="✨ Ask Local AI to write a WGSL shader..." style="flex:1;" />
+        <button class="btn btn-purple" id="ed-wgsl-ai-btn">✨ AI Write WGSL</button>
+        <button class="btn btn-green" id="ed-wgsl-save-btn">💾 Save &amp; Validate (naga)</button>
+      </div>
+      <textarea id="ed-wgsl-code" class="code"></textarea>
+    </div>
+
+    <div class="bbody" id="btab-updates" style="display:none;">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+        <button class="btn" id="ed-upd-check">🔍 Check Crates.io Updates</button>
+        <button class="btn btn-green" id="ed-upd-run">⬆ Update &amp; Rebuild Native Binaries</button>
+        <label style="display:flex;align-items:center;gap:4px;"><input id="ed-upd-auto" type="checkbox" checked /> Auto-check on open</label>
+      </div>
+      <div id="ed-upd-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;"></div>
+    </div>
+  </section>
+</div>
+<script type="module" src="/static/js/engine_editor_3d.js?v=20261207a"></script>
+</body>
+</html>

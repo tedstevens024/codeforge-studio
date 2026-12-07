@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/workspaces/remove"
+body = '{"workspace_id": "test_world", "delete_files": true}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

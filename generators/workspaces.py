@@ -43,7 +43,7 @@ def _default_registry() -> Dict[str, Any]:
                 "id": "default",
                 "name": "Default Studio",
                 "description": "Primary CodeForge workspace (output/, levels/, engine/)",
-                "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "created_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time())),
                 "builtin": True,
             }
         },
@@ -220,7 +220,7 @@ def create_workspace(name: str, description: str = "") -> Dict[str, Any]:
         "id": wid,
         "name": clean_name,
         "description": (description or "").strip(),
-        "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "created_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time())),
         "builtin": False,
     }
     reg["active_workspace"] = wid

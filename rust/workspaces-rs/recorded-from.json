@@ -1,0 +1,27 @@
+{
+  "unit": "generators/workspaces.py",
+  "files": 1,
+  "fingerprint": "9d32bd35f0841c06",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 1152,
+  "cases_hash": "814a655b756d0cad",
+  "coverage": {
+    "lines": 199,
+    "reached": 177,
+    "files": [
+      {
+        "file": "generators/workspaces.py",
+        "lines": 199,
+        "reached": 177,
+        "missed": "39-47, 55-57, 61, 63, 65-66, 80-82, 84, 239, 258"
+      }
+    ]
+  },
+  "generated": 1152,
+  "dropped": 0,
+  "inapplicable": 0
+}

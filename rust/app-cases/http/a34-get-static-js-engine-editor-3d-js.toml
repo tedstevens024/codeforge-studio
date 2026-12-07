@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/static/js/engine_editor_3d.js"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+accept-ranges = "bytes"
+cache-control = "no-store, must-revalidate"
+content-type = "text/javascript; charset=utf-8"
+etag = "[..]"
+last-modified = "[..]"

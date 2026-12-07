@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/workspaces/select"
+body = '{"workspace_id": "nope"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

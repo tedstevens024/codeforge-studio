@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/workspaces/rename"
+body = '{"workspace_id": "test_world", "new_name": "Renamed World"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

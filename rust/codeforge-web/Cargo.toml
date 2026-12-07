@@ -1,0 +1,13 @@
+[package]
+name = "codeforge-web"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "What FastAPI, Starlette, pydantic and Python's json module do for CodeForge's server, byte for byte: body parsing, JSON errors, validation errors, JSON responses"
+
+[dependencies]
+axum = "0.8"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f172a'/><path d='M18 4L8 18h7l-1 10 10-14h-7z' fill='%2338bdf8'/></svg>" />
+  <title>CodeForge Studio Pro — All-in-One 2D/3D/Audio Generation, Rigging &amp; Animation</title>
+  <link rel="stylesheet" href="/static/css/studio.css?v=20261205a" />
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <span class="brand-title">⚡ CodeForge Studio</span>
+      <input type="hidden" id="project-select" value="all" />
+      <div class="pill-status" id="ai-pill" onclick="checkAI()" style="cursor:pointer;" title="Click to refresh the local AI status"><span class="dot"></span><span id="ai-status-text">Checking AI...</span></div>
+      <div class="pill-status" id="slot-pill" title="Live local LLM Slot 0 status"><span class="dot"></span><span id="slot-status-text">Slot: —</span></div>
+      <div class="pill-status" id="blender-pill"><span class="dot"></span><span id="blender-status-text">Blender</span></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-generate-btn" onclick="switchTab('generate')" title="Make new assets">✨ Generate</button>
+      <button class="tab-btn" id="tab-rig-btn" onclick="switchTab('rig')" title="Add or edit a skeleton">🦴 Rig (Bones)</button>
+      <button class="tab-btn" id="tab-animate-btn" onclick="switchTab('animate')" title="Add animation clips to the selected asset">🎬 Animate</button>
+      <button class="tab-btn" id="tab-code-btn" onclick="switchTab('code')" title="Write or edit generator code by hand">💻 Code Lab</button>
+      <button class="tab-btn" id="tab-engine-btn" onclick="switchTab('engine')" title="Unified Rust + Bevy ECS + Rapier3D Physics + Lua 5.4 + WGSL Game Engine">⚡ Engine</button>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-secondary btn-sm" id="global-undo-btn" onclick="globalUndo()" title="Undo last change (Ctrl+Z)">↶</button>
+      <button class="btn btn-secondary btn-sm" id="global-redo-btn" onclick="globalRedo()" title="Redo (Ctrl+Y / Ctrl+Shift+Z)">↷</button>
+      <button class="btn btn-purple btn-sm" onclick="window.open('/engine-editor','_blank')" title="Open Full-Screen Fyrox+Bevy 3D Scene Editor (Terrain, Rapier3D, Lua 5.5, WGSL)">🚀 3D Editor</button>
+      <button class="btn btn-secondary btn-sm" onclick="window.open('/levels','_blank')" title="Map Maker: build and play levels and zombie maps with your assets">🗺 Map Maker</button>
+      <details class="tools-menu" style="position:relative;display:inline-block;">
+        <summary class="btn btn-secondary btn-sm" style="list-style:none;cursor:pointer;">🛠 Tools ▾</summary>
+        <div style="position:absolute;right:0;top:calc(100% + 4px);z-index:999;min-width:210px;background:#111827;border:1px solid #334155;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 30px rgba(0,0,0,0.6);">
+          <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;openModal('forge-modal')">🧬 Character Forge</button>
+          <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;openSkyboxCreator()">🌌 360° Skybox Creator</button>
+          <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;openTextureCreator()">🧱 HD PBR Texture Creator</button>
+          <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;openAssetCompare()">⚖ Compare Assets</button>
+          <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;openModal('style-modal')">🎨 Style Bible Lock</button>
+          <hr style="border:none;border-top:1px solid #263248;margin:2px 0;" />
+          <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;downloadProjectBackup()">💾 Backup Project ZIP</button>
+          <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;openDiagnosticsModal()">🩺 Studio Diagnostics</button>
+          <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;startTour()">🎓 Guided Tour</button>
+        </div>
+      </details>
+      <button class="btn btn-secondary btn-sm" onclick="openModal('ai-modal')" title="Configure Local AI Model">⚙ AI</button>
+      <button class="btn btn-green btn-sm" onclick="toggleChatDrawer()">💬 AI Copilot</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Sidebar: Searchable / Filterable Gallery -->
+    <aside class="sidebar">
+      <div class="gallery-top">
+        <div style="display:flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid #4c1d95;background:rgba(139,92,246,0.12);border-radius:6px;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:700;color:#c4b5fd;" title="Active Workspace">🗂</span>
+          <select id="sidebar-ws-select" onchange="switchWorkspace(this.value)" title="Switch Isolated Project Workspace" style="flex:1;min-width:0;font-size:11px;"></select>
+          <button class="btn btn-green btn-sm" type="button" onclick="quickCreateWorkspace()" title="Create New Workspace" style="padding:2px 7px;font-weight:700;">+</button>
+          <button class="btn btn-danger btn-sm" type="button" onclick="quickDeleteWorkspace()" title="Delete Active Workspace" style="padding:2px 7px;font-weight:700;">−</button>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="openWorkspaceModal()" title="Rename &amp; Manage All Workspaces" style="padding:2px 6px;">✏</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+          <span class="section-title" style="margin:0;">Assets (<span id="gallery-count">0</span>)</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;" title="Upload your own 2D image to rig and animate">⬆ Upload<input type="file" accept="image/*" style="display:none;" onchange="uploadSprite(this)" /></label>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;" title="Import a .codeforge recipe or manifest">📥 Import<input type="file" accept=".codeforge,.json" style="display:none;" onchange="importRecipe(this)" /></label>
+            <button class="btn btn-secondary btn-sm" onclick="downloadBatchZip()" title="Download all visible assets as ZIP">📦 ZIP</button>
+          </div>
+        </div>
+        <input id="gallery-search" type="text" placeholder="Search assets or tags..." oninput="renderGallery()" style="width:100%;" />
+        <div class="pill-group" id="gallery-filters">
+          <button class="pill active" onclick="setFilter('all', this)">All</button>
+          <button class="pill" onclick="setFilter('model_3d', this)">3D</button>
+          <button class="pill" onclick="setFilter('sprite_2d', this)">2D</button>
+          <button class="pill" onclick="setFilter('texture_2d', this)">PBR</button>
+          <button class="pill" onclick="setFilter('audio_sfx', this)">SFX</button>
+          <button class="pill" onclick="setFilter('fav', this)" title="Favourites">★ Fav</button>
+          <button class="pill" onclick="setFilter('rigged', this)" title="Rigged Assets">🦴 Rig</button>
+          <button class="pill" onclick="setFilter('animated', this)" title="Animated Assets">🎬 Anim</button>
+          <button class="pill" onclick="runCleanLibrary()" title="Remove Broken / Empty Folders">🧹</button>
+          <button class="pill" id="open-archive-btn" onclick="openArchiveModal()" title="Archive Superseded / Duplicate Test Builds">🗄️</button>
+        </div>
+      </div>
+      <div class="gallery-list" id="gallery-list"></div>
+    </aside>
+    <div class="pane-splitter" id="splitter-left" title="Drag to resize"></div>
+
+    <!-- Center Stage -->
+    <main class="main-stage">
+      <!-- TAB 1: GENERATE (4 Clear Modes: 2D | 3D | Tileset | Audio) -->
+      <div class="tab-panel active" id="panel-generate">
+        <div class="stage-card">
+          <div class="controls-row" style="padding-bottom:6px;border-bottom:1px solid var(--border);">
+            <button class="btn btn-secondary btn-sm" id="gen-cat-2d" onclick="setGenCategory('2d')">🖼 2D</button>
+            <button class="btn btn-sm" id="gen-cat-3d" onclick="setGenCategory('3d')">🧊 3D</button>
+            <button class="btn btn-secondary btn-sm" id="gen-cat-tileset" onclick="setGenCategory('tileset')">🗺 Tileset</button>
+            <button class="btn btn-secondary btn-sm" id="gen-cat-audio" onclick="setGenCategory('audio')">🔊 Audio</button>
+            <button class="btn btn-purple btn-sm" id="open-adv-edit-btn" onclick="window.AdvEdit && window.AdvEdit.open()" title="Open full 2D Paint / 3D Part Studio to edit or refine any asset by hand">🎨 Advanced Edit</button>
+            <button class="btn btn-secondary btn-sm" onclick="window.AdvEdit && window.AdvEdit.createBlank('2d')" title="Start a blank 2D canvas from scratch">+ Blank 2D</button>
+            <button class="btn btn-secondary btn-sm" onclick="window.AdvEdit && window.AdvEdit.createBlank('3d')" title="Start a blank 3D model from scratch">+ Blank 3D</button>
+            <span id="gen-cat-hint" style="margin-left:auto;font-size:11px;color:var(--muted);">3D Models, Characters, Weapons &amp; Vehicles (.glb)</span>
+          </div>
+          <div class="prompt-bar">
+            <input id="prompt-input" type="text" placeholder="Describe a 3D model... e.g. 'weathered PS2 muscle car', 'tactical shotgun', 'zombie brute'" />
+            <button class="btn" id="gen-btn" onclick="generatePrompt()">✨ Generate</button>
+          </div>
+          <div class="chips" id="gen-example-chips"></div>
+          <div class="controls-row" id="gen-row-main">
+            <label>Engine:
+              <select id="gen-engine">
+                <option value="tiel" id="gen-engine-ai-opt">🤖 Loaded AI Model (PS2/PS3 High-Detail)</option>
+                <option value="procedural">⚡ Instant Procedural</option>
+              </select>
+            </label>
+            <label id="gen-subtype-wrap" style="display:none;">2D Type:
+              <select id="mode-select">
+                <option value="model_3d" selected>3D Model (.glb)</option>
+                <option value="sprite_2d">2D Sprite / Icon</option>
+                <option value="layered_2d">2D Layered Character (Separate Limbs)</option>
+                <option value="texture_2d">2D Seamless PBR Texture</option>
+                <option value="vfx_2d">2D VFX Flipbook (Fire/Smoke/Portal)</option>
+              </select>
+            </label>
+            <label id="gen-size-wrap">Size:
+              <select id="res-select">
+                <option value="">Auto</option><option value="64">64</option><option value="128">128</option>
+                <option value="256">256</option><option value="512">512</option><option value="1024">1024</option>
+              </select>
+            </label>
+            <span id="gen-3d-opts" style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label><input type="checkbox" id="bake-pbr-chk" checked /> Bake PBR</label>
+              <label><input type="checkbox" id="ps2-retro-chk" checked /> PS2 Retro</label>
+              <label><input type="checkbox" id="lods-chk" /> Auto LODs</label>
+            </span>
+            <span id="gen-tileset-opts" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label title="Terrain material (or leave Auto and name it in the prompt)">Material:
+                <select id="gen-tile-biome">
+                  <option value="auto">Auto (from prompt)</option>
+                  <option value="forest">Grass</option>
+                  <option value="dirt">Dirt</option>
+                  <option value="dungeon">Stone / Dungeon</option>
+                  <option value="brick">Brick / Castle</option>
+                  <option value="desert">Sand / Desert</option>
+                  <option value="snow">Snow &amp; Ice</option>
+                  <option value="wood">Wood</option>
+                  <option value="sci_fi">Sci-Fi Metal</option>
+                  <option value="water">Water</option>
+                  <option value="lava">Lava</option>
+                </select>
+              </label>
+              <label title="Side view = platformer tiles with a top lip; Top-down = RPG / overworld tiles">View:
+                <select id="gen-tile-view">
+                  <option value="auto">Auto</option>
+                  <option value="side">Side (Platformer)</option>
+                  <option value="top">Top-Down (RPG)</option>
+                </select>
+              </label>
+              <label>Tile px:
+                <select id="gen-tile-px">
+                  <option value="32" selected>32px</option>
+                  <option value="64">64px</option>
+                </select>
+              </label>
+            </span>
+            <span id="gen-audio-opts" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label>Dur(s): <input id="gen-audio-dur" type="number" step="0.5" min="0.2" max="16" value="1.2" style="width:58px;" /></label>
+              <label><input type="checkbox" id="gen-audio-loop" /> Seamless Loop</label>
+            </span>
+            <label title="Auto-inspect generated preview with local multimodal Vision AI and refine once" style="font-size:11px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="gen-auto-vision" /> 👁 Vision Auto-Fix</label>
+          </div>
+          <div class="chips" id="gen-audio-chips" style="display:none;">
+            <span class="chips-label">Try:</span>
+            <span class="chip" onclick="useSfxPreset('heavy shotgun blast', 0.9, false)">💥 Shotgun Blast</span>
+            <span class="chip" onclick="useSfxPreset('tactical weapon reload click', 0.8, false)">🔧 Reload Click</span>
+            <span class="chip" onclick="useSfxPreset('scary zombie monster groan', 1.4, false)">🧟 Zombie Groan</span>
+            <span class="chip" onclick="useSfxPreset('boot footstep on gravel', 0.5, false)">🥾 Footstep</span>
+            <span class="chip" onclick="useSfxPreset('car engine revving aggressively', 1.8, true)">🚗 Car Engine</span>
+            <span class="chip" onclick="useSfxPreset('tire screech drifting on asphalt', 1.2, false)">🛞 Tire Screech</span>
+            <span class="chip" onclick="useSfxPreset('combat music dark PS2 drum and bass loop', 6.0, true)">🎵 Combat Music</span>
+            <span class="chip" onclick="useSfxPreset('synthwave retro arcade driving music loop', 6.0, true)">🎹 Synthwave Loop</span>
+            <span class="chip" onclick="useSfxPreset('heavy rain storm thunder ambient loop', 6.0, true)">🌧 Rain Ambience</span>
+          </div>
+          <div class="sub-prompts">
+            <div class="sub-prompt-box pos">
+              <label for="pos-prompt-input">+ Positive Prompt (Include)</label>
+              <input id="pos-prompt-input" type="text" placeholder="e.g. glowing green toxic eyes, rusty iron, gritty, tattered vest" />
+            </div>
+            <div class="sub-prompt-box neg">
+              <label for="neg-prompt-input">− Negative Prompt (Avoid)</label>
+              <input id="neg-prompt-input" type="text" placeholder="e.g. no blood, no neon, no cartoon colors, not clean" />
+            </div>
+          </div>
+          <details class="adv-drawer">
+            <summary><span>🔧 Refine Selected Asset, Vision Critique, Batch Packs &amp; Seed</span><span>▾</span></summary>
+            <div class="adv-body">
+              <div class="controls-row">
+                <input id="refine-input" type="text" placeholder="✨ Edit selected AI asset... e.g. 'make barrel longer and add red dot sight'" style="flex:1;min-width:200px;" />
+                <button class="btn btn-purple btn-sm" id="refine-btn" onclick="runRefine()">✨ Refine</button>
+                <button class="btn btn-warn btn-sm" id="vision-btn" onclick="runVisionCritique()">👁 Vision Critique</button>
+              </div>
+              <div class="controls-row">
+                <label>Batch Pack: <select id="batch-pack-select"></select></label>
+                <button class="btn btn-secondary btn-sm" id="batch-btn" onclick="runBatchPack()">📦 Generate Pack</button>
+                <button class="btn btn-secondary btn-sm" id="variants-btn" onclick="runVariantsBatch()">🎲 6 Variants</button>
+                <label style="margin-left:auto;">Seed: <input id="seed-input" type="number" placeholder="Auto" style="width:74px;" /></label>
+                <button class="btn btn-secondary btn-sm" onclick="randomizeSeed()" title="Randomize Seed">🎲 Random</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- TAB 2: RIG & SKELETON -->
+      <div class="tab-panel" id="panel-rig">
+        <div class="stage-card">
+          <div class="controls-row">
+            <label>Skeleton Preset:
+              <select id="rig-preset">
+                <option value="auto">Auto-Fit</option><option value="humanoid">Humanoid</option>
+                <option value="zombie">Zombie</option><option value="quadruped">Quadruped</option>
+                <option value="weapon">Weapon (FPS)</option><option value="vehicle">Vehicle (4-Wheel)</option>
+                <option value="prop_lid">Prop / Lid</option><option value="simple">Simple Prop</option>
+              </select>
+            </label>
+            <button class="btn btn-purple btn-sm" onclick="runAutoRig()">🦴 Auto-Rig</button>
+            <button class="btn btn-secondary btn-sm" id="ik-toggle-btn" onclick="toggleIKMode()" style="display:none;">🦾 2-Bone IK: OFF</button>
+            <button class="btn btn-secondary btn-sm" id="heatmap-btn" onclick="toggleWeightHeatmap()" style="display:none;">🔥 Weight Heatmap</button>
+            <button class="btn btn-secondary btn-sm" id="add-bone-btn" onclick="add2DBone()" style="display:none;">+ Bone</button>
+            <button class="btn btn-secondary btn-sm" onclick="undoRig()" title="Ctrl+Z">↶ Undo</button>
+            <button class="btn btn-secondary btn-sm" onclick="redoRig()" title="Ctrl+Y">↷ Redo</button>
+            <button class="btn btn-green btn-sm" id="save-rig-btn" onclick="saveCurrentRig()" style="display:none;">💾 Save Rig</button>
+          </div>
+          <!-- Shown when selected asset has no bones yet -->
+          <div id="rig-empty-hint" style="display:none;padding:10px 12px;margin-top:8px;border:1px dashed var(--border);border-radius:8px;background:rgba(139,92,246,0.08);font-size:12px;color:var(--text);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <span id="rig-empty-msg"><b>No skeleton yet for this asset.</b> Click <b>🦴 Auto-Rig</b> to generate bones automatically, or add your first bone manually.</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-purple btn-sm" onclick="runAutoRig()">🦴 Auto-Rig Now</button>
+                <button class="btn btn-secondary btn-sm" onclick="add3DRigBoneBlueprint()">+ Add First Bone</button>
+              </div>
+            </div>
+          </div>
+          <!-- Dedicated Bones (Joints) Dropdown + Add / Edit / Remove + Size/Length Controls -->
+          <div id="rig-3d-editor" style="display:none;padding-top:6px;border-top:1px solid var(--border);">
+            <div style="font-size:11px;color:#93c5fd;margin-bottom:5px;">💡 <b>Easy Guide:</b> Pick a bone → drag the 3D arrows to move it → use <b>📏 Len</b> &amp; <b>⭕ Size</b> for fingers/details → click <b>💾 Save &amp; Re-Skin</b>.</div>
+            <div class="controls-row" style="margin-bottom:5px;">
+              <label style="flex:1 1 170px;min-width:0;">Bone:
+                <select id="r3d-bone-dropdown" style="flex:1;min-width:110px;max-width:100%;font-weight:600;" onchange="on3DBoneDropdownChange(this.value)"></select>
+              </label>
+              <button class="btn btn-purple btn-sm" onclick="add3DRigBoneBlueprint()" title="Add a new bone/joint attached to the selected bone">+ Add</button>
+              <button class="btn btn-secondary btn-sm" onclick="place3DRigBoneOnMesh()" title="Click anywhere on the 3D model to snap the selected bone there">📍 Place</button>
+              <button class="btn btn-danger btn-sm" onclick="delete3DRigBoneBlueprint()" title="Delete the selected bone">🗑 Delete</button>
+              <button class="btn btn-secondary btn-sm" onclick="split3DRigBoneBlueprint()" title="Split bone into 2 finer segments (e.g. finger joints or extra spine)">✂ Split</button>
+              <button class="btn btn-secondary btn-sm" onclick="mirror3DRigBonesLR()" title="Mirror all _l bones to _r bones">🪞 L→R</button>
+              <button class="btn btn-green btn-sm" onclick="save3DRigBlueprintAndReskin()">💾 Save &amp; Re-Skin</button>
+            </div>
+            <div class="controls-row" style="margin-bottom:5px;">
+              <label>Name: <input id="r3d-name" type="text" style="width:92px;" onchange="renameSelected3DRigBone(this.value)" /></label>
+              <label>Parent: <select id="r3d-parent" style="width:96px;" onchange="reparentSelected3DRigBone(this.value)"></select></label>
+              <button class="btn btn-secondary btn-sm" onclick="snap3DRigBoneToParent()" title="Snap Head joint flush onto Parent Tail joint">🔗 Snap</button>
+              <label>📏 Len: <input id="r3d-len" type="range" min="0.02" max="1.0" step="0.01" value="0.25" style="width:72px;" oninput="set3DRigBoneLength(this.value)" /> <span id="r3d-len-lbl" style="font-family:monospace;font-size:10.5px;">0.25m</span></label>
+              <label>⭕ Size: <input id="r3d-rad" type="range" min="0.2" max="2.0" step="0.05" value="1.0" style="width:68px;" oninput="set3DRigBoneRadius(this.value)" /> <span id="r3d-rad-lbl" style="font-family:monospace;font-size:10.5px;">1.0×</span></label>
+            </div>
+            <div class="controls-row">
+              <button class="btn btn-secondary btn-sm" id="r3d-end-whole" onclick="select3DRigEnd('whole')" title="Drag purple diamond to move the ENTIRE bone freely">✋ Whole</button>
+              <button class="btn btn-secondary btn-sm" id="r3d-end-head" onclick="select3DRigEnd('head')" title="Drag green Head joint in 3D">🟢 Head</button>
+              <button class="btn btn-secondary btn-sm" id="r3d-end-tail" onclick="select3DRigEnd('tail')" title="Drag orange Tail joint in 3D">🟠 Tail</button>
+              <label>X <input id="r3d-x" type="number" step="0.02" style="width:52px;" onchange="update3DRigCoordFromInputs()" /></label>
+              <label>Y <input id="r3d-y" type="number" step="0.02" style="width:52px;" onchange="update3DRigCoordFromInputs()" /></label>
+              <label>Z <input id="r3d-z" type="number" step="0.02" style="width:52px;" onchange="update3DRigCoordFromInputs()" /></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ANIMATE (2 Modes: Option 1 AI Animate + Frame Refine | Option 2 Advanced Manual Frame-by-Frame) -->
+      <div class="tab-panel" id="panel-animate">
+        <div class="stage-card">
+          <div class="controls-row" style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+            <button class="btn btn-purple btn-sm" id="anim-mode-ai-btn" onclick="setAnimMode('ai')">🤖 Quick Animate (Presets / AI)</button>
+            <button class="btn btn-secondary btn-sm" id="anim-mode-manual-btn" onclick="setAnimMode('manual')">🎞 Manual Keyframes</button>
+            <span style="margin-left:auto;font-size:11px;color:var(--muted);" id="anim-mode-hint">Generate with AI, then refine any frame with a prompt!</span>
+          </div>
+
+          <!-- OPTION 1: AI ANIMATE + FRAME-BY-FRAME AI REFINE -->
+          <div id="anim-mode-ai-panel">
+            <div class="prompt-bar">
+              <input id="anim-clip-name" type="text" placeholder="Clip name (e.g. shoot, reload, attack_1)" style="flex:0 1 175px;min-width:120px;" title="Name this clip inside the single _animated.glb (leave blank to auto-name)" />
+              <input id="anim-prompt-input" type="text" placeholder="Describe animation... e.g. 'gun shooting recoil', 'gun reload', 'zombie attack 1'" />
+              <button class="btn btn-purple btn-sm" id="anim-btn" onclick="runAnimate()">+ Add Clip</button>
+            </div>
+            <!-- Multi-Clip GLB Pack Bar: Shows EVERY animation packed into ONE single _animated.glb -->
+            <div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:rgba(56,189,248,0.07);border:1px solid rgba(56,189,248,0.22);">
+              <div class="controls-row" style="margin-bottom:4px;">
+                <span id="packed-clips-title" style="font-size:11px;font-weight:700;color:#7dd3fc;">📦 Clips in this GLB (0)</span>
+                <span style="font-size:10.5px;color:var(--muted);">— All clips export together inside ONE <code>_animated.glb</code></span>
+                <span id="anim-pack-btns" style="margin-left:auto;display:inline-flex;gap:4px;flex-wrap:wrap;">
+                  <button class="btn btn-secondary btn-sm" id="pack-gun-btn" onclick="runAnimPack('gun_pack')" title="Pack Idle + Shoot + Reload + Equip into ONE gun_animated.glb">🔫 Gun Pack</button>
+                  <button class="btn btn-secondary btn-sm" id="pack-zombie-btn" onclick="runAnimPack('zombie_pack')" title="Pack Idle + Walk + Sprint + Attack 1 + Attack 2 + Death into ONE GLB">🧟 Zombie Pack</button>
+                  <button class="btn btn-secondary btn-sm" id="pack-char-btn" onclick="runAnimPack('character_pack')" title="Pack Idle + Walk + Run + Jump + Shoot + Reload into ONE GLB">🏃 Hero Pack</button>
+                  <button class="btn btn-secondary btn-sm" id="pack-car-btn" onclick="runAnimPack('vehicle_pack')" title="Pack Idle + Drive + Drift into ONE GLB">🚗 Car Pack</button>
+                </span>
+              </div>
+              <div id="packed-clips-list" style="display:flex;flex-wrap:wrap;gap:5px;font-size:11px;color:var(--muted);">No clips yet — click a Pack button or type a clip name + prompt above!</div>
+            </div>
+            <!-- Step 2: Frame-by-Frame AI Refine Prompt -->
+            <div class="prompt-bar" style="margin-top:6px;">
+              <span id="ai-refine-frame-badge" style="font-family:monospace;font-size:11px;padding:4px 7px;border-radius:6px;background:rgba(139,92,246,0.18);color:#c4b5fd;white-space:nowrap;">🎯 F0 · 0.00s</span>
+              <input id="ai-frame-refine-input" type="text" placeholder="Step 2 — Refine THIS frame... e.g. 'lift right knee higher', 'lean torso back'" />
+              <button class="btn btn-green btn-sm" id="ai-frame-refine-btn" onclick="runAIFrameRefine()">✨ Refine Frame</button>
+              <button class="btn btn-secondary btn-sm" onclick="runClaymationAssist('inbetween')" title="Smoothly blend between refined frames">〰 Blend</button>
+            </div>
+            <details class="adv-drawer" style="margin-top:6px;">
+              <summary><span>⚙ Settings, Presets &amp; Clip Library</span><span style="font-size:10px;opacity:0.7;">Click to expand</span></summary>
+              <div class="adv-body">
+                <div class="controls-row">
+                  <label>Engine:
+                    <select id="anim-engine">
+                      <option value="procedural">⚡ Instant Motion</option>
+                      <option value="tiel">🤖 Local AI Model</option>
+                    </select>
+                  </label>
+                  <label>Dur(s): <input id="anim-duration" type="number" step="0.1" value="1.0" style="width:52px;" /></label>
+                  <label>FPS: <input id="anim-fps" type="number" value="12" style="width:46px;" /></label>
+                  <label><input id="anim-loop" type="checkbox" checked /> Loop</label>
+                  <label><input id="anim-sync-sfx" type="checkbox" checked /> 🔊 SFX</label>
+                  <select id="clip-lib-select" style="min-width:110px;"><option value="">📚 Clips...</option></select>
+                  <button class="btn btn-secondary btn-sm" onclick="applyLibraryClip()">Apply</button>
+                  <button class="btn btn-secondary btn-sm" id="render-8dir-btn" onclick="runRender8Dir()">🧭 8-Dir</button>
+                  <select id="bake-camera-select" title="3D->2D Sprite Sheet Camera" style="width:92px;">
+                    <option value="iso">Iso (8-dir)</option>
+                    <option value="topdown">Top-Down</option>
+                    <option value="overhead">Overhead</option>
+                    <option value="side">Side-Scroll</option>
+                    <option value="front">Front (4-dir)</option>
+                  </select>
+                  <button class="btn btn-green btn-sm" id="bake-sprites-btn" onclick="runBakeSprites()" title="Bake this 3D animation into a multi-direction 2D sprite sheet + GIF + pivot JSON">🎞 Bake 2D Sheet</button>
+                </div>
+                <div class="chips">
+                  <span class="chip" onclick="useAnimPreset('idle breathing sway')">🫁 Idle</span>
+                  <span class="chip" onclick="useAnimPreset('zombie shambling walk cycle')">🧟 Zombie Walk</span>
+                  <span class="chip" onclick="useAnimPreset('call of duty zombie feral lunging double claw attack')">🩸 CoD Zombie Attack</span>
+                  <span class="chip" onclick="useAnimPreset('fast sprint run cycle')">🏃 Run</span>
+                  <span class="chip" onclick="useAnimPreset('heavy melee slash attack')">⚔️ Attack</span>
+                  <span class="chip" onclick="useAnimPreset('jump and land')">🦘 Jump</span>
+                  <span class="chip" onclick="useAnimPreset('death collapse backward')">💀 Death</span>
+                  <span class="chip" onclick="useAnimPreset('shotgun heavy shooting recoil with pump rack')">💥 Shotgun Shoot</span>
+                  <span class="chip" onclick="useAnimPreset('shotgun tactical reload tilt and pump')">🔄 Shotgun Reload</span>
+                  <span class="chip" onclick="useAnimPreset('car driving forward with suspension bounce')">🚗 Car Drive</span>
+                  <span class="chip" onclick="useAnimPreset('car high speed drift cornering')">🏎 Car Drift</span>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- OPTION 2: ADVANCED ANIMATION (100% MANUAL FRAME-BY-FRAME) -->
+          <div id="anim-mode-manual-panel" style="display:none;">
+            <div class="controls-row">
+              <button class="btn btn-warn btn-sm" onclick="startNewClaymation()" title="Create a fresh blank clip so you can pose every frame yourself">+ New Blank Manual Clip</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleAdvanced3DPose(true)" title="Turn on clickable 3D joint handles & rotation/move gizmo">🎯 Enable 3D Pose Handles</button>
+              <span style="font-size:11.5px;color:var(--muted);">Click any frame on the filmstrip below → drag 3D joints or sliders → click <b>📌 Stamp Whole Pose</b>.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: CODE LAB -->
+      <div class="tab-panel" id="panel-code">
+        <div class="stage-card">
+          <div class="controls-row">
+            <input id="code-name" type="text" value="custom_asset" style="width:155px;" />
+            <label><input type="checkbox" id="code-blender-chk" /> Run in Blender (bpy)</label>
+            <button class="btn btn-secondary btn-sm" onclick="loadCodeTemplate('3d')">3D Template</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadCodeTemplate('2d')">2D Template</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadCurrentAssetCode()">Load Asset Code</button>
+            <button class="btn btn-sm" id="run-code-btn" onclick="runCustomCode()" style="margin-left:auto;">▶ Run Code</button>
+          </div>
+          <textarea id="code-editor"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 5: CODEFORGE UNIFIED ENGINE (Rust + Bevy ECS + Rapier3D + Lua 5.4 + WGSL) -->
+      <div class="tab-panel" id="panel-engine">
+        <div class="stage-card">
+          <div class="controls-row" style="margin-bottom:6px;">
+            <span id="eng-stack-pill" style="font-size:12px;font-weight:700;color:#4ade80;">⚡ Rust + Bevy 0.20 + Rapier3D 0.37 + Lua 5.5 + WGSL</span>
+            <select id="eng-scene-select" onchange="loadEngineScene(this.value)" style="min-width:150px;"></select>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="importMapIntoEngine()" title="Import any Map Maker level into the Rust/Bevy/Rapier engine">🗺 Import Map</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="spawnSelectedAssetInEngine()" title="Add currently selected Library 3D GLB to scene">+ Spawn Asset</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="runEngineHeadlessTest()" title="Verify Bevy ECS + Rapier3D + Lua 5.4 + WGSL headless">🧪 Self-Test</button>
+            <button class="btn btn-green btn-sm" type="button" onclick="launchCodeForgeEngine()" style="margin-left:auto;">▶ Play Native</button>
+            <button class="btn btn-danger btn-sm" type="button" onclick="stopCodeForgeEngine()">⏹</button>
+          </div>
+          <div class="controls-row" style="margin-bottom:6px;">
+            <button class="btn btn-purple btn-sm" id="eng-subbtn-scene" type="button" onclick="switchEngineSubtab('scene')">🌳 Scene &amp; Rapier3D</button>
+            <button class="btn btn-secondary btn-sm" id="eng-subbtn-lua" type="button" onclick="switchEngineSubtab('lua')">🌙 Lua 5.5 Rules</button>
+            <button class="btn btn-secondary btn-sm" id="eng-subbtn-wgsl" type="button" onclick="switchEngineSubtab('wgsl')">🎨 WGSL Shaders</button>
+            <button class="btn btn-secondary btn-sm" id="eng-subbtn-updates" type="button" onclick="switchEngineSubtab('updates')">🔄 Updates</button>
+            <span id="eng-status-msg" style="font-size:11px;color:var(--muted);margin-left:auto;">Ready</span>
+          </div>
+
+          <!-- Subtab 1: Fyrox-style Scene Hierarchy + Rapier3D Component Inspector -->
+          <div id="eng-sub-scene">
+            <div style="display:grid;grid-template-columns:220px 1fr;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <span style="font-size:11px;font-weight:600;color:var(--muted);">Scene Hierarchy</span>
+                  <button class="btn btn-secondary btn-sm" type="button" onclick="addEngineEntity()">+ Entity</button>
+                </div>
+                <div id="eng-entity-list" style="display:flex;flex-direction:column;gap:4px;max-height:175px;overflow-y:auto;"></div>
+              </div>
+              <div id="eng-inspector" style="border:1px solid var(--border);border-radius:8px;padding:8px;"></div>
+            </div>
+          </div>
+
+          <!-- Subtab 2: Lua 5.4 Rules & Mechanics Editor -->
+          <div id="eng-sub-lua" style="display:none;">
+            <div class="controls-row" style="margin-bottom:6px;">
+              <select id="eng-lua-select" onchange="loadEngineLua(this.value)"></select>
+              <input id="eng-lua-ai-prompt" type="text" placeholder="✨ Ask Local AI to write Lua 5.4 gameplay rules..." style="flex:1;" />
+              <button class="btn btn-purple btn-sm" type="button" onclick="aiWriteEngineLua()">✨ AI Write Lua</button>
+              <button class="btn btn-green btn-sm" type="button" onclick="saveEngineLua()">💾 Save &amp; Validate</button>
+            </div>
+            <textarea id="eng-lua-editor" style="width:100%;height:160px;font-family:monospace;font-size:12px;background:#0b1120;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:8px;"></textarea>
+          </div>
+
+          <!-- Subtab 3: WGSL Graphics Shader Editor -->
+          <div id="eng-sub-wgsl" style="display:none;">
+            <div class="controls-row" style="margin-bottom:6px;">
+              <select id="eng-wgsl-select" onchange="loadEngineWgsl(this.value)"></select>
+              <input id="eng-wgsl-ai-prompt" type="text" placeholder="✨ Ask Local AI to write a WGSL shader..." style="flex:1;" />
+              <button class="btn btn-purple btn-sm" type="button" onclick="aiWriteEngineWgsl()">✨ AI Write WGSL</button>
+              <button class="btn btn-green btn-sm" type="button" onclick="saveEngineWgsl()">💾 Save &amp; Validate (naga)</button>
+            </div>
+            <textarea id="eng-wgsl-editor" style="width:100%;height:160px;font-family:monospace;font-size:12px;background:#0b1120;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:8px;"></textarea>
+          </div>
+
+          <!-- Subtab 4: Engine Binary Auto-Updater & Version Checker -->
+          <div id="eng-sub-updates" style="display:none;">
+            <div class="controls-row" style="margin-bottom:8px;">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="checkEngineUpdates(true)">🔍 Check for Updates</button>
+              <button class="btn btn-green btn-sm" id="eng-update-btn" type="button" onclick="runEngineUpdate()">⬆ Update &amp; Rebuild Binaries</button>
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;margin-left:auto;">
+                <input id="eng-auto-check-chk" type="checkbox" checked onchange="saveEngineUpdaterPrefs()" style="width:auto;margin:0;" />
+                Auto-check on open
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;">
+                <input id="eng-auto-rebuild-chk" type="checkbox" onchange="saveEngineUpdaterPrefs()" style="width:auto;margin:0;" />
+                Auto-update when outdated
+              </label>
+            </div>
+            <div id="eng-updates-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="job-bar" id="job-bar"><span id="job-status-lbl">Working...</span><div class="job-progress-track"><div class="job-progress-fill" id="job-progress-fill"></div></div><button class="btn btn-danger btn-sm" onclick="cancelActiveJob()">✕ Cancel</button></div>
+
+      <!-- Shared Live Viewport -->
+      <div class="viewport-card">
+        <div class="viewport-toolbar">
+          <div id="viewport-title" style="font-size:12px;font-weight:600;color:var(--muted);">Viewport — Ready</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div id="ref-overlay-controls" style="display:flex;align-items:center;gap:4px;">
+              <input id="ref-overlay-input" type="file" accept="image/*" style="display:none;" onchange="handleRefOverlayFile(event)" />
+              <button class="btn btn-secondary btn-sm" id="ref-overlay-btn" type="button" onclick="toggleRefOverlay()" title="Toggle Reference Photo Onion-Skin Overlay over 3D Viewport">🖼️ Ref Overlay</button>
+              <input id="ref-overlay-opacity" type="range" min="5" max="85" value="38" oninput="setRefOverlayOpacity(this.value)" title="Reference Overlay Opacity" style="display:none;width:72px;cursor:pointer;" />
+              <button class="btn btn-secondary btn-sm" id="ref-overlay-flip" type="button" onclick="flipRefOverlay()" title="Flip Reference Horizontally" style="display:none;padding:2px 6px;">⇆</button>
+              <button class="btn btn-secondary btn-sm" id="ref-overlay-clear" type="button" onclick="clearRefOverlay()" title="Clear Reference Overlay" style="display:none;padding:2px 6px;">✕</button>
+            </div>
+            <div class="pill-group" id="viewport-controls"></div>
+          </div>
+        </div>
+        <div class="viewport-body">
+          <img id="ref-overlay-img" alt="Reference Photo Overlay" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:4;opacity:0.38;" />
+          <div class="empty-hint" id="empty-hint">
+            <strong>Ready to Build Game Assets</strong>
+            1. Pick <b>2D</b>, <b>3D</b>, <b>Tileset</b> or <b>Audio</b>, describe what you need (or click a <b>Try:</b> example) and press <b>✨ Generate</b>.<br />
+            2. Open <b>🦴 Rig</b> to add bones, then <b>🎬 Animate</b> and click a pack (Gun, Zombie, Hero, Car) for a full set of clips.<br />
+            3. Use <b>Export Asset</b> on the right to copy the files into your Godot, Unity, Unreal or Three.js project.<br />
+            Stuck? Ask the <b>💬 AI Copilot</b>, e.g. "make a shotgun and give it the gun animation pack".
+          </div>
+          <img id="preview-img" alt="Preview" />
+          <audio id="audio-player" controls></audio>
+          <div id="tile-grid"><img alt="" /><img alt="" /><img alt="" /><img alt="" /></div>
+          <canvas id="rig-canvas-2d" width="440" height="440"></canvas>
+          <div id="canvas-3d"></div>
+          <div class="physics-hud" id="physics-hud"></div>
+        </div>
+      </div>
+
+      <!-- Advanced Animation Mode: Direct 3D Gizmo Posing, Skeleton Rearrangement & AI Assist -->
+      <div class="timeline-box" id="timeline-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="section-title" style="margin:0;">🎞 Advanced Animation &amp; 3D Pose Studio</span>
+          <span id="timeline-meta" style="color:var(--muted);"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="stepClaymationFrame(-1)" title="Previous Frame">⏮</button>
+          <button class="btn btn-secondary btn-sm" onclick="window.toggle3DPlay && window.toggle3DPlay()" title="Play / Pause">⏯</button>
+          <button class="btn btn-secondary btn-sm" onclick="stepClaymationFrame(1)" title="Next Frame">⏭</button>
+          <input type="range" id="tl-scrubber" min="0" max="1" step="0.01" value="0" style="flex:1;min-width:110px;" oninput="onScrubTimeline(this.value)" />
+          <span id="tl-time-label" style="font-family:monospace;font-size:11px;min-width:86px;text-align:right;color:#7dd3fc;">F0 · 0.00s</span>
+          <select id="play-speed-sel" onchange="window.set3DPlaybackSpeed && window.set3DPlaybackSpeed(this.value)" title="Playback Speed (Slow-Mo Check)">
+            <option value="0.25">0.25× Slow</option>
+            <option value="0.5">0.5× Half</option>
+            <option value="1" selected>1.0× Speed</option>
+            <option value="1.5">1.5× Fast</option>
+            <option value="2">2.0× Fast</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="window.set3DCameraPreset && window.set3DCameraPreset('front')" title="Front Camera">Front</button>
+          <button class="btn btn-secondary btn-sm" onclick="window.set3DCameraPreset && window.set3DCameraPreset('side')" title="Side Camera (Great for Jump/Kick)">Side</button>
+          <button class="btn btn-secondary btn-sm" onclick="window.set3DCameraPreset && window.set3DCameraPreset('threequarter')" title="3rd-Person Game Camera">3rd-P</button>
+          <button class="btn btn-secondary btn-sm" onclick="window.set3DCameraPreset && window.set3DCameraPreset('fps')" title="1st-Person FPS Weapon/Viewmodel Camera">1st-P</button>
+          <span id="manual-tl-tools" style="display:none;gap:5px;align-items:center;">
+            <button class="btn btn-secondary btn-sm" id="gizmo-pose-btn" onclick="toggleAdvanced3DPose()" title="Show clickable 3D joint spheres & drag gizmo directly on model">🎯 3D Drag</button>
+            <button class="btn btn-secondary btn-sm" id="gizmo-rot-btn" onclick="setGizmoTool('rotate')" title="Rotate bone with 3D gizmo">🔄 Rot</button>
+            <button class="btn btn-secondary btn-sm" id="gizmo-mov-btn" onclick="setGizmoTool('translate')" title="Move / rearrange joint position with 3D gizmo">✋ Move</button>
+            <button class="btn btn-secondary btn-sm" id="onion-btn" onclick="toggleOnionSkin()" title="Ghost previous frame overlay">👻 Onion</button>
+          </span>
+        </div>
+        <!-- Clickable Frame-by-Frame Filmstrip (Gold ◆ = Stamped Keyframe) -->
+        <div class="frame-strip" id="frame-strip"></div>
+        <div class="kf-bar" id="kf-bar"></div>
+        <div id="kf-pose-editor" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+          <div class="controls-row" style="margin-bottom:6px;">
+            <strong id="kf-edit-bone-lbl" style="color:var(--purple);">🦴 root</strong>
+            <label>RX° <input type="range" id="kf-rx" min="-180" max="180" step="2" value="0" style="width:74px;" oninput="livePreviewClaymationPose()" /></label>
+            <label>RY° <input type="range" id="kf-ry" min="-180" max="180" step="2" value="0" style="width:74px;" oninput="livePreviewClaymationPose()" /></label>
+            <label>RZ° <input type="range" id="kf-rz" min="-180" max="180" step="2" value="0" style="width:74px;" oninput="livePreviewClaymationPose()" /></label>
+            <label>X <input type="number" id="kf-px" step="0.02" value="0" style="width:52px;" oninput="livePreviewClaymationPose()" /></label>
+            <label>Y <input type="number" id="kf-py" step="0.02" value="0" style="width:52px;" oninput="livePreviewClaymationPose()" /></label>
+            <label>Z <input type="number" id="kf-pz" step="0.02" value="0" style="width:52px;" oninput="livePreviewClaymationPose()" /></label>
+          </div>
+          <div class="controls-row" style="margin-bottom:6px;">
+            <button class="btn btn-purple btn-sm" onclick="stampWholeBodyFrame()" title="Lock ALL bones' current 3D poses onto this frame at once!">📌 Stamp Whole Pose</button>
+            <button class="btn btn-secondary btn-sm" onclick="deleteCurrentPoseFrame()" title="Delete stamped keyframe at this frame">🗑 Clear Frame</button>
+            <button class="btn btn-secondary btn-sm" onclick="mirrorFullBodyPose()" title="Mirror Left <-> Right limbs instantly">🪞 Mirror L↔R</button>
+            <button class="btn btn-secondary btn-sm" onclick="applyPoseStarter('tpose')" title="Reset all bones to neutral">↺ Reset</button>
+            <button class="btn btn-secondary btn-sm" onclick="copyWholeBodyPose()">📋 Copy</button>
+            <button class="btn btn-secondary btn-sm" onclick="pasteWholeBodyPose()">📥 Paste</button>
+            <select onchange="if(this.value){applyPoseStarter(this.value);this.value='';}" title="Jumpstart a frame with a base pose, then tweak by hand">
+              <option value="">⚡ Pose Starters...</option>
+              <option value="jump_apex">🦘 Jump Apex</option>
+              <option value="crouch_land">🧎 Crouch / Land</option>
+              <option value="high_kick">🥋 High Kick</option>
+              <option value="attack_windup">⚔️ Attack Windup</option>
+            </select>
+          </div>
+          <div class="controls-row">
+            <select id="clay-easing" title="Curve / Easing">
+              <option value="stepped_claymation">🎞 Stepped (Stop-Motion)</option>
+              <option value="ease_in_out">〰 Smooth Ease</option>
+              <option value="snappy">⚡ Snappy</option>
+              <option value="bounce">🏀 Bounce</option>
+            </select>
+            <input id="clay-ai-input" type="text" placeholder="AI assist pose... e.g. 'cock shotgun back' or 'raise left arm'" style="flex:1;min-width:140px;" />
+            <button class="btn btn-warn btn-sm" onclick="runClaymationAssist('suggest_next')">🎭 AI Pose Frame</button>
+            <button class="btn btn-green btn-sm" onclick="runClaymationAssist('inbetween')">✨ AI Fill In-Betweens</button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-strip" id="sheet-strip">
+        <div class="section-title" style="margin-bottom:3px;">Sprite Sheet Preview</div>
+        <img id="sheet-img" alt="Sprite Sheet" />
+      </div>
+    </main>
+    <div class="pane-splitter" id="splitter-right" title="Drag to resize"></div>
+
+    <!-- Right Inspector & Export -->
+    <aside class="inspector">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="section-title" style="margin:0;">Asset Details</span>
+          <button class="btn btn-secondary btn-sm" id="fav-btn" onclick="toggleFavorite()" disabled>☆ Fav</button>
+        </div>
+        <div class="card" id="details-card"><div style="font-size:11px;color:var(--muted);">No asset selected.</div></div>
+      </div>
+
+      <div>
+        <div class="section-title">Animations &amp; Tools</div>
+        <div class="card" id="anims-card"><div style="font-size:11px;color:var(--muted);">No animations yet.</div></div>
+      </div>
+
+      <div>
+        <div class="section-title">Export Asset</div>
+        <div class="card">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Engine Format Preset</div>
+          <select id="export-preset" style="width:100%;margin-bottom:7px;">
+            <option value="raw">Raw Files (Direct Copy)</option>
+            <option value="threejs">Three.js / WebGL (+ JSON manifest)</option>
+            <option value="godot">Godot 4 (+ .tres material)</option>
+            <option value="unity">Unity URP/HDRP (MaskMap + GLB)</option>
+            <option value="unreal">Unreal Engine (DirectX Normal + ORM)</option>
+          </select>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Export Folder</div>
+          <div style="display:flex;gap:5px;margin-bottom:8px;">
+            <input id="export-dest-folder" type="text" placeholder="Choose any folder..." style="flex:1;min-width:0;" />
+            <button class="btn btn-secondary btn-sm" id="browse-folder-btn" onclick="browseExportFolder()">📁 Browse</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Quality / LOD Tier</div>
+          <select id="export-quality-tier" style="width:100%;margin-bottom:7px;">
+            <option value="ps3" selected>PS3 Quality (1024px PBR · 12k tris)</option>
+            <option value="ps2">PS2 Retro (512px PBR · 3.5k tris)</option>
+            <option value="ps1">PS1 Classic (256px · 800 tris)</option>
+            <option value="mobile">Mobile Optimized (512px · 4.5k tris)</option>
+          </select>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">1-Click Full Animation Pack</div>
+          <div style="display:flex;gap:4px;margin-bottom:7px;">
+            <select id="anim-pack-type" style="flex:1;min-width:0;">
+              <option value="zombie_7pack">Zombie 7-Pack</option>
+              <option value="weapon_4pack">Weapon 4-Pack</option>
+              <option value="soldier_6pack">Soldier 6-Pack</option>
+              <option value="quadruped_5pack">Quadruped 5-Pack</option>
+              <option value="vehicle_pack">Vehicle Spin Pack</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="runPackAllClips()" title="Pack all game clips into one _animated.glb">🎬 Pack</button>
+          </div>
+          <div style="display:flex;gap:4px;margin-bottom:7px;">
+            <input id="push-target-name" type="text" placeholder="Target filename (e.g. chopper.glb)" style="flex:1;min-width:0;font-size:11px;" />
+            <button class="btn btn-secondary btn-sm" onclick="pushToGameFolder()" title="Hot-reload copy straight into your game's assets/ folder">🚀 Push</button>
+          </div>
+          <button class="btn btn-green" id="export-btn" style="width:100%;" onclick="exportCurrent()" disabled>Export Asset to Folder</button>
+          <button class="btn btn-purple btn-sm" id="export-pack-btn" style="width:100%;margin-top:5px;" onclick="exportGamePack()" title="Bundle all visible models, animated GLBs, PBR textures &amp; WAV SFX + game_manifest.json into one game folder">📦 Export Game Pack (All Visible)</button>
+          <div class="status-toast" id="export-status"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Files, LODs, Recipe &amp; History</div>
+        <div class="card">
+          <div class="file-links" id="file-links"><span style="font-size:11px;color:var(--muted);">—</span></div>
+          <div class="action-grid">
+            <button class="btn btn-secondary btn-sm" id="gen-lods-btn" onclick="runGenerateLods()" disabled>📐 LODs + Col</button>
+            <button class="btn btn-secondary btn-sm" id="gen-physics-btn" onclick="runGeneratePhysics()" disabled>⚙ Physics</button>
+            <button class="btn btn-secondary btn-sm" id="share-recipe-btn" onclick="downloadRecipe()" disabled>🔗 .codeforge</button>
+            <button class="btn btn-secondary btn-sm" id="dup-btn" onclick="duplicateCurrent()" disabled>📋 Duplicate</button>
+            <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteCurrent()" disabled>🗑 Delete</button>
+            <button class="btn btn-secondary btn-sm" onclick="runMultiviewPreview()" title="Render 2x2 Front/Side/Top/3-4 Contact Sheet">📐 2×2 View</button>
+            <button class="btn btn-secondary btn-sm" onclick="runWeaponValidator()" title="Check Iron-Sight X=0 & Muzzle -Z Alignment">🎯 Check Gun</button>
+            <button class="btn btn-secondary btn-sm" onclick="runAnimStateMachine()" title="Export anim_state_machine.json">🧬 State JSON</button>
+            <button class="btn btn-secondary btn-sm" onclick="runBlendTest()" title="Crossfade cycle through all clips">🔀 Blend Test</button>
+            <button class="btn btn-secondary btn-sm" onclick="runAudioProcess()" title="Normalize WAV to -1 dBFS + Fade">🎚 Norm WAV</button>
+            <button class="btn btn-secondary btn-sm" onclick="runPolish2DSprite()" title="Auto-crop & Center 2D Sprite">✨ Polish 2D</button>
+          </div>
+          <div id="v11-tool-status" style="display:none;margin-top:6px;font-size:10.5px;background:#0b1222;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"></div>
+          <div id="versions-box" style="margin-top:8px;font-size:10px;color:var(--muted);"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- AI Settings Modal: connect any local AI (ai_connect.js) -->
+  <div class="modal-bg" id="ai-modal">
+    <div class="modal aic-modal">
+      <div style="font-weight:700;font-size:14px;">⚙ Connect your local AI</div>
+      <div class="aic-sub">Works with Ollama, LM Studio, llama.cpp, KoboldCpp, Jan, vLLM, text-generation-webui, LocalAI, GPT4All or any OpenAI-compatible server. Start your AI app, then press Scan.</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-secondary btn-sm" onclick="aiScan()">🔍 Scan this PC</button>
+        <span class="aic-sub" style="margin:0;">Click a server to use it.</span>
+      </div>
+      <div id="ai-scan-list" class="aic-list"></div>
+      <label class="aic-lbl">Server type
+        <select id="ai-prov-sel" onchange="applyProviderPreset()"></select>
+      </label>
+      <div id="ai-prov-hint" class="aic-sub"></div>
+      <label class="aic-lbl">Server address <input id="ai-url-in" type="text" placeholder="http://127.0.0.1:11434" /></label>
+      <label class="aic-lbl">Model
+        <span style="display:flex;gap:6px;"><input id="ai-model-in" type="text" list="ai-model-list" placeholder="auto (first model the server lists)" style="flex:1;" />
+        <button class="btn btn-secondary btn-sm" type="button" onclick="aiRefreshModels()" title="List the models this server has">↻</button></span>
+        <datalist id="ai-model-list"></datalist>
+      </label>
+      <details class="aic-more">
+        <summary>More options</summary>
+        <label class="aic-lbl">API key (only if your server needs one) <input id="ai-key-in" type="password" autocomplete="off" /></label>
+        <label class="aic-lbl">Launcher (optional): a .bat, .exe or shortcut that starts your AI server, used by the Launch button
+          <input id="ai-launcher-in" type="text" placeholder="C:\path\to\start-my-ai.bat" /></label>
+        <label class="aic-lbl" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:8px 0;">
+          <input id="ai-online-ref-in" type="checkbox" checked style="width:auto;margin:0;" />
+          <span>Online Wikipedia dimensions &amp; reference photos for real-world 3D assets (cached in skills/references/)</span>
+        </label>
+        <label class="aic-lbl" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:8px 0;" title="Before each Copilot message, code the AI already saved to files is left out of the conversation and the oldest messages are trimmed, so long jobs never overflow the model's memory.">
+          <input id="ai-autocompact-in" type="checkbox" checked style="width:auto;margin:0;" />
+          <span>Auto-compact long Copilot conversations</span>
+        </label>
+        <label class="aic-lbl">Model context size (when to compact)
+          <select id="ai-context-in">
+            <option value="0">Auto-detect from the AI server</option>
+            <option value="20480">20K</option>
+            <option value="32768">32K</option>
+            <option value="65536">64K</option>
+            <option value="131072">128K</option>
+            <option value="200000">200K</option>
+          </select></label>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="launchTiel()">▶ Launch AI server</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeModal('ai-modal');openSetupWizard()">Run the setup wizard again</button>
+      </details>
+      <div id="ai-test-status" class="aic-status"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeModal('ai-modal')">Cancel</button>
+        <button class="btn btn-secondary" onclick="aiTest()">Test</button>
+        <button class="btn btn-green" onclick="saveAISettings()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Workspace Manager Modal -->
+  <div class="modal-bg" id="workspace-modal">
+    <div class="modal" style="max-width:600px;width:92vw;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;">🗂 Project Workspaces (Isolated Asset Folders)</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('workspace-modal')">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        Each workspace has its own isolated <code>assets/</code>, <code>scenes/</code>, <code>scripts/</code>, <code>shaders/</code>, <code>prefabs/</code>, and <code>levels/</code> folders.
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="ws-new-name" type="text" placeholder="New workspace name (e.g. Sci-Fi Horror FPS)..." style="flex:1;" />
+        <button class="btn btn-green btn-sm" type="button" onclick="createNewWorkspace()">+ Create &amp; Switch</button>
+      </div>
+      <div id="ws-list" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-bottom:10px;"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeModal('workspace-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive Superseded / Duplicate Test Builds Modal -->
+  <div class="modal-bg" id="archive-modal">
+    <div class="modal" style="max-width:640px;width:92vw;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;">🗄️ Archive Superseded Test Builds</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('archive-modal')">✕</button>
+      </div>
+      <div id="archive-summary" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Scanning library...</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleArchiveAll(true)">Select All</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleArchiveAll(false)">Select None</button>
+        <span style="font-size:11px;color:var(--muted);margin-left:auto;">Moved safely to <code>output/_archive/</code> (never deleted)</span>
+      </div>
+      <div id="archive-list" style="max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeModal('archive-modal')">Cancel</button>
+        <button class="btn btn-green" id="archive-confirm-btn" onclick="runArchiveSelected()">🗄️ Archive Selected</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-run setup wizard (ai_connect.js) -->
+  <div class="modal-bg" id="setup-wizard">
+    <div class="modal aic-modal">
+      <div id="wiz-dots" class="wiz-dots"></div>
+      <div id="wiz-step-0">
+        <div class="wiz-title">Welcome to CodeForge Studio</div>
+        <p class="aic-sub">CodeForge makes game assets (3D models, textures, sprites, sounds, animations) and builds playable levels with the Map Maker. Everything runs on your own PC.</p>
+        <p class="aic-sub">It works on its own with built-in procedural generators. Connect a local AI and it can also write custom assets from your descriptions. This takes about a minute.</p>
+      </div>
+      <div id="wiz-step-1" style="display:none;">
+        <div class="wiz-title">Connect your local AI</div>
+        <p class="aic-sub">Start your AI app first (Ollama, LM Studio with its server on, llama-server, KoboldCpp, Jan...). Servers found on this PC:</p>
+        <div id="wiz-scan-list" class="aic-list"></div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="btn btn-secondary btn-sm" onclick="wizScan()">🔍 Scan again</button>
+          <input id="wiz-manual-url" type="text" placeholder="or type an address, e.g. 192.168.1.20:11434" style="flex:1;" />
+          <button class="btn btn-secondary btn-sm" onclick="wizManual()">Use</button>
+        </div>
+        <div id="wiz-model-row" style="display:none;gap:6px;align-items:center;margin-top:8px;">
+          <span class="aic-lbl" style="margin:0;">Model</span>
+          <select id="wiz-model" style="flex:1;"></select>
+          <button class="btn btn-secondary btn-sm" onclick="wizTest()">Test</button>
+        </div>
+        <div id="wiz-test-status" class="aic-status"></div>
+        <p class="aic-sub">No AI yet? Ollama and LM Studio are free and easy to install. A coding model such as Qwen2.5-Coder 7B or larger works best.</p>
+      </div>
+      <div id="wiz-step-2" style="display:none;">
+        <div class="wiz-title">Blender (optional)</div>
+        <div id="wiz-blender" class="aic-sub"></div>
+      </div>
+      <div id="wiz-step-3" style="display:none;">
+        <div class="wiz-title">You're ready</div>
+        <div id="wiz-summary" class="aic-sub"></div>
+        <ul class="aic-sub" style="padding-left:18px;">
+          <li>Type what you want in the prompt box and press <b>Generate</b>.</li>
+          <li>Open <b>🗺 Map Maker</b> to place your assets and build a playable level.</li>
+          <li>Change the AI any time with <b>⚙ AI Model</b> in the top bar.</li>
+        </ul>
+        <label class="aic-sub" style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="wiz-tour" checked /> Show me a quick tour of the studio</label>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;">
+        <button class="btn btn-secondary" id="wiz-back" onclick="wizBack()">Back</button>
+        <button class="btn btn-green" id="wiz-next" onclick="wizNext()">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Character Forge Modal (#6) -->
+  <div class="modal-bg" id="forge-modal">
+    <div class="modal">
+      <div style="font-weight:700;font-size:14px;">🧬 Parametric Character Forge (PS2/PS3 Rigged)</div>
+      <div class="controls-row">
+        <label style="flex:1;">Body
+          <select id="cf-body" style="width:100%;">
+            <option value="zombie">Zombie / Mutant</option>
+            <option value="soldier">Tactical Soldier</option>
+            <option value="brute">Armored Brute</option>
+            <option value="quadruped">Quadruped Hound</option>
+          </select>
+        </label>
+        <label style="flex:1;">Armor Set
+          <select id="cf-armor" style="width:100%;">
+            <option value="tactical">Tactical Rig</option>
+            <option value="spiked">Spiked Wasteland</option>
+            <option value="knight">Medieval Knight</option>
+            <option value="riot">Riot Gear</option>
+            <option value="hazmat">Hazmat Suit</option>
+            <option value="none">No Armor</option>
+          </select>
+        </label>
+      </div>
+      <div class="controls-row">
+        <label>Primary <input id="cf-c1" type="color" value="#5d6e52" /></label>
+        <label>Armor <input id="cf-c2" type="color" value="#3a4048" /></label>
+        <label>Glow <input id="cf-c3" type="color" value="#4ade80" /></label>
+      </div>
+      <div class="controls-row">
+        <label><input type="checkbox" id="cf-glow" checked /> Glowing Core/Eyes</label>
+        <label><input type="checkbox" id="cf-pack" checked /> Backpack</label>
+        <label><input type="checkbox" id="cf-helm" /> Helmet</label>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeModal('forge-modal')">Cancel</button>
+        <button class="btn btn-purple" onclick="runCharacterForge(true)">🎲 Randomize &amp; Forge</button>
+        <button class="btn btn-green" id="cf-forge-btn" onclick="runCharacterForge(false)">🧬 Forge Character</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Style Bible Modal (#10) -->
+  <div class="modal-bg" id="style-modal">
+    <div class="modal">
+      <div style="font-weight:700;font-size:14px;">🎨 Project Style Bible &amp; Palette Lock</div>
+      <label style="font-size:12px;"><input type="checkbox" id="sb-enabled" /> Lock Style Bible for this Project</label>
+      <label style="font-size:11px;color:var(--muted);">Art Style <input id="sb-style" type="text" placeholder="e.g. gritty PS3 horror, stylized cel-shaded" style="width:100%;margin-top:3px;" /></label>
+      <label style="font-size:11px;color:var(--muted);">Locked Palette (comma hex) <input id="sb-palette" type="text" placeholder="#687078, #8e4034, #d6a428" style="width:100%;margin-top:3px;" /></label>
+      <label style="font-size:11px;color:var(--muted);">Notes <textarea id="sb-notes" rows="3" style="width:100%;margin-top:3px;"></textarea></label>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeModal('style-modal')">Cancel</button>
+        <button class="btn btn-green" onclick="saveStyleBible()">Save Style Bible</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Copilot Chatbot Drawer (Full Studio Control) -->
+  <div class="chat-drawer" id="chat-drawer">
+    <div class="chat-head">
+      <div>
+        <div style="font-weight:700;font-size:13px;">🤖 Studio AI Copilot</div>
+        <div id="copilot-howto-badge" style="font-size:10px;color:#86efac;">📖 how to for ai.md auto-loaded</div>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-secondary btn-sm" onclick="reprimeModel()" title="Re-send how to for ai.md to the loaded model">📖 Prime</button>
+        <button class="btn btn-secondary btn-sm" onclick="clearCopilotChat()">Clear</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleChatDrawer()">✕</button>
+      </div>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg assistant">Hi! I'm your local AI Studio Copilot. I've read <b>how to for ai.md</b> and can answer questions OR control the studio directly for you (create 2D/3D/SFX assets, rig skeletons, animate, render 8-dir sheets, generate LODs, or export). What would you like to build?</div>
+    </div>
+    <div id="copilot-progress" style="display:none;padding:8px 12px;border-top:1px solid #1e293b;background:#0b1222;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:5px;gap:8px;">
+        <span style="display:flex;align-items:center;gap:6px;color:#93c5fd;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <span id="copilot-pulse-dot" style="width:7px;height:7px;border-radius:50%;background:#38bdf8;display:inline-block;flex-shrink:0;box-shadow:0 0 8px #38bdf8;"></span>
+          <span id="copilot-stage-label">Connecting to local AI...</span>
+        </span>
+        <span id="copilot-stage-meta" style="color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:10px;">0.0s</span>
+      </div>
+      <div style="height:6px;width:100%;background:#1e293b;border-radius:99px;overflow:hidden;">
+        <div id="copilot-progress-fill" style="height:100%;width:6%;background:linear-gradient(90deg,#38bdf8,#818cf8,#4ade80);border-radius:99px;transition:width 0.35s ease;"></div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <div class="chips">
+        <span class="chip" onclick="sendQuickChat('Make a 3D zombie brute with glowing green eyes, rig it, and animate a walk cycle')">🧟 3D Zombie + Rig + Walk</span>
+        <span class="chip" onclick="sendQuickChat('Generate a heavy shotgun blast sound effect')">🔊 Shotgun SFX</span>
+        <span class="chip" onclick="sendQuickChat('How do I use 2-bone IK and Weight Heatmap?')">❓ Help: 2-Bone IK</span>
+      </div>
+      <div id="chat-photo-strip" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:6px;padding:4px 0;"></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <input id="chat-photo-input" type="file" accept="image/*" multiple style="display:none;" onchange="handleCopilotPhotoFiles(this.files); this.value='';" />
+        <button class="btn btn-secondary btn-sm" id="chat-photo-btn" onclick="document.getElementById('chat-photo-input').click()" title="Attach reference photo(s) — or paste (Ctrl+V) / drag-drop onto chat">📷</button>
+        <input id="chat-input" type="text" placeholder="Tell your local AI what to build, or attach/paste a reference photo..." style="flex:1;" />
+        <button class="btn btn-green btn-sm" id="chat-send-btn" onclick="sendCopilotChat()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Guided Tour Overlay -->
+  <div class="tour-overlay" id="tour-overlay">
+    <div class="tour-card">
+      <div class="tour-step-badge" id="tour-badge">Step 1 of 9</div>
+      <div class="tour-title" id="tour-title">Welcome to CodeForge Studio Pro</div>
+      <div class="tour-body" id="tour-body"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="endTour()">Skip Tour</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-secondary btn-sm" id="tour-prev-btn" onclick="stepTour(-1)">← Back</button>
+          <button class="btn btn-sm" id="tour-next-btn" onclick="stepTour(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    { "imports": { "three": "/static/vendor/three/build/three.module.js", "three/addons/": "/static/vendor/three/examples/jsm/" } }
+  </script>
+  <script type="module" src="/static/js/viewport3d.js?v=20261205c"></script>
+  <script type="module" src="/static/js/edit3d_studio.js?v=20261205c"></script>
+
+  <script src="/static/js/app.js?v=20261207_v4"></script>
+  <script src="/static/js/ai_connect.js?v=20261207_v4"></script>
+  <script src="/static/js/engine_studio.js?v=20261207_v4"></script>
+  <script src="/static/js/advanced_edit.js?v=20261205c"></script>
+  <script src="/static/js/scene_composer.js?v=20261206v11"></script>
+  <script src="/static/js/studio_pro_v11.js?v=20261206v12"></script>
+</body>
+</html>

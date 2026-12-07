@@ -18,3 +18,9 @@ workspaces.json
 # rust-anything build output
 rust/target/
 target/
+/rust/state/
+!/rust/port_tools/seed/workspaces/
+!/rust/port_tools/seed/workspaces.json
+/rust/*/target/
+/rust/port_tools/all_inputs.jsonl
+__pycache__/

@@ -1,0 +1,1 @@
+{"detail":[{"type":"bool_type","loc":["body","delete_files"],"msg":"Input should be a valid boolean","input":[1]}]}

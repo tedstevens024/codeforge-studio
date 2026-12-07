@@ -1,0 +1,169 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/workspaces.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "workspaces-rs",
+  "exports": [
+    {
+      "name": "load_workspaces",
+      "file": "generators/workspaces.py",
+      "line": 53,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "pinned_workspace",
+      "file": "generators/workspaces.py",
+      "line": 87,
+      "params": [],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "get_workspace_paths",
+      "file": "generators/workspaces.py",
+      "line": 92,
+      "params": [
+        {
+          "name": "workspace_id",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, pypath>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_workspaces_detailed",
+      "file": "generators/workspaces.py",
+      "line": 191,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "create_workspace",
+      "file": "generators/workspaces.py",
+      "line": 208,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "description",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "rename_workspace",
+      "file": "generators/workspaces.py",
+      "line": 233,
+      "params": [
+        {
+          "name": "workspace_id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "new_name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "select_workspace",
+      "file": "generators/workspaces.py",
+      "line": 245,
+      "params": [
+        {
+          "name": "workspace_id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "remove_workspace",
+      "file": "generators/workspaces.py",
+      "line": 255,
+      "params": [
+        {
+          "name": "workspace_id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "delete_files",
+          "ts_type": "boolean",
+          "optional": true,
+          "rest": false,
+          "default": "False"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "save_workspaces",
+      "file": "generators/workspaces.py",
+      "line": 69,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "use_workspace",
+      "file": "generators/workspaces.py",
+      "line": 79,
+      "reason": "decorated with `@contextmanager`"
+    }
+  ]
+}
