@@ -1,0 +1,18 @@
+{
+  "subject": "katana sword",
+  "fetched": "2026-12-06",
+  "ref": {
+    "title": "Katana",
+    "summary": "A katana (\u5200, \u304b\u305f\u306a; lit. 'one-sided blade') is a Japanese sword characterized by a curved, single-edged blade with a circular or squared guard and long grip to accommodate two hands.",
+    "specs": [
+      [
+        "barrel length",
+        "approx. 60\u201380 | blade_type = Curved, single-edged"
+      ],
+      [
+        "hilt",
+        "Two-handed swept, with circular or squared guard"
+      ]
+    ]
+  }
+}

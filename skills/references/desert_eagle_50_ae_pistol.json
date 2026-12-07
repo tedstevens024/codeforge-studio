@@ -1,0 +1,46 @@
+{
+  "subject": "Desert Eagle .50 AE pistol",
+  "fetched": "2026-12-06",
+  "ref": {
+    "title": "Desert Eagle",
+    "summary": "The Desert Eagle, also known as the Deagle, is a single-action, gas-operated, semi-automatic pistol capable of chambering the .50 Action Express, the largest centerfire cartridge of any magazine-fed, self-loading pistol, and a number of other high-powered cartridges. Magnum Research Inc.",
+    "specs": [
+      [
+        "length",
+        "Mark VII; 10.6 in (269 mm) (6 in barrel) Mark XIX; 10.75 in (273 mm) (6 in barrel); 14.75 in (375 mm) (10 in barrel)"
+      ],
+      [
+        "barrel/blade length",
+        "6 in (152 mm), 10 in (254 mm)"
+      ],
+      [
+        "width",
+        "1.25 in (32 mm)"
+      ],
+      [
+        "height",
+        "6.25 in (159 mm)"
+      ],
+      [
+        "weight",
+        "Mark VII; 3.9 lb (1.77 kg) (.357 Magnum); 4.2 lb (1.91 kg) (.44 Magnum) Mark XIX; 4.4 lb (2.00 kg)"
+      ],
+      [
+        "cartridge",
+        ".50 Action Express; .44 Magnum; .440 Cor-Bon; .429 DE; .41 Magnum; .357 Magnum; .357/44 Bain & Davis (IMI prototype only)"
+      ],
+      [
+        "action",
+        "Gas-operated, closed rotating bolt"
+      ],
+      [
+        "magazine/feed",
+        "Detachable box magazine; capacities:; 9 rounds (.357); 8 rounds (.41, .44, and .50); 7 rounds (.429 DE, .440 Cor-Bon, and .50 AE)"
+      ],
+      [
+        "sights",
+        "Iron sights and optional optics"
+      ]
+    ]
+  }
+}

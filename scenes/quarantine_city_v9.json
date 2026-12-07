@@ -1,0 +1,62 @@
+{
+  "name": "quarantine_city_v9",
+  "arena_half": 40.0,
+  "weather": "rain_night",
+  "items": [
+    {
+      "kind": "police_car",
+      "glb": "police_car.glb",
+      "x": 11.5,
+      "z": -16.5,
+      "rotY": -0.7,
+      "colR": 2.2
+    },
+    {
+      "kind": "dumpster",
+      "glb": "dumpster.glb",
+      "x": -11.5,
+      "z": 16.5,
+      "rotY": 0.4,
+      "colR": 1.1
+    },
+    {
+      "kind": "bench",
+      "glb": "bench.glb",
+      "x": 11.5,
+      "z": -4.5,
+      "rotY": 1.57,
+      "colR": 0.85
+    },
+    {
+      "kind": "lush_tree",
+      "glb": "lush_tree.glb",
+      "x": -28.0,
+      "z": 24.0,
+      "rotY": 1.2,
+      "colR": 0.9
+    },
+    {
+      "kind": "lush_tree",
+      "glb": "lush_tree.glb",
+      "x": 28.0,
+      "z": 24.0,
+      "rotY": 2.3,
+      "colR": 0.9
+    }
+  ],
+  "lights": [
+    {
+      "x": 0,
+      "y": 9,
+      "z": 0,
+      "color": "#38bdf8",
+      "intensity": 8
+    }
+  ],
+  "spawns": [
+    {
+      "x": 0,
+      "z": 12
+    }
+  ]
+}

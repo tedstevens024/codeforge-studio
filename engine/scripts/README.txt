@@ -1,0 +1,2 @@
+-- CodeForge Standalone WGSL Shader Template (validated offline by naga)
+-- Use this pattern for compute/fragment experiments in the WGSL Shader Lab.

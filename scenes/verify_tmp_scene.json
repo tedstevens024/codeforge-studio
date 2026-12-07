@@ -1,0 +1,16 @@
+{
+  "name": "verify_tmp_scene",
+  "arena_half": 40.0,
+  "weather": "rain_night",
+  "items": [
+    {
+      "kind": "store",
+      "x": 10,
+      "z": -10,
+      "glb": "store.glb",
+      "r": 3.1
+    }
+  ],
+  "lights": [],
+  "spawns": []
+}

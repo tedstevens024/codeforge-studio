@@ -1,0 +1,34 @@
+{
+  "subject": "m4 assault rifle red dot sight",
+  "fetched": "2026-12-06",
+  "ref": {
+    "title": "M4 carbine",
+    "summary": "The M4 carbine (officially Carbine, Caliber 5.56 mm, M4) is an assault rifle developed in the United States during the 1980s. It is a shortened version of the M16A2 assault rifle.",
+    "specs": [
+      [
+        "barrel length",
+        "14.5 in (368 mm)"
+      ],
+      [
+        "cartridge",
+        "5.56\u00d745mm NATO"
+      ],
+      [
+        "action",
+        "Gas-operated, closed rotating bolt, Stoner bolt and carrier piston"
+      ],
+      [
+        "magazine/feed",
+        "30-round detachable STANAG magazine"
+      ],
+      [
+        "sights",
+        "Iron sights or various optics"
+      ],
+      [
+        "rate of fire",
+        "700\u2013970 rounds/min cyclic"
+      ]
+    ]
+  }
+}

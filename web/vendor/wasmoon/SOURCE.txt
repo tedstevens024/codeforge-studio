@@ -1,0 +1,1 @@
+wasmoon 1.16.0 (MIT) from https://registry.npmjs.org/wasmoon/-/wasmoon-1.16.0.tgz sha512-FlRLb15WwAOz1A9OQDbf6oOKKSiefi5VK0ZRF2wgH9xk3o5SnU11tNPaOnQuAh1Ucr66cwwvVXaeVRaFdRBt5g==

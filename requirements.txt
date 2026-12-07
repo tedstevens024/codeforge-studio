@@ -1,0 +1,10 @@
+# CodeForge Studio - Python 3.10 or newer
+# Install with:  python -m pip install -r requirements.txt
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.5
+python-multipart>=0.0.9
+numpy>=1.24
+pillow>=10.0
+scipy>=1.10
+# Optional: trimesh (extra mesh import formats)

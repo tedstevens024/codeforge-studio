@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+output/
+exports/
+dist/
+build/
+*.db
+codeforge_errors.log
+*.spec
+levels/
+ai_settings.json
+skills/ai_failures.jsonl
+engine/target/
+engine/assets/models/
+workspaces/
+workspaces.json
+
+# rust-anything build output
+rust/target/
+target/

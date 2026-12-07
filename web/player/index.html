@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeForge game</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  #cf-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #cf-ui { position: fixed; inset: 0; pointer-events: none; overflow: hidden;
+    font-family: "Fira Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace; }
+  .cf-ui { position: absolute; box-sizing: border-box; display: flex; justify-content: center; align-items: center; }
+  .cf-btn { pointer-events: auto; cursor: pointer; user-select: none; }
+  .cf-txt { white-space: pre-wrap; line-height: 1.2; }
+  .cf-img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #cf-hud { position: fixed; left: 8px; top: 8px; color: #e8edf5; font: 14px monospace; white-space: pre; pointer-events: none; }
+  #cf-fps { position: fixed; right: 8px; top: 8px; color: #8f8; font: 14px monospace; display: none; pointer-events: none; }
+  #cf-errors { position: fixed; left: 8px; bottom: 8px; max-width: 60vw; color: #fee; background: rgba(120,0,0,.8);
+    font: 12px monospace; padding: 6px 8px; white-space: pre-wrap; display: none; z-index: 99999; pointer-events: none; }
+  #cf-loading, #cf-quit { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #cbd5e1; font: 16px sans-serif; background: #05070b; z-index: 100000; }
+  #cf-quit { display: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three/build/three.module.js", "three/addons/": "./lib/three/examples/jsm/" } }
+</script>
+<script src="lib/wasmoon/index.js"></script>
+</head>
+<body>
+<canvas id="cf-canvas"></canvas>
+<div id="cf-ui"></div>
+<div id="cf-hud"></div>
+<div id="cf-fps"></div>
+<div id="cf-errors"></div>
+<div id="cf-loading">Loading...</div>
+<div id="cf-quit">The game has ended. You can close this tab.</div>
+<script>
+  if (location.protocol === 'file:') {
+    document.getElementById('cf-loading').innerHTML =
+      'Browsers cannot run games straight from a file.<br>Double-click PLAY_WEB.bat, or upload the folder to a web host (itch.io, GitHub Pages).';
+  }
+</script>
+<script type="module" src="player/cfplayer.js"></script>
+</body>
+</html>

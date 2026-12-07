@@ -1,0 +1,68 @@
+{
+  "name": "Map: blackwater_mill",
+  "version": 1,
+  "gravity": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "ambient_light": 0.55,
+  "sky_color": [
+    0.10196078431372549,
+    0.13333333333333333,
+    0.2
+  ],
+  "lua_scripts": [
+    "scripts/game_rules.lua"
+  ],
+  "wgsl_shader": "shaders/codeforge_custom.wgsl",
+  "entities": [
+    {
+      "name": "map_ground",
+      "kind": "box",
+      "position": [
+        0.0,
+        -0.5,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        90.0,
+        1.0,
+        90.0
+      ],
+      "color": [
+        0.18,
+        0.2,
+        0.22,
+        1.0
+      ],
+      "physics": "static",
+      "shader": "standard"
+    },
+    {
+      "name": "player_spawn",
+      "kind": "player",
+      "position": [
+        0.0,
+        1.8,
+        6.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "physics": "character"
+    }
+  ]
+}
