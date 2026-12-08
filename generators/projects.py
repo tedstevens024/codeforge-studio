@@ -102,7 +102,7 @@ def create_or_update_project(project_id: str, name: str, style_bible: Optional[D
 def snapshot_asset_version(asset_dir: Path, label: str = "edit") -> str:
     hist_dir = asset_dir / "history"
     hist_dir.mkdir(exist_ok=True)
-    ver_id = f"v_{time.strftime('%Y%m%d_%H%M%S')}_{label}"
+    ver_id = f"v_{time.strftime('%Y%m%d_%H%M%S', time.localtime(time.time()))}_{label}"
     snap_dir = hist_dir / ver_id
     snap_dir.mkdir(exist_ok=True)
     for item in asset_dir.iterdir():
@@ -291,7 +291,7 @@ def export_codeforge_recipe(asset_dir: Path, manifest: Dict[str, Any]) -> Dict[s
     return {
         "format": "codeforge-recipe-v2",
         "version": 2,
-        "exported_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "exported_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time())),
         "spec": manifest.get("spec", {}),
         "engine": manifest.get("engine", "procedural"),
         "generated_code": manifest.get("generated_code"),

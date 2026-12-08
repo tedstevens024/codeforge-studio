@@ -9,6 +9,7 @@ use axum::routing::{get, post};
 
 use crate::original::{self, Original};
 
+mod projects;
 mod workspaces;
 
 /// `RUST_ANYTHING_UNIT_<NAME>=original` sends that unit back to the original.
@@ -18,6 +19,10 @@ fn sent_to_original(unit: &str) -> bool {
 
 pub fn router() -> Router<Original> {
     Router::new()
+        .route(
+            "/api/projects",
+            get(route_5).post(route_6).fallback(original::proxy),
+        )
         .route("/api/workspaces", get(route_0).fallback(original::proxy))
         .route(
             "/api/workspaces/create",
@@ -71,4 +76,18 @@ async fn route_4(State(original): State<Original>, req: Request) -> Response {
         return original::proxy(State(original), req).await;
     }
     workspaces::handle("POST /api/workspaces/remove", HashMap::new(), req).await
+}
+
+async fn route_5(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("PROJECTS") {
+        return original::proxy(State(original), req).await;
+    }
+    projects::handle("GET /api/projects", HashMap::new(), req).await
+}
+
+async fn route_6(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("PROJECTS") {
+        return original::proxy(State(original), req).await;
+    }
+    projects::handle("POST /api/projects", HashMap::new(), req).await
 }

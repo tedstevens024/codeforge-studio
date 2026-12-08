@@ -16,5 +16,6 @@ tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal
 workspaces-rs = { path = "../workspaces-rs", default-features = false }
 codeforge-web = { path = "../codeforge-web" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+projects-rs = { path = "../projects-rs", default-features = false }
 
 [workspace]

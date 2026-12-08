@@ -16,6 +16,17 @@
         "POST /api/workspaces/remove"
       ],
       "switch": "RUST_ANYTHING_UNIT_WORKSPACES"
+    },
+    {
+      "name": "projects",
+      "crate": "projects-rs",
+      "path": "../projects-rs",
+      "commands": [],
+      "routes": [
+        "GET /api/projects",
+        "POST /api/projects"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_PROJECTS"
     }
   ],
   "kind": "http",

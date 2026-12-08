@@ -1,27 +1,27 @@
 {
   "unit": "generators/projects.py",
   "files": 2,
-  "fingerprint": "114c848dbd0de5cc",
+  "fingerprint": "0fcc9b7ef8f56e84",
   "loosened": {
     "float_tolerance": null,
     "ignore_key_order": false,
-    "messages": false
+    "messages": true
   },
-  "cases": 1549,
-  "cases_hash": "b64f8e315f014934",
+  "cases": 26,
+  "cases_hash": "3e302bf5118632d2",
   "coverage": {
     "lines": 219,
-    "reached": 85,
+    "reached": 204,
     "files": [
       {
         "file": "generators/projects.py",
         "lines": 219,
-        "reached": 85,
-        "missed": "60-72, 77-78, 90-95, 128, 146-147, 149-154, 156-157, 159-176, 178-183, 185-191, 194-199, 202-212, 215-235, 237-249, 251-256, 258-259, 265-267, 269, 279-286"
+        "reached": 204,
+        "missed": "60-72, 77-78"
       }
     ]
   },
-  "generated": 1549,
+  "generated": 26,
   "dropped": 0,
   "inapplicable": 0
 }

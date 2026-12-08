@@ -1,0 +1,23 @@
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"spec": {"category": "model_3d", "filename_slug": "crate"}, "engine": "tiel", "generated_code": "print(1)", "rig": {"preset": "weapon"}, "physics": {"physics_type": "rigid"}, "animations": [{"animation": {"name": "fire"}}, {"animation": null}, {"name": "x"}, {"animation": ""}, {"animation": "reload"}, {"animation": 0}, {"animation": [1]}]}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"spec": null, "engine": null}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": []}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": {}}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": ""}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": null}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": 3}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": 2.5}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": true}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": {"a": 1}}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": "ab"}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": [1]}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": [null]}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"animations": [[{"animation": 1}]]}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"engine": "procedural", "extra": "ignored", "spec": {"ünï": "café — night", "emoji": "👍🏽"}}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, {"generated_code": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "rig": false, "physics": 0}]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, []]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, "str"]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, 5]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, null]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, 1.5]}
+{"fn": "export_codeforge_recipe", "args": [{"$path": "rust/state/output/recipe_case"}, true]}

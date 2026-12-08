@@ -174,6 +174,7 @@ pub async fn read_body(req: Request) -> Result<BodyIn, Response> {
 pub enum Field {
     Str(Option<&'static str>),
     Bool(Option<bool>),
+    OptDict,
 }
 
 /// The validated fields, by name.
@@ -191,6 +192,9 @@ impl Fields {
     }
     pub fn bool(&self, name: &str) -> bool {
         self.get(name).and_then(Value::as_bool).unwrap_or(false)
+    }
+    pub fn opt_value(&self, name: &str) -> Option<Value> {
+        self.get(name).and_then(|v| if v.is_null() { None } else { Some(v.clone()) })
     }
     pub fn get(&self, name: &str) -> Option<&Value> {
         self.values.iter().find(|(n, _)| *n == name).map(|(_, v)| v)
@@ -286,6 +290,24 @@ impl Model {
             match (input.get(name), field) {
                 (None, Field::Str(Some(d))) => out.values.push((name, Value::String((*d).into()))),
                 (None, Field::Bool(Some(d))) => out.values.push((name, Value::Bool(*d))),
+                (None, Field::OptDict) | (Some(PyVal::None), Field::OptDict) => {
+                    out.values.push((name, Value::Null));
+                }
+                (Some(v @ PyVal::Dict(_)), Field::OptDict) => match pyjson::dumps_py(v) {
+                    Ok(txt) => match serde_json::from_str::<Value>(&txt) {
+                        Ok(jv) => out.values.push((name, jv)),
+                        Err(_) => return Err(internal_error()),
+                    },
+                    Err(_) => return Err(internal_error()),
+                },
+                (Some(v), Field::OptDict) => {
+                    errors.push(error(
+                        "dict_type",
+                        &loc,
+                        "Input should be a valid dictionary",
+                        v.clone(),
+                    ));
+                }
                 (None, _) => errors.push(error("missing", &loc, "Field required", input.clone())),
                 (Some(PyVal::Str(st)), Field::Str(_)) => match st.to_string_opt() {
                     Some(text) => out.values.push((name, Value::String(text))),

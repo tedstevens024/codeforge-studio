@@ -278,7 +278,7 @@ pub fn py_read_text(path: &Path) -> std::io::Result<String> {
 ///
 /// The C runtime's `localtime` honours a `TZ` of UTC/GMT (rust-anything sets `TZ=UTC` while it
 /// pins the clock); otherwise it is the system's local time.
-fn local_timestamp() -> String {
+pub fn local_timestamp() -> String {
     use chrono::TimeZone;
     let secs = pinned::now_secs();
     let whole = secs.floor() as i64;
