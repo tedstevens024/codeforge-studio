@@ -1,0 +1,27 @@
+{
+  "unit": "generators/asset_library.py",
+  "files": 2,
+  "fingerprint": "e087c65f53de2cb3",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 15,
+  "cases_hash": "e066a29e333541b9",
+  "coverage": {
+    "lines": 246,
+    "reached": 231,
+    "files": [
+      {
+        "file": "generators/asset_library.py",
+        "lines": 246,
+        "reached": 231,
+        "missed": "126-127, 143-144, 161, 216-217, 226-227, 239, 247, 250-251, 288, 330"
+      }
+    ]
+  },
+  "generated": 15,
+  "dropped": 0,
+  "inapplicable": 0
+}

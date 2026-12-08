@@ -1,0 +1,227 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/asset_library.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "asset-library-rs",
+  "exports": [
+    {
+      "name": "compute_recipe_hash",
+      "file": "generators/asset_library.py",
+      "line": 55,
+      "params": [
+        {
+          "name": "manifest",
+          "ts_type": "Record<string, unknown>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "upsert_asset_index",
+      "file": "generators/asset_library.py",
+      "line": 72,
+      "params": [
+        {
+          "name": "manifest",
+          "ts_type": "Record<string, unknown>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "output_root",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "manifest"
+      ]
+    },
+    {
+      "name": "rebuild_library_index",
+      "file": "generators/asset_library.py",
+      "line": 130,
+      "params": [
+        {
+          "name": "output_root",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "search_library",
+      "file": "generators/asset_library.py",
+      "line": 148,
+      "params": [
+        {
+          "name": "query",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        },
+        {
+          "name": "category",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "project_id",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "favorite_only",
+          "ts_type": "boolean",
+          "optional": true,
+          "rest": false,
+          "default": "False"
+        },
+        {
+          "name": "limit",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "200"
+        },
+        {
+          "name": "output_root",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "find_duplicate_groups",
+      "file": "generators/asset_library.py",
+      "line": 183,
+      "params": [
+        {
+          "name": "output_root",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "duplicate_asset",
+      "file": "generators/asset_library.py",
+      "line": 191,
+      "params": [
+        {
+          "name": "asset_id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "output_root",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "find_superseded_builds",
+      "file": "generators/asset_library.py",
+      "line": 234,
+      "params": [
+        {
+          "name": "output_root",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "archive_assets",
+      "file": "generators/asset_library.py",
+      "line": 312,
+      "params": [
+        {
+          "name": "asset_ids",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "output_root",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "remove_asset_index",
+      "file": "generators/asset_library.py",
+      "line": 125,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    }
+  ],
+  "messages": true
+}

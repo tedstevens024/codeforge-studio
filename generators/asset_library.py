@@ -196,11 +196,11 @@ def duplicate_asset(asset_id: str, output_root: Optional[Path] = None) -> Dict[s
     if not rec_p.exists():
         raise FileNotFoundError(f"Asset not found: {aid}")
     manifest = json.loads(rec_p.read_text(encoding="utf-8"))
-    new_id = f"{time.strftime('%Y%m%d_%H%M%S')}_{manifest['spec']['filename_slug']}_copy_{int(time.time() * 1000) % 1000:03d}"
+    new_id = f"{time.strftime('%Y%m%d_%H%M%S', time.localtime(time.time()))}_{manifest['spec']['filename_slug']}_copy_{int(time.time() * 1000) % 1000:03d}"
     dst_dir = safe_resolve_under(root, new_id)
     shutil.copytree(src_dir, dst_dir)
     manifest["id"] = new_id
-    manifest["created_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    manifest["created_at"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time()))
     manifest["favorite"] = False
     (dst_dir / "recipe.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     upsert_asset_index(manifest, root)

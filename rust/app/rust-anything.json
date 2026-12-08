@@ -27,6 +27,20 @@
         "POST /api/projects"
       ],
       "switch": "RUST_ANYTHING_UNIT_PROJECTS"
+    },
+    {
+      "name": "asset-library",
+      "crate": "asset-library-rs",
+      "path": "../asset-library-rs",
+      "commands": [],
+      "routes": [
+        "GET /api/library/search",
+        "POST /api/library/rebuild",
+        "GET /api/library/duplicates",
+        "GET /api/library/superseded",
+        "POST /api/library/archive"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_ASSET_LIBRARY"
     }
   ],
   "kind": "http",

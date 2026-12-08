@@ -9,6 +9,7 @@ use axum::routing::{get, post};
 
 use crate::original::{self, Original};
 
+mod asset_library;
 mod projects;
 mod workspaces;
 
@@ -19,6 +20,26 @@ fn sent_to_original(unit: &str) -> bool {
 
 pub fn router() -> Router<Original> {
     Router::new()
+        .route(
+            "/api/library/archive",
+            post(route_11).fallback(original::proxy),
+        )
+        .route(
+            "/api/library/duplicates",
+            get(route_9).fallback(original::proxy),
+        )
+        .route(
+            "/api/library/rebuild",
+            post(route_8).fallback(original::proxy),
+        )
+        .route(
+            "/api/library/search",
+            get(route_7).fallback(original::proxy),
+        )
+        .route(
+            "/api/library/superseded",
+            get(route_10).fallback(original::proxy),
+        )
         .route(
             "/api/projects",
             get(route_5).post(route_6).fallback(original::proxy),
@@ -90,4 +111,39 @@ async fn route_6(State(original): State<Original>, req: Request) -> Response {
         return original::proxy(State(original), req).await;
     }
     projects::handle("POST /api/projects", HashMap::new(), req).await
+}
+
+async fn route_7(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ASSET_LIBRARY") {
+        return original::proxy(State(original), req).await;
+    }
+    asset_library::handle("GET /api/library/search", HashMap::new(), req).await
+}
+
+async fn route_8(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ASSET_LIBRARY") {
+        return original::proxy(State(original), req).await;
+    }
+    asset_library::handle("POST /api/library/rebuild", HashMap::new(), req).await
+}
+
+async fn route_9(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ASSET_LIBRARY") {
+        return original::proxy(State(original), req).await;
+    }
+    asset_library::handle("GET /api/library/duplicates", HashMap::new(), req).await
+}
+
+async fn route_10(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ASSET_LIBRARY") {
+        return original::proxy(State(original), req).await;
+    }
+    asset_library::handle("GET /api/library/superseded", HashMap::new(), req).await
+}
+
+async fn route_11(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ASSET_LIBRARY") {
+        return original::proxy(State(original), req).await;
+    }
+    asset_library::handle("POST /api/library/archive", HashMap::new(), req).await
 }

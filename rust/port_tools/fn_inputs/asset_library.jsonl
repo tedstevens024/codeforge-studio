@@ -1,0 +1,15 @@
+{"fn": "compute_recipe_hash", "args": [{"id": "20261205_000005_new_5001", "project_id": "default", "spec": {"filename_slug": "barrel", "prompt": "red barrel", "category": "model_3d", "archetype": "prop", "seed": 11}, "engine": "procedural", "favorite": false, "tags": ["hazard"]}]}
+{"fn": "compute_recipe_hash", "args": [{"spec": {"prompt": "café"}, "engine": "tiel"}]}
+{"fn": "rebuild_library_index", "args": [{"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "upsert_asset_index", "args": [{"id": "20261205_000005_new_5001", "project_id": "default", "spec": {"filename_slug": "barrel", "prompt": "red barrel", "category": "model_3d", "archetype": "prop", "seed": 11}, "engine": "procedural", "favorite": false, "tags": ["hazard"]}, {"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "search_library", "args": ["", null, null, false, 200, {"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "search_library", "args": ["pistol", "model_3d", "default", false, 50, {"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "search_library", "args": ["", "fav", null, false, 50, {"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "search_library", "args": ["", null, "proj_a", true, 50, {"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "find_duplicate_groups", "args": [{"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "find_superseded_builds", "args": [{"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "duplicate_asset", "args": ["20261203_000003_crate_2001", {"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "duplicate_asset", "args": ["missing_asset_id", {"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "duplicate_asset", "args": ["../escape", {"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "archive_assets", "args": [["20261201_000001_pistol_1001", "nonexistent_id", "../bad"], {"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
+{"fn": "find_superseded_builds", "args": [{"$path": "D:\\codeforge engine rust version\\rust\\state\\output_lib"}]}
