@@ -846,12 +846,12 @@ $('ed-lua-save-btn').addEventListener('click', async () => {
   });
   const d = await r.json();
   const ok = d.ok && (!d.validation || d.validation.ok);
-  setStatus(ok ? 'Saved & validated Lua 5.5!' : 'Lua error: ' + d.validation?.error, ok);
+  setStatus(ok ? 'Saved & validated Luau!' : 'Lua error: ' + d.validation?.error, ok);
 });
 $('ed-lua-ai-btn').addEventListener('click', async () => {
   const p = $('ed-lua-ai').value.trim();
   if (!p) return;
-  setStatus('Local AI writing Lua 5.5...');
+  setStatus('Local AI writing Luau...');
   const r = await fetch('/api/engine/lua/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: p }) });
   const d = await r.json();
   if (r.ok) { $('ed-lua-code').value = d.code || ''; setStatus('AI Lua generated!'); }
@@ -1043,7 +1043,7 @@ $('ed-export-game')?.addEventListener('click', async () => {
 // Web export: the same scene and Lua scripts as a browser game (opens it in a new tab when it is done)
 $('ed-export-web')?.addEventListener('click', async () => {
   await saveScene();
-  setStatus('Packaging web game (three.js + Lua 5.4 WebAssembly)...');
+  setStatus('Packaging web game (three.js + Luau WebAssembly)...');
   const r = await fetch('/api/engine/export-web', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ scene_name: sceneFile }),

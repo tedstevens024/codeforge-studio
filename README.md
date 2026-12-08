@@ -66,7 +66,7 @@ With the free Blender installed, CodeForge adds a higher-detail 3D pipeline with
 ## Native game engine (Rust + Bevy)
 
 The **⚡ Engine** tab and the **🚀 3D Editor** build real desktop games. They run on CodeForge's own engine in `engine/`:
-Bevy 0.20 for rendering, Rapier3D for physics, Lua 5.5 for game scripts and WGSL for shaders.
+Bevy 0.20 for rendering, Rapier3D for physics, Luau for game scripts and WGSL for shaders.
 
 - Scenes are JSON files (`scenes/*.json`) and game code is Lua (`scripts/*.lua`). Scripts reload while the game runs.
 - Graphics presets go from low to ultra and cover FXAA, SMAA and TAA, SSAO, screen-space reflections, depth of field,

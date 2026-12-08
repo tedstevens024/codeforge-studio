@@ -1,4 +1,4 @@
-// CodeForge Lua 5.5 runtime: the `cf.*` scripting API.
+// CodeForge Luau runtime: the `cf.*` scripting API.
 //
 // Scripts never touch the ECS directly. Calls that change the world push a LuaCommand that the
 // engine applies at the end of the frame; calls that read the world (input, raycasts, bounds,
@@ -742,23 +742,50 @@ impl LuaRuntime {
         let shared = Arc::new(Mutex::new(LuaSharedState::default()));
         Self::install_api(&lua, Arc::clone(&shared))?;
         Self::install_json(&lua, asset_root)?;
-        // `require "weapons"` loads scripts/weapons.lua (same folder as the main script).
-        if let Some(dir) = script_path.parent() {
-            let d = dir.to_string_lossy().replace('\\', "/");
-            let code = format!("package.path = '{d}/?.lua;{d}/?/init.lua;' .. package.path");
-            lua.load(&code).exec().map_err(|e| e.to_string())?;
-        }
-        let mut std_modules = HashSet::new();
-        if let Ok(pkg) = lua.globals().get::<Table>("package") {
-            if let Ok(loaded) = pkg.get::<Table>("loaded") {
-                for (k, _) in loaded.pairs::<String, Value>().flatten() {
-                    std_modules.insert(k);
-                }
-            }
-        }
+        // `require "weapons"` / `require("./weapons")` loads scripts/weapons.lua (or .luau) next to the main script.
+        Self::install_require(&lua, script_path.parent().map(Path::to_path_buf).unwrap_or_default())?;
+        let std_modules = HashSet::new();
         let mut rt = Self { lua, script_path, last_modified: None, std_modules, shared };
         rt.load_script()?;
         Ok(rt)
+    }
+
+    /// Luau has no `package` library: CodeForge's own `require` finds modules next to the main script.
+    /// Accepted names: "weapons", "weapons.lua", "./weapons", "ai.zombie" or "ai/zombie" (sub-folder).
+    /// Each module runs once and its return value is cached until the next hot reload.
+    fn install_require(lua: &Lua, dir: PathBuf) -> Result<(), String> {
+        let cache = lua.create_table().map_err(|e| e.to_string())?;
+        lua.set_named_registry_value(MODULE_CACHE, cache).map_err(|e| e.to_string())?;
+        let req = lua
+            .create_function(move |lua, name: String| {
+                let mut key = name.trim().trim_start_matches("./").replace('\\', "/");
+                for ext in [".luau", ".lua"] {
+                    if let Some(k) = key.strip_suffix(ext) {
+                        key = k.to_string();
+                    }
+                }
+                if !key.contains('/') {
+                    key = key.replace('.', "/");
+                }
+                let cache: Table = lua.named_registry_value(MODULE_CACHE)?;
+                if let Ok(v) = cache.get::<Value>(key.as_str()) {
+                    if !v.is_nil() {
+                        return Ok(v);
+                    }
+                }
+                let candidates = [format!("{key}.luau"), format!("{key}.lua"), format!("{key}/init.luau"), format!("{key}/init.lua")];
+                let path = candidates.iter().map(|c| dir.join(c)).find(|p| p.is_file()).ok_or_else(|| {
+                    mlua::Error::runtime(format!("module '{}' not found (looked for {} next to the main script)", name, candidates.join(", ")))
+                })?;
+                let code = std::fs::read_to_string(&path).map_err(|e| mlua::Error::runtime(format!("cannot read {}: {}", path.display(), e)))?;
+                let chunk = format!("@{}", path.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default());
+                let ret: Value = lua.load(&code).set_name(chunk).eval()?;
+                let ret = if ret.is_nil() { Value::Boolean(true) } else { ret };
+                cache.set(key.as_str(), ret.clone())?;
+                Ok(ret)
+            })
+            .map_err(|e| e.to_string())?;
+        lua.globals().set("require", req).map_err(|e| e.to_string())
     }
 
     fn install_api(lua: &Lua, shared: Arc<Mutex<LuaSharedState>>) -> Result<(), String> {
@@ -1348,7 +1375,7 @@ impl LuaRuntime {
         let mut newest = std::fs::metadata(&self.script_path).ok().and_then(|m| m.modified().ok());
         if let Ok(rd) = std::fs::read_dir(dir) {
             for e in rd.flatten() {
-                if e.path().extension().map(|x| x == "lua").unwrap_or(false) {
+                if e.path().extension().map(|x| x == "lua" || x == "luau").unwrap_or(false) {
                     if let Some(m) = e.metadata().ok().and_then(|m| m.modified().ok()) {
                         if newest.map(|n| m > n).unwrap_or(true) {
                             newest = Some(m);
@@ -1365,15 +1392,8 @@ impl LuaRuntime {
             .map_err(|e| format!("Failed reading Lua {}: {}", self.script_path.display(), e))?;
         self.last_modified = self.newest_script_mtime();
         // Forget required modules so edited modules are re-read on hot reload.
-        if let Ok(pkg) = self.lua.globals().get::<Table>("package") {
-            if let Ok(loaded) = pkg.get::<Table>("loaded") {
-                let names: Vec<String> = loaded.pairs::<String, Value>().flatten().map(|(k, _)| k).collect();
-                for k in names {
-                    if !self.std_modules.contains(&k) {
-                        let _ = loaded.set(k, Value::Nil);
-                    }
-                }
-            }
+        if let Ok(fresh) = self.lua.create_table() {
+            let _ = self.lua.set_named_registry_value(MODULE_CACHE, fresh);
         }
         self.lua
             .load(&code)
@@ -1461,6 +1481,9 @@ impl LuaRuntime {
 }
 
 use mlua::IntoLuaMulti;
+
+/// Registry key of the `require` module cache.
+const MODULE_CACHE: &str = "codeforge_modules";
 
 pub fn validate_lua_file(path: &Path) -> Result<(), String> {
     let code = std::fs::read_to_string(path).map_err(|e| format!("Cannot read {}: {}", path.display(), e))?;

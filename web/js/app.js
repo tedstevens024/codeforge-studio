@@ -124,12 +124,13 @@
     function switchTab(tab) {
       if (tab === 'audio') { tab = 'generate'; setGenCategory('audio'); }
       activeTab = tab;
-      for (const t of ['generate', 'rig', 'animate', 'code', 'engine']) {
+      for (const t of ['generate', 'rig', 'animate', 'code', 'engine', 'design']) {
         const p = document.getElementById('panel-' + t);
         const b = document.getElementById('tab-' + t + '-btn');
         if (p) p.classList.toggle('active', t === tab);
         if (b) b.classList.toggle('active', t === tab);
       }
+      if (tab === 'design' && typeof kitRefresh === 'function') kitRefresh();
       if (currentAsset) renderViewport(currentAsset);
     }
 

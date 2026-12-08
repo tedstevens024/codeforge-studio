@@ -35,7 +35,7 @@ ok(len(native) > 60, f"found the native cf functions ({len(native)})")
 missing = sorted(native - web)
 ok(not missing, "every native cf.* function is in the web player", ", ".join(missing))
 
-# 2. The player and the libraries it loads are present (wasmoon is vendored, MIT).
+# 2. The player and the libraries it loads are present (luau-web is vendored, MIT).
 for src_rel, _ in engine_bridge.WEB_PLAYER_FILES:
     ok((ROOT / src_rel).is_file(), f"web player file exists: {src_rel}")
 
@@ -44,6 +44,10 @@ node = shutil.which("node")
 if node:
     r = subprocess.run([node, "--input-type=module", "--check"], input=js, capture_output=True, text=True, encoding="utf-8")
     ok(r.returncode == 0, "cfplayer.js parses", r.stderr[:400])
+    # The Luau side of the bridge (prelude.luau) running in the vendored luau-web.
+    r = subprocess.run([node, str(ROOT / "tests" / "web_luau_bridge.mjs"), str(ROOT / "web" / "vendor" / "luau-web" / "index.js"),
+                        str(ROOT / "web" / "player" / "prelude.luau")], capture_output=True, text=True, encoding="utf-8", timeout=120)
+    ok(r.returncode == 0 and "OK web Luau bridge" in r.stdout, "web Luau bridge (cf calls, tables, require, errors)", (r.stdout + r.stderr)[-600:])
 
 # 4. A real export has the page, game.json, the scene, the scripts and the assets.
 reg = workspaces.load_workspaces()
@@ -60,7 +64,8 @@ if wid:
         g = json.loads((tmp / "game.json").read_text(encoding="utf-8"))
         ok(g["scene"] == f"scenes/{scene}" and (tmp / g["scene"]).is_file(), "game.json names the scene and it was copied")
         ok(all((tmp / "scripts" / s).is_file() for s in g["scripts"]), f"all {len(g['scripts'])} scripts copied")
-        ok((tmp / "index.html").is_file() and (tmp / "lib" / "wasmoon" / "glue.wasm").is_file(), "page and Lua runtime copied")
+        ok((tmp / "index.html").is_file() and (tmp / "lib" / "luau-web" / "lib" / "Luau.Web.JSPI.js").is_file()
+           and (tmp / "player" / "prelude.luau").is_file(), "page and Luau runtime copied")
         ok((tmp / "PLAY_WEB.bat").is_file() and (tmp / "serve.ps1").is_file(), "local launcher copied")
         ok(not any(".material_backup" in p.parts for p in tmp.rglob("*")), "editor backups are left out")
         ok(isinstance(res.get("warnings"), list), "export reports what the browser build leaves out")

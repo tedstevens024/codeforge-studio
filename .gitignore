@@ -24,3 +24,6 @@ target/
 /rust/*/target/
 /rust/port_tools/all_inputs.jsonl
 __pycache__/
+
+# Design documents of the default workspace (user data, made in the Design tab)
+/design/

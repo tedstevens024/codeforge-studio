@@ -3,20 +3,41 @@
 Neon is now the lead. This file lists everything Claude changed, how it was checked, and what is still to do.
 Read it first, then `how to for ai.md` and `skills/*.md`.
 
-## >>> CURRENT WORK (2026-12-07, Claude): the full Rust port of CodeForge has STARTED <<<
+## >>> IN PROGRESS RIGHT NOW (2026-12-07, Claude, usage nearly out) <<<
+Doing: Rust port step 0, re-syncing the port's original copy (`D:\codeforge engine rust version`, taken from c7f41b3) with
+`D:\asset generator` master (0a127e9 studio kit, 4281430 Luau, d3da40f handoff). Steps: copy the committed Python files over,
+keep the one workspaces.py strftime change, re-record the HTTP cases (`rust/port_tools/record_http.sh`), re-run unit 1's gate
+and the replay. If you find it half-done, check `git status` in the port repo and its PORT_STATUS "Now" section.
+NOT finished yet: that re-sync; then the port itself (projects.py, security.py, asset_library.py, levels, engine_bridge,
+AI modules, generators); then the AI's asset code from Python to Luau (user approved, after the server port).
+Also still open from earlier rounds: particle/UI layout editors, audio effects, full Rapier + bloom in the web build,
+a WebGPU path if WGSL is wanted in the browser.
+
+## 2026-12-07 (round 4) Claude: SCRIPTS ARE LUAU NOW (native + browser), studio kit (COMMITTED)
+Stack decided by the user: Rust (engine, physics, later the server), Luau (gameplay, modding), WGSL (graphics); HTML/JS front end and JSON scenes stay.
+- Commit 0a127e9: studio kit (📐 Design tab, `/api/kit/*`, genre sheets, role personas, APPROVE/CONCERNS/REJECT review gates, playtest_check / playtest_web, provenance, itch zip, release checklists, workflows). Content in `skills/studio_kit/`, code in `generators/studio_kit.py`.
+- Commit 4281430: Luau.
+  - Engine: mlua 0.12 `luau` feature. `require` is ours (lua_runtime.rs `install_require`): "weapons", "./weapons", "ai.zombie", "ai/zombie", .lua/.luau, init files; cached, cleared on hot reload.
+  - Browser export: luau-web 1.5.1 (MIT, `web/vendor/luau-web`) + `web/player/prelude.luau` (JSON bridge for cf.*, require, on_* calls). wasmoon is gone. Browser test of DEADLINE: menus, shooting, zombies, death screen, 60 fps, no errors.
+  - `generators/luau_compat.py`: every script save converts goto-continue, `<const>`, `math.atan(y, x)` -> `math.atan2` and reports the rest (bitwise operators, load, math.tointeger...). The Copilot sees "converted to Luau" / "LUAU PROBLEMS" in its results. CLI: `python -m generators.luau_compat [--write] <paths>`.
+  - TRAP: Luau's `math.atan(y, x)` silently ignores x. Use math.atan2. `vector(...)` does not exist; `vector.create(...)` does.
+  - AI manuals: unified_engine.md (Luau rules at the top + section 1b), copilot_lessons.md, engine_porting.md (JS -> Luau), studio_kit rules/gameplay.md. Size caps: manual < 16000 chars, action guide < 3600 (tests check both).
+  - Tests: tests/web_luau_bridge.mjs (run by test_web_export.py). Passing: test_web_export, test_codeforge_engine, test_copilot_actions, test_copilot_robustness, test_ai_knows_everything.
+- Next: the Rust port continues (PORT_STATUS step 0 = re-sync its original copy with these commits), then the AI's asset code moves from Python to Luau.
+
+## >>> CURRENT WORK (2026-12-07, Claude): the full Rust port of CodeForge is IN PROGRESS <<<
 If Claude ran out of usage, pick this up here:
-- The port lives ONLY in `D:\codeforge engine rust version`. Never build it inside `D:\asset generator`.
-- Read these two files there first:
-  - `PORT_STATUS.md`: what is done, what was being done, the next steps in order, the rules.
-  - `PORT_PLAN.md`: the inventory, the crate layout and the method.
-- The user asked for a 1:1 port that keeps every feature, function, option and tool, using https://github.com/erkamyaman/rust-anything. That tool records what the Python app answers, puts a Rust front door in front of it, and moves routes over one at a time until replay matches 100%.
-- The user approved the downloads (rust-anything and the crates).
-- State at handoff:
-  - Web export is done and committed (round 3 below).
-  - `PORT_PLAN.md` is written.
-  - rust-anything is being installed. The npm wrapper is installed; the `rust-anything-win32-x64` binary package was installing.
-  - No Rust code is written yet.
-- Update the "Now" and "Log" sections of `PORT_STATUS.md` whenever you stop.
+- The port lives ONLY in `D:\codeforge engine rust version`, which is its own git repo. Never build it inside `D:\asset generator`.
+- Read `PORT_STATUS.md` there first. It has the exact per-module loop that works, the rules, what is done and the next steps in order.
+- Tool: rust-anything 5.2.0, installed in ~/.cargo/bin. Always run `source rust/port_tools/env.sh` first in Git Bash.
+- Done:
+  - The Rust front door (axum, `rust/app`) answers ported routes and forwards the rest to the Python server.
+  - Unit 1 is workspaces: gate passed, 1152/1152 cases; the 5 `/api/workspaces` routes are answered by Rust.
+  - `rust/codeforge-web` copies FastAPI/pydantic/json behaviour byte for byte.
+  - HTTP replay: 93/93 cases pass, 38.7% still fall back to Python.
+- Commits in that repo: fb7a4ed, 54ad8cf, a738a2f.
+- Next: record more routes, then port projects, security, asset_library, levels, engine_bridge, then the AI modules, then the generators.
+- A decision for the user is still pending, about the AI-written Python asset code (see PORT_STATUS, "Next steps" item 3).
 
 ## 2026-12-07 (round 3) Claude: web export with wasmoon, floor physics, hit_react fix (COMMITTED)
 Commit 6e46811 on master.

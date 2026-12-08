@@ -1,5 +1,5 @@
 """End-to-end verification for the Unified CodeForge Engine:
-Rust + Bevy 0.15 ECS + Rapier3D Physics + Lua 5.4 Scripting + WGSL (naga) Shaders + Python Bridge.
+Rust + Bevy 0.15 ECS + Rapier3D Physics + Luau Scripting + WGSL (naga) Shaders + Python Bridge.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ class TestCodeForgeUnifiedEngine(unittest.TestCase):
         v_bad = engine_bridge.validate_wgsl_code(bad)
         self.assertFalse(v_bad.get("ok"), f"Broken WGSL should fail: {v_bad}")
 
-    def test_03_lua54_validator_accepts_valid_and_rejects_broken(self):
+    def test_03_luau_validator_accepts_valid_and_rejects_broken(self):
         good = engine_bridge.read_lua_script("game_rules.lua")
         v_good = engine_bridge.validate_lua_code(good)
         self.assertTrue(v_good.get("ok"), f"Valid Lua failed: {v_good}")
@@ -52,8 +52,8 @@ class TestCodeForgeUnifiedEngine(unittest.TestCase):
             res = engine_bridge.run_headless_check("default_scene.json")
             self.assertTrue(res.get("ok"), f"Headless Rust engine check failed: {res}")
             self.assertLess(res["rapier_y_end"], res["rapier_y_start"], "Rapier3D gravity must pull dynamic crate down")
-            self.assertGreater(res["lua_impulses"], 0, "Lua 5.5 script must emit Rapier impulse on Space")
-            self.assertGreater(res["lua_rotations"], 0, "Lua 5.5 script must rotate hero_prop")
+            self.assertGreater(res["lua_impulses"], 0, "Luau script must emit Rapier impulse on Space")
+            self.assertGreater(res["lua_rotations"], 0, "Luau script must rotate hero_prop")
             self.assertGreaterEqual(res["wgsl_entry_points"], 1)
         finally:
             workspaces.select_workspace(prev_ws)

@@ -1,19 +1,21 @@
 # Web export (browser games)
 
 `engine_export_web {scene_name, game_name, dest_dir}` (Copilot), **🌐 Export Web** in the 3D Scene Editor, or
-`POST /api/engine/export-web` packages a workspace scene as a browser game. It uses the same scene JSON, Lua scripts and assets
+`POST /api/engine/export-web` packages a workspace scene as a browser game. It uses the same scene JSON, Luau scripts and assets
 as the native exe:
 
 - **Rendering:** three.js r170 (vendored in `web/vendor/three`).
-- **Lua:** [wasmoon](https://github.com/ceifa/wasmoon) 1.16.0. It is Lua 5.4 compiled to WebAssembly, MIT licence, vendored in `web/vendor/wasmoon` with its checksum in `SOURCE.txt`.
+- **Luau:** [luau-web](https://github.com/xNasuni/luau-web) 1.5.1, Luau compiled to WebAssembly (MIT licence, vendored in `web/vendor/luau-web`). It uses the JSPI build when the browser has JSPI, else the Asyncify build. The native engine runs the same Luau (mlua with the `luau` feature), so one script runs in both.
+- **The bridge:** `web/player/prelude.luau` runs first. It builds `cf.*`, `require` and the `on_start` / `on_update` / `on_collision` calls. Tables cross between Luau and JavaScript as JSON text, so each side gets plain tables or objects. Several return values (`local name, dist, hit = cf.raycast(...)`) work as in the native engine. `tests/web_luau_bridge.mjs` checks it.
 - **The player:** `web/player/cfplayer.js` implements every `cf.*` function of the native engine. `tests/test_web_export.py` fails if one is missing.
 
 ## Output folder
 
 ```
-index.html            page (import map for three.js, loads wasmoon)
+index.html            page (import map for three.js)
 player/cfplayer.js    the CodeForge web player
-lib/three, lib/wasmoon
+player/prelude.luau   the Luau side of the cf.* bridge
+lib/three, lib/luau-web
 game.json             title, scene, script list, data files to preload
 scenes/ scripts/ assets/
 PLAY_WEB.bat, serve.ps1   local play: a tiny localhost server (browsers will not run WebAssembly from file://)
@@ -23,6 +25,8 @@ To publish, upload the whole folder: itch.io "HTML" project (zip it), GitHub Pag
 `exports/<name>_web` opens at `/play-web/<name>_web/index.html`.
 
 ## Same as the native engine
+
+- Scripts: the same Luau, `require` forms (`require "weapons"`, `require("./ai.zombie")`), `.lua` and `.luau` files.
 
 - Scene settings: sky, fog, ambient, exposure, skybox and environment light, camera, `light_units: "three"`, the shadow budget (only the first directional light casts shadows), terrain heightfields.
 - Spawning: every primitive kind, models with fit_height / fit_max / ground / center, LODs, cull_distance, parent="camera".
@@ -39,9 +43,8 @@ To publish, upload the whole folder: itch.io "HTML" project (zip it), GitHub Pag
 | Native | Web |
 |---|---|
 | Rapier physics | simple box physics: dynamic bodies fall, bounce and slide against static boxes; no joints, no rotation from contacts |
-| Lua 5.5 | Lua 5.4: avoid 5.5-only syntax (`global` declarations) |
 | Bloom, SSAO, SSR, DoF, motion blur, volumetric fog, chromatic aberration | skipped (`set_graphics` presets change resolution and shadows only) |
-| WGSL shaders (`shader: "wgsl_custom"`) | drawn with the entity's normal material |
+| WGSL shaders (`shader: "wgsl_custom"`) | drawn with the entity's normal material (three.js uses WebGL, which cannot run WGSL) |
 | Escape key | the browser uses Esc to leave pointer lock; the player then reports an Escape press to the game |
 
 The export result lists the differences that matter for the exported game (`warnings`).

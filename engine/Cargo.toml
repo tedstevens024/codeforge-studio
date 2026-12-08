@@ -2,15 +2,15 @@
 name = "codeforge_engine"
 version = "0.2.0"
 edition = "2021"
-description = "CodeForge Unified Game Engine: Bevy 0.20 ECS + Rapier3D 0.37 Physics + Lua 5.5 (mlua 0.12) + WGSL (naga 31)"
+description = "CodeForge Unified Game Engine: Bevy 0.20 ECS + Rapier3D 0.37 Physics + Luau (mlua 0.12) + WGSL (naga 31)"
 
 [dependencies]
 # The Muscle & Rendering (Latest Bevy 0.20 ECS + wgpu + glTF + PBR + Skinned Anim + WAV Audio)
 bevy = { version = "0.20", default-features = true, features = ["wav"] }
 # Real 3D Physics (Latest dimforge/rapier official Bevy 0.20 plugin)
 bevy_rapier3d = { version = "0.37" }
-# The Rules & Mechanics (Latest mlua 0.12 + Lua 5.5 vendored - zero external install required)
-mlua = { version = "0.12", features = ["lua55", "vendored", "serialize"] }
+# The Rules & Mechanics: Luau (gameplay and modding), built from source by mlua - zero external install required
+mlua = { version = "0.12", features = ["luau", "serialize"] }
 # Latest WGSL shader compiler & validator (naga 31)
 naga = { version = "31", features = ["wgsl-in"] }
 # Scene & Manifest Serialization (CodeForge JSON bridge)

@@ -1,12 +1,12 @@
 // CodeForge web player: runs a CodeForge engine game (scene JSON + Lua scripts + assets) in the browser.
-// three.js draws it, wasmoon (Lua 5.4 in WebAssembly) runs the same scripts the native engine runs, and the cf.* API
+// three.js draws it, luau-web (Luau in WebAssembly) runs the same Luau scripts the native engine runs, and the cf.* API
 // below mirrors engine/src/lua_runtime.rs + world.rs. Differences from the native engine are listed in
 // skills/unified_engine.md (web export) and docs/WEB_EXPORT.md.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { LuauState } from '../lib/luau-web/index.js';
 
-const W = window.wasmoon;
 const PI = Math.PI;
 
 // ------------------------------------------------------------------------------------------------
@@ -65,7 +65,7 @@ function colorOf(v) {
 }
 const srgb = (c) => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
 const cssColor = (c, op = 1) => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${(c[3] ?? 1) * op})`;
-// Lua cannot take JS null inside tables (wasmoon), so data handed to Lua is cleaned first.
+// Data handed to Luau is cleaned first (no nulls inside tables), then sent across as JSON (see player/prelude.luau).
 function clean(v) {
   if (v === null || v === undefined) return undefined;
   if (Array.isArray(v)) return v.map(clean).filter((x) => x !== undefined);
@@ -76,7 +76,8 @@ function clean(v) {
   }
   return v;
 }
-const multi = (...a) => new W.LuaMultiReturn(...a);
+// Several return values (Luau `local x, y, z = cf.get_position(n)`).
+const multi = (...a) => ({ __multi: true, values: a });
 const assetUrl = (p) => 'assets/' + String(p).replace(/\\/g, '/').replace(/^\/+/, '').replace(/^assets\//, '');
 
 // ------------------------------------------------------------------------------------------------
@@ -1591,49 +1592,48 @@ function setupScene() {
 }
 
 // ------------------------------------------------------------------------------------------------
-// Lua
-const factory = new W.LuaFactory('lib/wasmoon/glue.wasm');
+// Luau
 const scriptNames = game.scripts || [];
+const sources = {};
 await Promise.all(scriptNames.map(async (s) => {
   const r = await fetch(`scripts/${s}`, NC);
   if (!r.ok) { err(`script missing: scripts/${s}`); return; }
-  await factory.mountFile(`/scripts/${s}`, await r.text());
+  sources[s.replace(/\\/g, '/').replace(/\.luau?$/, '')] = { file: s, text: await r.text() };
 }));
-const lua = await factory.createEngine({ enableProxy: false, injectObjects: false });
-lua.global.set('cf', cf);
+const TAG = '\u0001J';
+const toLuau = (v) => (v !== null && typeof v === 'object' ? TAG + JSON.stringify(v) : v);
+const fromLuau = (v) => (typeof v === 'string' && v.startsWith(TAG) ? JSON.parse(v.slice(2)) : v);
+let luau = null;
+luau = await LuauState.createAsync({
+  // Every cf.* call from Luau lands here: tables arrive as JSON text, results go back the same way.
+  __js: (name, ...args) => {
+    const f = cf[name];
+    if (typeof f !== 'function') throw new Error(`cf.${name} is not available in the browser build`);
+    const r = f(...args.map(fromLuau));
+    if (r && r.__multi) return r.values.map((x) => toLuau(clean(x)));
+    const c = clean(r);
+    return c === undefined ? undefined : [toLuau(c)];
+  },
+  // Compiles a script for `require` / the main script (the browser Luau has no loadstring).
+  __js_source: (key) => {
+    const src = sources[key];
+    if (!src) return undefined;
+    return [luau.loadstring(src.text, '@' + src.file, false), src.file];
+  },
+  __cf_names: Object.keys(cf).join(','),
+});
+const preludeText = await (await fetch('player/prelude.luau', NC)).text();
+const [luaLoad, luaStart, luaUpdateFn, luaCollisionFn] = await luau.loadstring(preludeText, '@prelude.luau', true)();
+const first = (r) => (Array.isArray(r) ? r[0] : r);
+const luaUpdate = async (dt) => first(await luaUpdateFn(dt));
+const luaCollision = async (a, b) => first(await luaCollisionFn(a, b));
 const mainScript = String((scene.lua_scripts || [])[0] || '').replace(/^scripts\//, '');
-await lua.doString(`
-package.path = '/scripts/?.lua;/scripts/?/init.lua;' .. package.path
-function __cf_load(path)
-  local chunk, e = loadfile(path)
-  if not chunk then return "Lua error: " .. tostring(e) end
-  local ok, r = pcall(chunk)
-  if not ok then return "Lua error: " .. tostring(r) end
-  -- a main script written as a module (return M with M.on_start/M.on_update) works too
-  if type(r) == "table" then
-    for _, f in ipairs({"on_start", "on_update", "on_collision"}) do
-      if type(r[f]) == "function" and _G[f] == nil then _G[f] = r[f] end
-    end
-  end
-end
-function __cf_start()
-  if on_start then local ok, e = pcall(on_start) if not ok then return "Lua on_start error: " .. tostring(e) end end
-end
-function __cf_update(dt)
-  if on_update then local ok, e = pcall(on_update, dt) if not ok then return "on_update: " .. tostring(e) end end
-end
-function __cf_collision(a, b)
-  if on_collision then local ok, e = pcall(on_collision, a, b) if not ok then return "on_collision: " .. tostring(e) end end
-end
-`);
-const luaUpdate = lua.global.get('__cf_update');
-const luaCollision = lua.global.get('__cf_collision');
 
 setupScene();
 if (mainScript) {
-  const e1 = await lua.doString(`return __cf_load('/scripts/${mainScript.replace(/'/g, "\\'")}')`);
+  const e1 = first(await luaLoad(mainScript));
   if (e1) err(e1);
-  const e2 = await lua.doString('return __cf_start()');
+  const e2 = first(await luaStart());
   if (e2) err(e2);
 }
 document.getElementById('cf-loading')?.remove();
@@ -1658,9 +1658,15 @@ function flyCamera(dt) {
 // main loop
 let workMs = 0, frame = 0, last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 0, showFps = false;
 const fpsBox = document.getElementById('cf-fps');
-function tick(now) {
+let ticking = false;
+async function tick(now) {
   if (quitting) { document.getElementById('cf-quit').style.display = 'flex'; return; }
   requestAnimationFrame(tick);
+  if (ticking) return; // the previous frame's Luau call is still running
+  ticking = true;
+  try { await frameStep(now); } finally { ticking = false; }
+}
+async function frameStep(now) {
   const w0 = performance.now();
   const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
   last = now;
@@ -1670,10 +1676,10 @@ function tick(now) {
   uiClicked = uiClickedNext; uiClickedNext = new Set();
   if (justPressed.has('F3')) { showFps = !showFps; fpsBox.style.display = showFps ? 'block' : 'none'; }
   updateControllers(dt);
-  const e = luaUpdate(dt);
+  const e = await luaUpdate(dt);
   if (e) err(e);
   stepPhysics(dt);
-  while (collisionQueue.length) { const [a, b] = collisionQueue.shift(); const ce = luaCollision(a, b); if (ce) err(ce); }
+  while (collisionQueue.length) { const [a, b] = collisionQueue.shift(); const ce = await luaCollision(a, b); if (ce) err(ce); }
   updateParticles(dt);
   updateRain(dt);
   updateAnims(dt);

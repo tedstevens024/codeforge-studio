@@ -1,4 +1,4 @@
-"""CodeForge Unified Engine Bridge (Python Workshop <-> Rust/Bevy/Rapier3D/Lua 5.4/WGSL Runtime).
+"""CodeForge Unified Engine Bridge (Python Workshop <-> Rust/Bevy/Rapier3D/Luau/WGSL Runtime).
 
 Connects CodeForge Studio Pro (Asset Library, Map Maker, Local AI Copilot) to the native
 Rust game engine in `engine/`.
@@ -75,7 +75,7 @@ def engine_status() -> Dict[str, Any]:
         "stack": {
             "muscle_ecs": "Rust + Bevy 0.20.1",
             "physics": "Rapier3D (bevy_rapier3d 0.37.0)",
-            "rules_scripting": "Lua 5.5 (mlua 0.12.3 vendored, hot-reload)",
+            "rules_scripting": "Luau (mlua 0.12 luau feature, hot-reload; luau-web in the browser build)",
             "shaders": "WGSL (wgpu + naga 31.0.1 validator)",
             "workshop_ai": "Python + CodeForge Studio Pro + Blender 5.2",
         },
@@ -267,51 +267,69 @@ def _hex_to_rgba(h: str) -> List[float]:
         return [0.5, 0.5, 0.5, 1.0]
 
 
-# ---------- Lua 5.4 Scripts (The Rules & Mechanics) ----------
+# ---------- Luau Scripts (The Rules & Mechanics) ----------
 def list_lua_scripts() -> List[str]:
     _ensure_dirs()
     root = _active_paths()["scripts"]
-    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*.lua"))
+    return sorted(p.relative_to(root).as_posix() for p in [*root.rglob("*.lua"), *root.rglob("*.luau")])
 
 
 def read_lua_script(name: str) -> str:
     fn = _lua_rel_name(name)
     p = safe_resolve_under(_active_paths()["scripts"], fn)
     if not p.exists():
-        raise FileNotFoundError(f"Lua script not found: {fn}")
+        raise FileNotFoundError(f"Luau script not found: {fn}")
     return p.read_text(encoding="utf-8")
 
 
 def _lua_rel_name(name: str) -> str:
-    """'game/weapons' or 'game.weapons.lua' -> 'game/weapons.lua' (sub-folders allowed for require)."""
+    """'game/weapons' or 'game.weapons.lua' -> 'game/weapons.lua' (sub-folders allowed for require).
+    A name ending in .luau keeps .luau; anything else is saved as .lua (both run as Luau)."""
     raw = (name or "").strip().replace("\\", "/")
     # The scene lists scripts as "scripts/x.lua" and the AI often copies that; scripts already live in scripts/.
     while raw.startswith("./"):
         raw = raw[2:]
     if raw.lower().startswith("scripts/"):
         raw = raw[8:]
-    if raw.endswith(".lua"):
+    ext = ".lua"
+    if raw.endswith(".luau"):
+        raw, ext = raw[:-5], ".luau"
+    elif raw.endswith(".lua"):
         raw = raw[:-4]
     if "/" not in raw and raw.count(".") >= 1:
         raw = raw.replace(".", "/")
     parts = [_safe_name(seg, "") for seg in raw.split("/") if seg.strip() and seg.strip() != ".."]
     parts = [x for x in parts if x]
-    return ("/".join(parts) or "game_rules") + ".lua"
+    return ("/".join(parts) or "game_rules") + ext
 
 
 def save_lua_script(name: str, code: str, only_if_valid: bool = False) -> Dict[str, Any]:
     """Save a script. only_if_valid (used for AI writes) keeps the existing file when the new code does not
-    compile, so one broken reply never replaces a working module."""
+    compile, so one broken reply never replaces a working module.
+    Lua 5.4 habits are converted to Luau first (goto continue, <const>, math.atan(y, x)); what cannot be converted
+    is returned in luau_problems."""
+    from .luau_compat import convert as _luau_convert
+
     _ensure_dirs()
     fn = _lua_rel_name(name)
     p = safe_resolve_under(_active_paths()["scripts"], fn)
+    try:
+        code, luau_changes, luau_problems = _luau_convert(code)
+    except Exception:
+        luau_changes, luau_problems = [], []
     val = validate_lua_code(code)
+    if luau_changes or luau_problems:
+        val = dict(val)
+        val["luau_changes"] = luau_changes
+        val["luau_problems"] = luau_problems
     if only_if_valid and not val.get("ok", True):
-        return {"ok": False, "file": fn, "validation": val, "saved": False}
+        return {"ok": False, "file": fn, "validation": val, "saved": False,
+                "luau_changes": luau_changes, "luau_problems": luau_problems, "code": code}
     backup = _backup_lua(p, fn)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(code, encoding="utf-8")
-    return {"ok": True, "file": fn, "validation": val, "saved": True, "backup": backup}
+    return {"ok": True, "file": fn, "validation": val, "saved": True, "backup": backup,
+            "luau_changes": luau_changes, "luau_problems": luau_problems, "code": code}
 
 
 LUA_HISTORY_KEEP = 12
@@ -325,7 +343,7 @@ def _backup_lua(p: Path, fn: str) -> str:
     try:
         hist = _active_paths()["scripts"].parent / "script_history"
         hist.mkdir(parents=True, exist_ok=True)
-        stem = fn[:-4].replace("/", "__")
+        stem = fn.rsplit(".", 1)[0].replace("/", "__")
         dest = hist / f"{stem}.{time.strftime('%Y%m%d-%H%M%S')}.lua"
         n = 1
         while dest.exists():
@@ -403,14 +421,14 @@ def edit_lua_script(name: str, edits: List[Dict[str, Any]]) -> Dict[str, Any]:
         return {"ok": False, "file": fn, "validation": res.get("validation"), "code": text,
                 "error": "the edited file does not compile, nothing was saved"}
     res["applied"] = applied
-    res["code"] = text
+    res["code"] = res.get("code") or text
     return res
 
 
 def validate_lua_code(code: str) -> Dict[str, Any]:
     exe = get_engine_binary()
     if not exe:
-        return {"ok": True, "skipped": True, "message": "Engine binary not built yet; build to run Lua 5.4 compiler check."}
+        return {"ok": True, "skipped": True, "message": "Engine binary not built yet; build to run the Luau compiler check."}
     with tempfile.NamedTemporaryFile("w", suffix=".lua", delete=False, encoding="utf-8") as tf:
         tf.write(code)
         tmp = Path(tf.name)
@@ -481,7 +499,7 @@ def validate_wgsl_code(code: str) -> Dict[str, Any]:
 def _load_engine_skill() -> str:
     p = BASE_DIR / "skills" / "unified_engine.md"
     try:
-        return p.read_text(encoding="utf-8")[:14000] if p.exists() else ""
+        return p.read_text(encoding="utf-8")[:16000] if p.exists() else ""
     except Exception:
         return ""
 
@@ -490,13 +508,17 @@ def ai_generate_lua(prompt: str) -> str:
     from .local_ai import chat_completion
 
     sys_p = (
-        "You are an expert Lua 5.5 gameplay programmer for the CodeForge Engine (Rust + Bevy 0.20 + Rapier3D).\n"
-        "Use ONLY the cf.* API in this manual. Implement on_start() and on_update(dt) in a main script, or end a module with return M.\n"
-        "Return ONLY valid Lua 5.5 inside a single ```lua ... ``` block.\n\n"
+        "You are an expert Luau gameplay programmer for the CodeForge Engine (Rust + Bevy 0.20 + Rapier3D; scripts run in Luau,\n"
+        "Roblox's Lua dialect, both natively and in the browser build). Use ONLY the cf.* API in this manual.\n"
+        "Implement on_start() and on_update(dt) in a main script, or end a module with return M.\n"
+        "Luau rules: no goto (use `continue`), no <const>/<close>, no & | ~ << >> (use bit32.*), no load(), no math.tointeger;\n"
+        "use math.atan2(y, x) for angles (math.atan takes ONE argument in Luau). Type annotations, `+=`, `if a then b else c`\n"
+        "expressions and `string interpolation {x}` with backticks are allowed.\n"
+        "Return ONLY valid Luau inside a single ```lua ... ``` block.\n\n"
         + _load_engine_skill()
     )
-    reply = chat_completion(sys_p, f"Write a Lua 5.5 gameplay script for: {prompt}", temperature=0.25, timeout=240.0)
-    m = re.search(r"```(?:lua)?\s*(.*?)```", reply, flags=re.DOTALL | re.IGNORECASE)
+    reply = chat_completion(sys_p, f"Write a Luau gameplay script for: {prompt}", temperature=0.25, timeout=240.0)
+    m = re.search(r"```(?:luau|lua)?\s*(.*?)```", reply, flags=re.DOTALL | re.IGNORECASE)
     return (m.group(1) if m else reply).strip()
 
 
@@ -951,7 +973,7 @@ def export_standalone_game(
     game_name: str = "",
     dest_dir: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Package the active workspace scene, Lua 5.5 scripts, WGSL shaders, 3D models,
+    """Package the active workspace scene, Luau scripts, WGSL shaders, 3D models,
     and native Rust/Bevy/Rapier3D runtime into a standalone playable folder."""
     exe = get_engine_binary()
     if not exe:
@@ -995,7 +1017,7 @@ def export_standalone_game(
                 copied += 1
     # Lua modules in sub-folders (require "game.weapons") keep their layout too.
     if paths["scripts"].exists():
-        for f in paths["scripts"].rglob("*.lua"):
+        for f in [*paths["scripts"].rglob("*.lua"), *paths["scripts"].rglob("*.luau")]:
             dst = exp_dir / "scripts" / f.relative_to(paths["scripts"])
             dst.parent.mkdir(parents=True, exist_ok=True)
             if not dst.exists():
@@ -1023,9 +1045,11 @@ WEB_PLAYER_FILES = [
     ("web/vendor/three/examples/jsm/utils/BufferGeometryUtils.js", "lib/three/examples/jsm/utils/BufferGeometryUtils.js"),
     ("web/vendor/three/examples/jsm/utils/SkeletonUtils.js", "lib/three/examples/jsm/utils/SkeletonUtils.js"),
     ("web/vendor/three/LICENSE", "lib/three/LICENSE"),
-    ("web/vendor/wasmoon/index.js", "lib/wasmoon/index.js"),
-    ("web/vendor/wasmoon/glue.wasm", "lib/wasmoon/glue.wasm"),
-    ("web/vendor/wasmoon/LICENSE", "lib/wasmoon/LICENSE"),
+    ("web/player/prelude.luau", "player/prelude.luau"),
+    ("web/vendor/luau-web/index.js", "lib/luau-web/index.js"),
+    ("web/vendor/luau-web/lib/Luau.Web.JSPI.js", "lib/luau-web/lib/Luau.Web.JSPI.js"),
+    ("web/vendor/luau-web/lib/Luau.Web.Asyncify.js", "lib/luau-web/lib/Luau.Web.Asyncify.js"),
+    ("web/vendor/luau-web/LICENSE", "lib/luau-web/LICENSE"),
 ]
 
 # cf functions and scene options the browser build does not do (the game still runs; they are skipped).
@@ -1041,7 +1065,7 @@ def export_web_game(
     game_name: str = "",
     dest_dir: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Package the active workspace scene, Lua scripts and assets as a browser game (three.js + wasmoon Lua).
+    """Package the active workspace scene, Lua scripts and assets as a browser game (three.js + luau-web Luau).
 
     The folder runs on any static web host (itch.io HTML upload, GitHub Pages, Netlify) or locally with PLAY_WEB.bat.
     """
@@ -1073,7 +1097,7 @@ def export_web_game(
         copied += 1
     scripts: List[str] = []
     if paths["scripts"].exists():
-        for f in sorted(paths["scripts"].rglob("*.lua")):
+        for f in sorted([*paths["scripts"].rglob("*.lua"), *paths["scripts"].rglob("*.luau")]):
             rel = f.relative_to(paths["scripts"])
             if any(part.startswith(".") for part in rel.parts):
                 continue

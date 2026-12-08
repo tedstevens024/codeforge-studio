@@ -1,4 +1,6 @@
-# CodeForge Engine (Rust + Bevy 0.20 + Rapier3D + Lua 5.5): how to build and port games
+# CodeForge Engine (Rust + Bevy 0.20 + Rapier3D + Luau + WGSL): how to build and port games
+Scripts are LUAU (native and browser), not Lua 5.4: `continue` not goto, bit32.band/bor not & |, no <const>, no load();
+angles: math.atan2(y, x) (math.atan takes ONE argument). More in 1b.
 
 ## 0. The loop you ALWAYS follow
 0. Scene first: `engine_write_scene {scene_name:"main.json", scene:{...}}` (format in section 1); `engine_read_scene` shows one.
@@ -9,19 +11,19 @@
    `"F@30"` taps a key on frame 30; `"W@5-80"` holds it from frame 5 to 80 (use holds to test movement).
    The result's `camera` = [x,y,z,yaw,pitch] at the end: check it moved the way the original moves.
    It reports Lua errors (file:line), missing asset files, "no entity named X", visible UI text and your cf.log lines.
-   cf.raycast works in it too (models count as their fit box), so shooting and hits can be tested with presses.
+   cf.raycast works in it (models = their fit box), so test shooting with presses.
 3. Fix every reported problem before writing the next module. Never say "done" while the smoke test shows errors.
 4. Look at it: `engine_screenshot {scene_name, shot_time:3, reference:"original.jpg", focus:"what to compare", presses:["9@20"]}`
    (presses/clicks use the same frame numbers as the smoke test).
 5. Package: `engine_export_game {scene_name, game_name, dest_dir}` -> folder with the exe, assets and PLAY_GAME.bat.
-   Browser version: `engine_export_web {scene_name, game_name}` -> same scripts in three.js + Lua 5.4 (itch.io / GitHub Pages,
-   or PLAY_WEB.bat). Write Lua that runs on 5.4 too. The web build skips bloom and WGSL; its physics is simple boxes.
+   Browser: `engine_export_web {scene_name, game_name}` (same Luau scripts; no bloom, no WGSL, box physics).
 
 ## 1. Project layout (one workspace = one game)
-`scenes/*.json` (settings + static entities + which Lua scripts run), `scripts/*.lua`, `assets/models/*.glb`,
-`assets/audio/*.wav`, `assets/textures/*.png`, `assets/data/*.json`, `assets/shaders/*.wgsl`, `reference/` (pictures of the target look).
+`scenes/*.json` (settings + static entities + which scripts run), `scripts/*.lua` or `*.luau` (both are Luau), `assets/models/*.glb`,
+`assets/audio/*.wav`, `assets/textures/*.png`, `assets/data/*.json`, `assets/shaders/*.wgsl`, `reference/` (target look).
 Every path you give the engine is RELATIVE TO assets/: `"models/crate.glb"`, `"audio/shot.wav"`, `"textures/x.png"`.
-Scripts: `require("weapons")` loads `scripts/weapons.lua`. A module ends with `return M`. Only the scene's main
+Scripts: `require("weapons")` loads scripts/weapons.lua (or .luau), `require("ai.zombie")` scripts/ai/zombie.lua; each
+runs once. A module ends with `return M`. Only the scene's main
 script gets `on_start()`, `on_update(dt)`, `on_collision(a, b)` called; it calls into the modules.
 
 Scene file example (scenes/main.json):
@@ -39,6 +41,13 @@ Scene file example (scenes/main.json):
 sets how much the skybox lights and reflects on wet/shiny surfaces.
 `default_hud:false` hides the engine debug text; `fly_camera:false` turns off the editor fly camera.
 
+
+## 1b. Luau
+Saving converts Lua 5.4 habits and says so; fix every "LUAU PROBLEMS" item.
+- Has: `continue`, `x += 1`, `if a then b else c` expressions, backtick strings `` `score {n}` ``, optional types
+  (`dmg: number`), `//`, math.clamp/sign/round, table.find/clear, string.split, bit32, utf8, `vector.create(x,y,z)`
+  (maths only; cf.* takes tables).
+- Lacks: goto, <const>/<close>, & | ~ << >>, load/dofile, io, os.execute, math.hypot/tointeger/type.
 ## 2. Coordinates
 Y up, metres, -Z is forward, +X right. Rotations are radians in XYZ order (same as three.js objects).
 Camera: `cf.set_camera(x,y,z,yaw,pitch,roll)` applies yaw (turn left = +) then pitch (up = +), like three.js 'YXZ'.
@@ -131,8 +140,7 @@ Old helpers: `cf.spawn_glb(n,path,x,y,z,scale,physics)` (= cf.spawn with model),
 - Every name you set or despawn must be spawned first; the smoke test prints "no entity named X" otherwise.
 - `cf.get_position` returns 3 numbers. `cf.raycast` returns nil when nothing is hit: check before using the result.
 - Keep state in module tables (`local M = {state = {}}`), not globals. Use `dt` for all movement and timers.
-- Spawn in on_start or when an event happens; in on_update only move/update. Reuse names instead of spawning every frame.
-- three.js colours `0x94a3b8` stay `0x94a3b8`; light numbers stay the same with `light_units:"three"`.
+- three.js colours `0x94a3b8` and light numbers (with `light_units:"three"`) stay the same.
 - three.js `FogExp2(c, d)` -> scene `fog_color`, `fog_density`. `HemisphereLight(sky, ground, i)` -> `ambient_color` = sky, `ambient_light` = i.
 - three.js `PlaneGeometry(w,h)` with `rotation.x=-PI/2` -> `cf.spawn(n,{kind="plane",w=w,h=h,rx=-math.pi/2})`.
 - HTML/CSS HUD -> `cf.ui_*` with the same px positions (left/top/right/bottom) and colours.
@@ -146,9 +154,8 @@ Declare `@group(0) @binding(0) var<uniform> u: Uniforms;` and `@fragment fn fs_m
 checks it on save). WGSL `if` is a statement: use `select(else_val, then_val, cond)`. Use the shader on an entity with `shader:"wgsl_custom"`.
 
 ## 7. Scene editor and Map Maker
-Map Maker level -> `engine_import_map {level_name}` makes a scene. `engine_add_entity {scene_name, name, kind, position, scale, physics}`
-and `engine_spawn_asset {scene_name, asset_id, position}` put things in a scene file without Lua.
-`engine_generate_terrain {scene_name, hills}`, `engine_spawn_ragdoll {scene_name, position}`.
+`engine_import_map {level_name}` (Map Maker level -> scene); `engine_add_entity`, `engine_spawn_asset`, `engine_generate_terrain`,
+`engine_spawn_ragdoll` edit a scene file without scripts.
 
 ## 8. Performance (60+ FPS) and audio - never ship a laggy or silent game
 Measure, don't guess: `codeforge_engine.exe --scene scenes/x.json --press Enter@20 --bench-fps 10` prints avg_fps,
@@ -160,7 +167,7 @@ Budget for 60 FPS: cpu_ms_avg under 8, gpu_ms under 8. DEADLINE runs at about 3 
   `shadow_map_size` (2048 default) and `shadow_distance` (metres, default min(camera_far,100)).
 - Effects cost GPU time: SSAO is the most expensive, then SSR and volumetric fog. Default preset "medium" (FXAA).
   Offer a quality setting in the game's menu (cf.set_graphics preset) instead of forcing "ultra".
-- The skybox lights the scene (environment light). The engine filters it once; do not re-set the skybox every frame.
+- Never re-set the skybox every frame (it is filtered once for lighting).
 - UI: create every UI element ONCE in init. In update only send `cf.ui_*` when the value changed (a `dirty(key, value)`
   helper with a cache table). Things drawn from many pieces (radar dots, lists) use a fixed pool created at init;
   hide unused pieces with visible=false. Update minimaps / slow HUD parts 10-15 times a second, not every frame.

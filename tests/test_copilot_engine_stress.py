@@ -1,5 +1,5 @@
 """Full-Stack Stress Test: AI Copilot driving the entire Unified CodeForge Engine
-(Workspaces -> 3D Asset Gen -> Terrain Sculpt -> Ragdoll/Joints -> Lua 5.5 -> WGSL naga -> Standalone Export -> Live Local AI).
+(Workspaces -> 3D Asset Gen -> Terrain Sculpt -> Ragdoll/Joints -> Luau -> WGSL naga -> Standalone Export -> Live Local AI).
 """
 
 from __future__ import annotations

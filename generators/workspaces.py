@@ -173,7 +173,7 @@ def _seed_workspace_starters(paths: Dict[str, Path], ws_name: str) -> None:
     starter_lua = paths["scripts"] / "game_rules.lua"
     if not starter_lua.exists():
         starter_lua.write_text(
-            f"-- {ws_name} — Lua 5.5 Gameplay Rules\n"
+            f"-- {ws_name} — Luau Gameplay Rules\n"
             "function on_start()\n"
             f'    cf.log("[Lua] {ws_name} started!")\n'
             "end\n\n"

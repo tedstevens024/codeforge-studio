@@ -1,4 +1,4 @@
-// CodeForge Unified Engine Studio UI (Rust + Bevy ECS + Rapier3D + Lua 5.4 + WGSL)
+// CodeForge Unified Engine Studio UI (Rust + Bevy ECS + Rapier3D + Luau + WGSL)
 (function () {
   const $ = (id) => document.getElementById(id);
   let engScene = null;
@@ -30,7 +30,7 @@
       const pill = $('eng-stack-pill');
       if (pill) {
         pill.textContent = d.binary_built
-          ? '⚡ Native Rust/Bevy 0.20/Rapier 0.37/Lua 5.5/WGSL Ready'
+          ? '⚡ Native Rust/Bevy 0.20/Rapier 0.37/Luau/WGSL Ready'
           : '⏳ Rust Engine Building / Not Built Yet';
         pill.style.color = d.binary_built ? '#4ade80' : '#fbbf24';
       }
@@ -318,7 +318,7 @@
     }
   };
 
-  // ---------- Lua 5.4 Editor ----------
+  // ---------- Luau Editor ----------
   window.loadEngineLua = async function (name) {
     const fn = name || $('eng-lua-select')?.value;
     if (!fn) return;
@@ -337,13 +337,13 @@
     });
     const d = await r.json();
     const ok = d.ok && (!d.validation || d.validation.ok);
-    setStatus(ok ? `Saved & validated Lua 5.4 (${fn}) — hot-reloads live!` : `Lua error: ${d.validation?.error || d.detail}`, ok);
+    setStatus(ok ? `Saved & validated Luau (${fn}) — hot-reloads live!` : `Lua error: ${d.validation?.error || d.detail}`, ok);
   };
 
   window.aiWriteEngineLua = async function () {
     const p = $('eng-lua-ai-prompt')?.value?.trim();
     if (!p) return alert('Describe the Lua gameplay mechanic first!');
-    setStatus('Local AI is writing Lua 5.4 gameplay code...');
+    setStatus('Local AI is writing Luau gameplay code...');
     const r = await fetch('/api/engine/lua/ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -352,7 +352,7 @@
     const d = await r.json();
     if (!r.ok) return setStatus('AI Lua error: ' + (d.detail || r.status), false);
     if ($('eng-lua-editor')) $('eng-lua-editor').value = d.code || '';
-    setStatus('AI generated Lua 5.4 script! Click Save & Validate.');
+    setStatus('AI generated Luau script! Click Save & Validate.');
   };
 
   // ---------- WGSL Shader Editor ----------
@@ -394,7 +394,7 @@
 
   // ---------- Native Launch & Headless Self-Test ----------
   window.runEngineHeadlessTest = async function () {
-    setStatus('Running headless Rust + Bevy ECS + Rapier3D + Lua 5.4 + WGSL verification...');
+    setStatus('Running headless Rust + Bevy ECS + Rapier3D + Luau + WGSL verification...');
     const r = await fetch('/api/engine/headless-test', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -653,7 +653,13 @@ def api_batch_pack(req: BatchPackRequest):
 @app.post("/api/upload-sprite")
 async def api_upload_sprite(file: UploadFile = File(...), project_id: str = "default"):
     try:
-        return import_uploaded_sprite(file.filename or "sprite.png", await file.read(), project_id=project_id)
+        res = import_uploaded_sprite(file.filename or "sprite.png", await file.read(), project_id=project_id)
+        try:
+            from generators.studio_kit import record_provenance
+            record_provenance(str(res.get("id") or file.filename), "imported", origin=f"uploaded file {file.filename}")
+        except Exception:
+            pass
+        return res
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -1960,7 +1966,7 @@ def api_download(asset_id: str, filename: str):
     return FileResponse(file_path, filename=file_path.name)
 
 
-# --- Unified CodeForge Engine (Rust + Bevy ECS + Rapier3D + Lua 5.4 + WGSL) ---
+# --- Unified CodeForge Engine (Rust + Bevy ECS + Rapier3D + Luau + WGSL) ---
 class EngineSceneSaveReq(BaseModel):
     name: str = "default_scene.json"
     data: Dict[str, Any] = {}
@@ -2314,6 +2320,158 @@ def api_remove_workspace(req: WorkspaceRemoveReq):
         return res
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+# --- Studio kit: design docs, genre sheets, personas, gates, provenance, validation, release, playtest ---
+
+class KitSettingsReq(BaseModel):
+    genre: Optional[str] = None
+    persona: Optional[str] = None
+    review_gate: Optional[bool] = None
+
+
+class DesignDocReq(BaseModel):
+    name: str
+    content: str = ""
+
+
+class DesignFillReq(BaseModel):
+    name: str
+    brief: str = ""
+
+
+class ProvenanceReq(BaseModel):
+    key: str
+    source: str = "imported"
+    license: str = ""
+    author: str = ""
+    origin: str = ""
+    notes: str = ""
+    files: List[str] = []
+
+
+class ExportDirReq(BaseModel):
+    export_dir: str
+
+
+class PlaytestReq(BaseModel):
+    scene_name: str = ""
+    presses: List[str] = []
+    frames: int = 240
+
+
+def _kit_call(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/kit/overview")
+def api_kit_overview():
+    from generators import studio_kit as kit
+    return {"settings": kit.load_kit_settings(), "templates": kit.list_templates(), "docs": kit.list_docs(),
+            "genres": kit.list_genres(), "personas": kit.list_personas(), "workflows": kit.list_workflows(),
+            "design_dir": str(kit.design_dir())}
+
+
+@app.post("/api/kit/settings")
+def api_kit_settings(req: KitSettingsReq):
+    from generators import studio_kit as kit
+    return _kit_call(kit.save_kit_settings, req.genre, req.persona, req.review_gate)
+
+
+@app.get("/api/kit/doc/{name}")
+def api_kit_doc(name: str):
+    from generators import studio_kit as kit
+    return _kit_call(kit.read_doc, name)
+
+
+@app.post("/api/kit/doc")
+def api_kit_doc_save(req: DesignDocReq):
+    from generators import studio_kit as kit
+    return _kit_call(kit.write_doc, req.name, req.content)
+
+
+@app.post("/api/kit/doc/ai-fill")
+def api_kit_doc_fill(req: DesignFillReq):
+    from generators import studio_kit as kit
+    return _kit_call(kit.ai_fill_doc, req.name, req.brief)
+
+
+@app.get("/api/kit/genre/{name}")
+def api_kit_genre(name: str):
+    from generators import studio_kit as kit
+    text = kit.genre_sheet(name)
+    if not text:
+        raise HTTPException(status_code=404, detail=f"No genre sheet named {name}")
+    return {"name": name, "content": text}
+
+
+@app.get("/api/kit/persona/{name}")
+def api_kit_persona(name: str):
+    from generators import studio_kit as kit
+    text = kit.persona_text(name)
+    if not text:
+        raise HTTPException(status_code=404, detail=f"No persona named {name}")
+    return {"name": name, "content": text}
+
+
+@app.get("/api/kit/workflow/{name}")
+def api_kit_workflow(name: str):
+    from generators import studio_kit as kit
+    return {"name": name, "content": _kit_call(kit.workflow_text, name)}
+
+
+@app.get("/api/kit/provenance")
+def api_kit_provenance():
+    from generators import studio_kit as kit
+    return kit.load_provenance()
+
+
+@app.post("/api/kit/provenance")
+def api_kit_provenance_save(req: ProvenanceReq):
+    from generators import studio_kit as kit
+    return _kit_call(kit.record_provenance, req.key, req.source, license=req.license, author=req.author,
+                     origin=req.origin, notes=req.notes, files=req.files)
+
+
+@app.post("/api/kit/validate-assets")
+def api_kit_validate_assets():
+    from generators import studio_kit as kit
+    return _kit_call(kit.validate_assets)
+
+
+@app.get("/api/kit/release-checklist/{target}")
+def api_kit_release_checklist(target: str):
+    from generators import studio_kit as kit
+    return _kit_call(kit.release_checklist, target)
+
+
+@app.post("/api/kit/itch-zip")
+def api_kit_itch_zip(req: ExportDirReq):
+    from generators import studio_kit as kit
+    return _kit_call(kit.make_itch_zip, req.export_dir)
+
+
+@app.post("/api/kit/playtest")
+def api_kit_playtest(req: PlaytestReq):
+    from generators import studio_kit as kit
+    return _kit_call(kit.playtest_check, req.scene_name, req.presses or None, req.frames)
+
+
+@app.post("/api/kit/playtest-web")
+def api_kit_playtest_web(req: ExportDirReq):
+    from generators import studio_kit as kit
+    return _kit_call(kit.playtest_web, req.export_dir)
+
+
+@app.post("/api/kit/lua-rules")
+def api_kit_lua_rules(req: DesignDocReq):
+    from generators import studio_kit as kit
+    return {"warnings": kit.lua_rule_warnings(req.content)}
 
 
 if __name__ == "__main__":

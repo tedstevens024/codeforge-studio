@@ -260,6 +260,14 @@ VALID_COPILOT_ACTIONS = {
     "engine_export_game": {"required": []},
     "engine_export_web": {"required": []},
     "engine_lua_smoke": {"required": []},
+    "design_read": {"required": ["name"]},
+    "design_write": {"required": ["name", "content"]},
+    "playtest_check": {"required": []},
+    "playtest_web": {"required": []},
+    "validate_assets": {"required": []},
+    "itch_zip": {"required": []},
+    "release_checklist": {"required": []},
+    "workflow": {"required": ["name"]},
     "engine_screenshot": {"required": []},
     "engine_read_lua": {"required": ["name"]},
     "engine_edit_lua": {"required": ["name"]},
@@ -413,6 +421,66 @@ def validate_studio_actions(actions: List[Dict[str, Any]], user_text: str = "") 
             continue
         valid.append({"action": name, "args": args})
     return valid, rejected
+
+
+KIT_ACTIONS = {"design_read", "design_write", "playtest_check", "playtest_web", "validate_assets", "itch_zip",
+               "release_checklist", "workflow"}
+
+
+def _rule_notes(code: str) -> str:
+    """Studio-kit rule checks (advice, the save still counts)."""
+    try:
+        from .studio_kit import lua_rule_warnings
+        warns = lua_rule_warnings(code)
+    except Exception:
+        return ""
+    return ("; rule notes (fix when you next edit): " + " | ".join(warns[:4])) if warns else ""
+
+
+def _luau_note(res: Dict[str, Any]) -> str:
+    """What the save converted from Lua 5.4 to Luau, and what still needs a hand fix (scripts run in Luau)."""
+    out = ""
+    ch = res.get("luau_changes") or (res.get("validation") or {}).get("luau_changes") or []
+    pr = res.get("luau_problems") or (res.get("validation") or {}).get("luau_problems") or []
+    if ch:
+        out += "; converted to Luau: " + ", ".join(ch[:4])
+    if pr:
+        out += "; LUAU PROBLEMS (fix these, the script is Luau not Lua 5.4): " + " | ".join(pr[:4])
+    return out
+
+
+def _run_kit_action(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    from . import studio_kit as kit
+    if name == "design_read":
+        doc = kit.read_doc(str(args.get("name")))
+        state = "saved document" if doc["exists"] else "empty template (not written yet)"
+        return {"action": name, "ok": True, "summary": f"design/{doc['name']}.md ({state}):\n{doc['content'][:9000]}"}
+    if name == "design_write":
+        res = kit.write_doc(str(args.get("name")), str(args.get("content") or ""))
+        return {"action": name, "ok": True, "summary": f"Saved design/{res['name']}.md ({res['chars']} chars)"}
+    if name == "playtest_check":
+        res = kit.playtest_check(str(args.get("scene_name") or args.get("scene") or ""), list(args.get("presses") or []) or None,
+                                 int(args.get("frames") or 240))
+        lines = "; ".join(f"{'PASS' if c['ok'] else 'FAIL'} {c['check']} ({c['detail']})" for c in res.get("checks", []))
+        return {"action": name, "ok": bool(res.get("ok")), "summary": f"Playtest check on {res.get('scene')}: {lines}", "data": res}
+    if name == "playtest_web":
+        res = kit.playtest_web(str(args.get("export_dir") or args.get("game_name") or ""))
+        lines = "; ".join(f"{'PASS' if c['ok'] else 'FAIL'} {c['check']} ({c['detail']})" for c in res.get("checks", [])) or str(res.get("error"))
+        return {"action": name, "ok": bool(res.get("ok")), "summary": f"Web playtest: {lines}", "data": res}
+    if name == "validate_assets":
+        res = kit.validate_assets()
+        top = "; ".join(f"{i['level']} {i['file']}: {i['issue']}" for i in res["issues"] if i["level"] != "info")[:2500]
+        return {"action": name, "ok": res["ok"], "summary": f"Checked {res['checked']} asset files: {res['errors']} error(s), {res['warnings']} warning(s). {top}", "data": res}
+    if name == "itch_zip":
+        res = kit.make_itch_zip(str(args.get("export_dir") or args.get("game_name") or ""))
+        probs = ("; problems: " + "; ".join(res["problems"])) if res["problems"] else "; within itch.io limits"
+        return {"action": name, "ok": res["ok"], "summary": f"Zipped {res['files']} files ({res['total_mb']} MB) to {res['zip']}{probs}", "data": res}
+    if name == "release_checklist":
+        res = kit.release_checklist(str(args.get("target") or "itch"))
+        return {"action": name, "ok": True, "summary": res["content"][:6000]}
+    if name == "workflow":
+        return {"action": name, "ok": True, "summary": kit.workflow_text(str(args.get("name")))}
+    return {"action": name, "ok": False, "summary": f"Unknown kit action {name}"}
 
 
 def execute_studio_actions(
@@ -718,7 +786,12 @@ def execute_studio_actions(
                 res = engine_bridge.save_lua_script(fn, code, only_if_valid=True)
                 val = res.get("validation") or {}
                 ok_v = bool(val.get("ok", True))
-                results.append({"action": name, "ok": ok_v, "summary": f"Saved Lua 5.5 '{res['file']}' ({len(code)} chars, valid={ok_v})" if ok_v else "Lua syntax error (file NOT saved): " + _explain_lua_error(str(val.get('error') or ''), code)})
+                code = str(res.get("code") or code)
+                summ = f"Saved Luau '{res['file']}' ({len(code)} chars, valid={ok_v})" if ok_v else "Luau syntax error (file NOT saved): " + _explain_lua_error(str(val.get('error') or ''), code)
+                summ += _luau_note(res)
+                if ok_v:
+                    summ += _rule_notes(code)
+                results.append({"action": name, "ok": ok_v, "summary": summ})
 
             elif name == "engine_lua_smoke":
                 from . import engine_bridge
@@ -846,7 +919,7 @@ def execute_studio_actions(
                     edits = [edits]
                 res = engine_bridge.edit_lua_script(str(args.get("name")), list(edits or []))
                 if res.get("ok"):
-                    summ = f"Edited {res['file']} ({len(res.get('applied') or [])} change(s), valid=True)"
+                    summ = f"Edited {res['file']} ({len(res.get('applied') or [])} change(s), valid=True)" + _luau_note(res) + _rule_notes(str(res.get("code") or ""))
                 elif res.get("validation"):
                     summ = "Edit NOT saved, the result does not compile: " + _explain_lua_error(str((res.get("validation") or {}).get("error") or ""), str(res.get("code") or ""))
                 else:
@@ -907,6 +980,9 @@ def execute_studio_actions(
                 )
                 warn = ("; not in the browser build: " + "; ".join(res["warnings"])) if res.get("warnings") else ""
                 results.append({"action": name, "ok": True, "summary": f"Exported web game ({res['files_copied']} files) to {res['export_dir']}: upload the folder to itch.io / GitHub Pages or run PLAY_WEB.bat{warn}"})
+
+            elif name in KIT_ACTIONS:
+                results.append(_run_kit_action(name, args))
 
             else:
                 results.append({"action": name, "ok": False, "summary": f"Unknown action: {name}"})
@@ -988,7 +1064,7 @@ def _attach_sound(asset_id: str, args: Dict[str, Any], project_id: str, output_r
 
 COPILOT_ACTION_GUIDE = """## HOW TO ACT IN THE STUDIO (read this first)
 To DO anything, put one JSON object per action inside <studio_action></studio_action>. Text alone changes nothing:
-never say you made, fixed or regenerated something unless you also sent the action in that same reply.
+never claim you did something without sending the action in that same reply.
 Always this shape - fields go INSIDE "args":
 <studio_action>{"action": "generate_asset", "args": {"prompt": "weathered wooden supply crate with iron corner brackets", "mode": "model_3d", "engine": "tiel"}}</studio_action>
 Actions (exact names) and their args:
@@ -1000,24 +1076,26 @@ Actions (exact names) and their args:
 - generate_lods {asset_id}, generate_physics {asset_id}, render_8dir {asset_id}, vision_critique {asset_id}
 - export_asset {asset_id, dest_folder, engine_preset}, switch_tab {tab}, select_asset {asset_id}
 - attach_sound {asset_id, event: weapon_fire|mag_or_shell_load|bolt_or_pump_rack|dry_fire|weapon_draw, prompt: "the sound to make", duration: seconds}
-  or {asset_id, event, sound_asset_id: "<id of a sound already made>"} to reuse a sound instead of making a new one.
-  makes a realistic sound with your audio code and plays it on that event in every clip that has it. Give the real
-  length: a shot ~0.9, magazine in ~0.4, slide release ~0.4, dry-fire click ~0.2.
+  or {asset_id, event, sound_asset_id} to reuse a sound.
+  Real lengths: shot ~0.9, magazine in ~0.4, slide release ~0.4, dry-fire click ~0.2.
 - Engine (manual added on engine work): create_workspace {name}; switch_workspace {workspace_id};
-  engine_spawn_asset {scene_name, asset_id, position}; engine_write_lua {name, code}; engine_edit_lua {name, edits:[{find, replace}]}; engine_read_lua {name};
+  engine_spawn_asset {scene_name, asset_id, position}; engine_write_lua {name, code} (Luau: `continue`, math.atan2, bit32); engine_edit_lua {name, edits:[{find, replace}]}; engine_read_lua {name};
   engine_lua_smoke {scene_name, frames} after EVERY write; engine_screenshot {scene_name, reference};
   engine_import_map {level_name}; engine_export_game {scene_name, game_name, dest_dir} (engine_export_web: same args, browser game).
-- model_inspect {file}; model_fix_material {file, albedo_floor, albedo_gain, metallic, roughness, emissive_strength}: recolour a rigged model, bones kept.
+- model_inspect {file}; model_fix_material {file, albedo_floor, albedo_gain, metallic, roughness, emissive_strength} (keeps bones).
 - More: bake_sprites {asset_id, clip_name, camera: iso|side|top, directions}; generate_batch_pack {pack_name};
   set_style_bible {art_style, palette}; engine_add_entity {scene_name, name, kind, position}; engine_generate_terrain
   {scene_name, world_size, hills}; engine_spawn_ragdoll {scene_name, position}; engine_write_wgsl {name, code};
   engine_write_scene {scene_name, data}; engine_read_scene {scene_name}; engine_list_assets {folder}.
+- Studio kit: design_read {name} / design_write {name, content} (design/ docs: game-concept, game-design-document,
+  art-bible, playtest-report, session-state ...); playtest_check {scene_name, presses}; playtest_web {export_dir};
+  validate_assets {}; itch_zip {export_dir}; release_checklist {target: itch|steam|console};
+  workflow {name: balance-check|scope-check|bug-triage|smoke-check|vertical-slice|patch-notes ...}.
 "$LAST" = the asset the previous action made, "$CURRENT" = the asset the user has selected.
 Guns: generate_asset (model_3d, engine tiel) -> auto_rig_asset (preset weapon) -> animate_pack (gun_pack) -> attach_sound
 (weapon_fire, mag_or_shell_load, bolt_or_pump_rack). Trigger or magazine not moving: auto_rig_asset + animate_pack again,
-not refine_asset; name the magazine and trigger in the prompt so they are separate parts.
-Write the generate_asset prompt from the USER's words (their colours, materials and parts); never copy details from
-the examples here or from earlier assets into it.
+not refine_asset.
+Write the generate_asset prompt from the USER's words (colours, materials, parts), never from these examples.
 If an action is reported as failed, say so plainly and send a corrected action; never pretend it worked.
 """
 
@@ -1240,7 +1318,8 @@ ENGINE_TOPIC_SKILLS = (
 
 # Room for a whole Lua module inside one engine_write_lua action.
 COPILOT_MAX_TOKENS = 6000
-FEEDBACK_ACTIONS = {"engine_lua_smoke", "engine_screenshot", "engine_read_lua", "engine_read_scene", "engine_list_assets", "model_inspect"}
+FEEDBACK_ACTIONS = {"engine_lua_smoke", "engine_screenshot", "engine_read_lua", "engine_read_scene", "engine_list_assets", "model_inspect",
+                    "design_read", "playtest_check", "playtest_web", "validate_assets", "release_checklist", "workflow"}
 MAX_AGENT_ROUNDS = 6  # rounds are short now that fixes are engine_edit_lua edits
 
 
@@ -1343,7 +1422,49 @@ def _results_message(exec_res: Dict[str, Any]) -> str:
         lines.append(f"- {r.get('action')}: {'OK' if r.get('ok') else 'FAILED'} - {str(r.get('summary', ''))[:cap]}")
     lines.append("If anything failed or the test shows errors, send corrected actions now. "
                  "If everything passed, say what is done and what comes next (no actions needed).")
+    if any(not r.get("ok") for r in exec_res.get("actions_executed") or []):
+        try:
+            from .studio_kit import recovery_text
+            lines.append("\n" + recovery_text())
+        except Exception:
+            pass
     return "\n".join(lines)
+
+
+def _kit_block(messages: List[Dict[str, str]], active_tab: str) -> str:
+    """Studio kit for this conversation (persona, genre sheet, rules, workflow, pillars, checkpoint); smaller when the
+    engine manual is already in the prompt."""
+    try:
+        from .studio_kit import kit_block
+        return kit_block(messages, active_tab, budget=3500 if engine_skill_block(messages, active_tab) else 6000)
+    except Exception:
+        return ""
+
+
+def _review_and_checkpoint(user_text: str, total: Dict[str, Any], reply: str) -> Optional[Dict[str, Any]]:
+    """Review gate (APPROVE / CONCERNS / REJECT) on this turn's work, then the session checkpoint file."""
+    try:
+        from . import studio_kit
+    except Exception:
+        return None
+    acts = total.get("actions_executed") or []
+    verdict = None
+    try:
+        verdict = studio_kit.run_review_gate(user_text, acts, reply)
+    except Exception as exc:
+        verdict = {"gate": "error", "verdict": "SKIPPED", "text": f"review gate failed: {exc}"[:300]}
+    try:
+        studio_kit.write_checkpoint(user_text, acts, verdict if verdict and verdict.get("verdict") != "SKIPPED" else None)
+    except Exception:
+        pass
+    return verdict
+
+
+def _gate_note(verdict: Optional[Dict[str, Any]]) -> str:
+    if not verdict:
+        return ""
+    body = re.sub(r"^\s*\**(APPROVE|CONCERNS|REJECT)\**[:. \t-]*\n?", "", verdict.get("text") or "")
+    return f"\n\n**Review gate ({verdict['gate']}): {verdict['verdict']}**\n{body}"
 
 
 def _merge_exec(total: Dict[str, Any], new: Dict[str, Any]) -> None:
@@ -1405,7 +1526,7 @@ def copilot_chat(
         ) if photo_spec else ""
 
         system_prompt = (
-            f"{COPILOT_ACTION_GUIDE}\n{copilot_lessons()}{studio_gui_block(messages)}{howto_for_prompt}{engine_skill_block(messages, active_tab)}{photo_block}\n\n"
+            f"{COPILOT_ACTION_GUIDE}\n{copilot_lessons()}{studio_gui_block(messages)}{howto_for_prompt}{engine_skill_block(messages, active_tab)}{_kit_block(messages, active_tab)}{photo_block}\n\n"
             f"## LIVE STUDIO STATE\n```json\n{json.dumps(state_ctx, indent=2)}\n```\n"
             "Respond directly and concisely to the user. If they ask you to create, rig, animate, export, or change anything in the Studio, "
             "emit `<studio_action>{...}</studio_action>` blocks so the Studio executes them immediately!"
@@ -1461,10 +1582,29 @@ def copilot_chat(
             replies.append(_honest_reply(vr, actions, exec_res, user_text, prior=total))
             raws.append(raw_reply)
             _merge_exec(total, exec_res)
+        verdict = _review_and_checkpoint(user_text, total, "\n\n".join(r for r in replies if r))
+        if verdict and verdict.get("verdict") == "REJECT" and rounds < MAX_AGENT_ROUNDS:
+            _set_copilot_status(True, "thinking", "Fixing what the review gate rejected...")
+            convo += (f"\nASSISTANT: {_compact_reply(raw_reply)}\nUSER: REVIEW GATE ({verdict['gate']}) said REJECT:\n{verdict['text']}\n"
+                      "Fix these points now with actions (one fix round), then test.")
+            convo, round_tokens = _fit_prompt(system_prompt, convo, COPILOT_MAX_TOKENS, pinned=user_text)
+            raw_reply = chat_completion(system_prompt=system_prompt, user_content=convo, temperature=0.3,
+                                        max_tokens=round_tokens, timeout=300.0)
+            vr, actions = parse_studio_actions(raw_reply)
+            exec_res = execute_studio_actions(actions=actions, current_asset_id=current_asset_id, project_id=project_id,
+                                              output_root=output_root, user_text=user_text)
+            exec_res = _auto_smoke(exec_res, current_asset_id=current_asset_id, project_id=project_id, output_root=output_root, user_text=user_text)
+            replies.append(_gate_note(verdict))
+            replies.append(_honest_reply(vr, actions, exec_res, user_text, prior=total))
+            raws.append(raw_reply)
+            _merge_exec(total, exec_res)
+            verdict = _review_and_checkpoint(user_text, total, "\n\n".join(r for r in replies if r))
+        replies.append(_gate_note(verdict))
         exec_res = total
         visible_reply = "\n\n".join(r for r in replies if r)
 
         return {
+            "review_gate": verdict,
             "reply": visible_reply,
             "howto_loaded": {"path": howto_path, "chars": len(howto_text)},
             "reference_photos": [p.name for p, _ in saved_refs],
@@ -1520,7 +1660,7 @@ def copilot_chat_stream(
         ) if photo_spec else ""
 
         system_prompt = (
-            f"{COPILOT_ACTION_GUIDE}\n{copilot_lessons()}{studio_gui_block(messages)}{howto_for_prompt}{engine_skill_block(messages, active_tab)}{photo_block}\n\n"
+            f"{COPILOT_ACTION_GUIDE}\n{copilot_lessons()}{studio_gui_block(messages)}{howto_for_prompt}{engine_skill_block(messages, active_tab)}{_kit_block(messages, active_tab)}{photo_block}\n\n"
             f"## LIVE STUDIO STATE\n```json\n{json.dumps(state_ctx, indent=2)}\n```\n"
             "Respond directly and concisely to the user. If they ask you to create, rig, animate, export, or change anything in the Studio, "
             "emit `<studio_action>{...}</studio_action>` blocks so the Studio executes them immediately!"
@@ -1572,9 +1712,34 @@ def copilot_chat_stream(
             replies.append(_honest_reply(vr, actions, exec_res, user_text, prior=total))
             raws.append(raw_reply)
             _merge_exec(total, exec_res)
+        yield {"type": "status", "stage": "thinking", "detail": "Review gate: checking the work..."}
+        verdict = _review_and_checkpoint(user_text, total, "\n\n".join(r for r in replies if r))
+        if verdict and verdict.get("verdict") == "REJECT" and rounds < MAX_AGENT_ROUNDS:
+            yield {"type": "delta", "token": _gate_note(verdict) + "\n\n--- fixing what the review rejected ---\n"}
+            replies.append(_gate_note(verdict))
+            convo += (f"\nASSISTANT: {_compact_reply(raw_reply)}\nUSER: REVIEW GATE ({verdict['gate']}) said REJECT:\n{verdict['text']}\n"
+                      "Fix these points now with actions (one fix round), then test.")
+            convo, round_tokens = _fit_prompt(system_prompt, convo, COPILOT_MAX_TOKENS, pinned=user_text)
+            parts = []
+            for tok in chat_completion_stream(system_prompt=system_prompt, user_content=convo, temperature=0.3,
+                                              max_tokens=round_tokens, timeout=300.0):
+                parts.append(tok)
+                yield {"type": "delta", "token": tok}
+            raw_reply = "".join(parts)
+            vr, actions = parse_studio_actions(raw_reply)
+            exec_res = execute_studio_actions(actions=actions, current_asset_id=current_asset_id, project_id=project_id,
+                                              output_root=output_root, user_text=user_text)
+            exec_res = _auto_smoke(exec_res, current_asset_id=current_asset_id, project_id=project_id, output_root=output_root, user_text=user_text)
+            replies.append(_honest_reply(vr, actions, exec_res, user_text, prior=total))
+            raws.append(raw_reply)
+            _merge_exec(total, exec_res)
+            verdict = _review_and_checkpoint(user_text, total, "\n\n".join(r for r in replies if r))
+        if verdict:
+            yield {"type": "delta", "token": _gate_note(verdict)}
+        replies.append(_gate_note(verdict))
         exec_res = total
         visible_reply = "\n\n".join(r for r in replies if r)
-        yield {"type": "done", "reply": visible_reply, "howto_loaded": {"path": howto_path, "chars": len(howto_text)},
+        yield {"type": "done", "review_gate": verdict, "reply": visible_reply, "howto_loaded": {"path": howto_path, "chars": len(howto_text)},
                "reference_photos": [p.name for p, _ in saved_refs], "photo_spec": photo_spec, **exec_res}
     except Exception as exc:
         yield {"type": "error", "detail": str(exc)}

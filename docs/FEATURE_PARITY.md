@@ -1,6 +1,6 @@
 # CodeForge vs Bevy and Fyrox: feature parity
 
-CodeForge's native engine is built on Bevy 0.20, with Rapier3D 0.37 for physics and mlua (Lua 5.5) for scripting.
+CodeForge's native engine is built on Bevy 0.20, with Rapier3D 0.37 for physics and mlua (Luau) for scripting.
 It adds the Studio around them: asset generation, rigging and animation, a browser 3D scene editor, Map Maker and a local-AI copilot.
 This page lists what a game made with CodeForge can use today, measured against the main features of
 [Bevy](https://bevy.org/) and [Fyrox](https://fyrox.rs/).
@@ -34,7 +34,7 @@ Legend: **yes** = available to games and the AI, **partial** = works with limits
 | Feature | Bevy | Fyrox | CodeForge | How |
 |---|---|---|---|---|
 | ECS | yes | scene graph | yes (engine side) | games are scripted in Lua on top of the ECS |
-| Scripting | Rust | Rust (hot reload) | yes | Lua 5.5 with hot reload every 0.5 s |
+| Scripting | Rust | Rust (hot reload) | yes | Luau with hot reload every 0.5 s |
 | 3D physics: rigid bodies, joints, sensors, impulses, torque | Rapier plugin | Rapier | yes | spawn `physics=`, joints in the scene, `cf.apply_impulse`, `cf.apply_torque_impulse` |
 | Raycasts against visible meshes | plugin | yes | yes | `cf.raycast`, `cf.raycast_all` |
 | Pathfinding | plugin | navmesh | yes | `cf.find_path` (grid A* plus line-of-sight smoothing) |
@@ -61,7 +61,7 @@ Legend: **yes** = available to games and the AI, **partial** = works with limits
 | Rigging and animation authoring | no | no | yes |
 | AI copilot that writes and tests game code | no | no | yes (local model) |
 | Export a standalone game | yes | yes | yes (release engine plus scripts and assets) |
-| Web (WASM) export | yes | yes | yes | `engine_export_web`: three.js + Lua 5.4 in WebAssembly (docs/WEB_EXPORT.md) |
+| Web (WASM) export | yes | yes | yes | `engine_export_web`: three.js + Luau in WebAssembly (luau-web) (docs/WEB_EXPORT.md) |
 
 ## Gaps, most useful first
 
