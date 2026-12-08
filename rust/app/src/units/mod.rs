@@ -12,6 +12,7 @@ use crate::original::{self, Original};
 mod asset_library;
 mod level_studio;
 mod projects;
+mod recipe_dsl;
 mod workspaces;
 
 /// `RUST_ANYTHING_UNIT_<NAME>=original` sends that unit back to the original.
@@ -149,6 +150,10 @@ pub fn router() -> Router<Original> {
         .route(
             "/api/projects",
             get(route_5).post(route_6).fallback(original::proxy),
+        )
+        .route(
+            "/api/recipe/validate",
+            post(route_25).fallback(original::proxy),
         )
         .route("/api/workspaces", get(route_0).fallback(original::proxy))
         .route(
@@ -368,4 +373,11 @@ async fn route_24(State(original): State<Original>, req: Request) -> Response {
         req,
     )
     .await
+}
+
+async fn route_25(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("RECIPE_DSL") {
+        return original::proxy(State(original), req).await;
+    }
+    recipe_dsl::handle("POST /api/recipe/validate", HashMap::new(), req).await
 }

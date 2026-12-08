@@ -63,6 +63,16 @@
         "POST /api/levels/{name}/export"
       ],
       "switch": "RUST_ANYTHING_UNIT_LEVEL_STUDIO"
+    },
+    {
+      "name": "recipe-dsl",
+      "crate": "recipe-dsl-rs",
+      "path": "../recipe-dsl-rs",
+      "commands": [],
+      "routes": [
+        "POST /api/recipe/validate"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_RECIPE_DSL"
     }
   ],
   "kind": "http",

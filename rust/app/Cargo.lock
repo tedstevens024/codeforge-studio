@@ -880,6 +880,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
+name = "recipe-dsl-rs"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "reqwest"
 version = "0.12.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -920,6 +929,7 @@ dependencies = [
  "codeforge-web",
  "level-studio-rs",
  "projects-rs",
+ "recipe-dsl-rs",
  "reqwest",
  "serde_json",
  "tokio",
