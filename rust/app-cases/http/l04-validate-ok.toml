@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/levels/validate"
+body = '{"name": "vtest", "mode": "explore", "objects": [{"id": "sp1", "type": "player_spawn", "pos": [0, 0, 0]}]}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

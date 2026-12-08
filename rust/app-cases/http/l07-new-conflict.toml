@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/levels/new"
+body = '{"name": "rust_test_map", "template": "empty"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 409
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

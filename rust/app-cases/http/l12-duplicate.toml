@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/levels/rust_test_map/duplicate"
+body = '{"new_name": "rust_test_copy"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

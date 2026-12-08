@@ -41,6 +41,28 @@
         "POST /api/library/archive"
       ],
       "switch": "RUST_ANYTHING_UNIT_ASSET_LIBRARY"
+    },
+    {
+      "name": "level-studio",
+      "crate": "level-studio-rs",
+      "path": "../level-studio-rs",
+      "commands": [],
+      "routes": [
+        "GET /api/levels",
+        "GET /api/levels/schema",
+        "GET /api/levels/catalog",
+        "GET /api/levels/sources",
+        "POST /api/levels/sources",
+        "POST /api/levels/sources/remove",
+        "POST /api/levels/new",
+        "POST /api/levels/validate",
+        "GET /api/levels/{name}",
+        "PUT /api/levels/{name}",
+        "DELETE /api/levels/{name}",
+        "POST /api/levels/{name}/duplicate",
+        "POST /api/levels/{name}/export"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_LEVEL_STUDIO"
     }
   ],
   "kind": "http",

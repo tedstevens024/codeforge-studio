@@ -113,7 +113,7 @@ def _uid(prefix: str = "o") -> str:
 def blank_level(name: str, mode: str = "zombies") -> Dict[str, Any]:
     return {
         "format": LEVEL_FORMAT, "version": LEVEL_VERSION, "name": safe_level_name(name), "mode": mode,
-        "description": "", "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "description": "", "created_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time())),
         "settings": copy.deepcopy(DEFAULT_SETTINGS),
         "zones": [{"id": "start", "name": "Start Room", "active_at_start": True}],
         "weapons": copy.deepcopy(DEFAULT_WEAPONS),
@@ -196,7 +196,7 @@ def load_level(name: str) -> Dict[str, Any]:
 
 def save_level(name: str, data: Dict[str, Any]) -> Dict[str, Any]:
     lv = normalize_level({**data, "name": safe_level_name(name)})
-    lv["modified_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    lv["modified_at"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time()))
     text = json.dumps(lv, indent=1)
     if len(text.encode("utf-8")) > MAX_LEVEL_BYTES:
         raise ValueError("Level is larger than 8 MB")
@@ -215,7 +215,7 @@ def delete_level(name: str) -> Dict[str, Any]:
         raise FileNotFoundError(f"Level '{safe_level_name(name)}' not found")
     trash = levels_dir() / "_deleted"
     trash.mkdir(exist_ok=True)
-    dest = trash / f"{p.name[:-len('.level.json')]}_{time.strftime('%Y%m%d_%H%M%S')}.level.json"
+    dest = trash / f"{p.name[:-len('.level.json')]}_{time.strftime('%Y%m%d_%H%M%S', time.localtime(time.time()))}.level.json"
     p.replace(dest)  # recoverable: moved, not erased
     return {"ok": True, "moved_to": str(dest)}
 

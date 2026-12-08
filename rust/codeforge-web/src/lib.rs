@@ -8,6 +8,8 @@
 //! - responses: [`json`] (Starlette `JSONResponse`), [`detail`] (`HTTPException`),
 //!   [`internal_error`] (Starlette's 500).
 
+pub mod level_audit;
+pub mod mt19937;
 pub mod pyjson;
 
 use axum::body::Body;
@@ -194,7 +196,8 @@ impl Fields {
         self.get(name).and_then(Value::as_bool).unwrap_or(false)
     }
     pub fn opt_value(&self, name: &str) -> Option<Value> {
-        self.get(name).and_then(|v| if v.is_null() { None } else { Some(v.clone()) })
+        self.get(name)
+            .and_then(|v| if v.is_null() { None } else { Some(v.clone()) })
     }
     pub fn get(&self, name: &str) -> Option<&Value> {
         self.values.iter().find(|(n, _)| *n == name).map(|(_, v)| v)

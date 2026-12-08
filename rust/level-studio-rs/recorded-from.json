@@ -1,0 +1,27 @@
+{
+  "unit": "generators/level_studio.py",
+  "files": 6,
+  "fingerprint": "72f177bb53b47632",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 32,
+  "cases_hash": "830ef6afdbc8be92",
+  "coverage": {
+    "lines": 730,
+    "reached": 560,
+    "files": [
+      {
+        "file": "generators/level_studio.py",
+        "lines": 730,
+        "reached": 560,
+        "missed": "140, 143, 145, 147, 149, 151, 155, 157, 162, 175-183, 185-187, 205, 249, 259, 262, 264, 267-271, 273, 276, 279, 281-282, 284-285, 288, 291, 294, 303-317, 326-339, 377, 383, 411, 414, 417-418, 429, 432-433, 450-456, 460, 463, 465, 475, 537, 557-566, 572-587, 608, 618, 682-687, 690, 693, 697, 718, 742-745, 748, 758-762, 831, 844-846, 858-863, 865-869, 877, 884, 924, 928-933, 935-939, 947, 956"
+      }
+    ]
+  },
+  "generated": 32,
+  "dropped": 0,
+  "inapplicable": 0
+}

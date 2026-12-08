@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/levels/sources"
+body = '{"folder": "D:/codeforge engine rust version/rust/state/no_such_dir"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

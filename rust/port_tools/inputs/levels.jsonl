@@ -1,0 +1,19 @@
+{"name": "l00-list", "method": "GET", "path": "/api/levels"}
+{"name": "l01-schema", "method": "GET", "path": "/api/levels/schema"}
+{"name": "l02-catalog", "method": "GET", "path": "/api/levels/catalog"}
+{"name": "l03-sources", "method": "GET", "path": "/api/levels/sources"}
+{"name": "l04-validate-ok", "method": "POST", "path": "/api/levels/validate", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"vtest\", \"mode\": \"explore\", \"objects\": [{\"id\": \"sp1\", \"type\": \"player_spawn\", \"pos\": [0, 0, 0]}]}"}
+{"name": "l05-validate-bad", "method": "POST", "path": "/api/levels/validate", "headers": {"Content-Type": "application/json"}, "body": "\"not_a_dict\""}
+{"name": "l06-new-empty", "method": "POST", "path": "/api/levels/new", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"rust_test_map\", \"template\": \"empty\", \"seed\": 7}"}
+{"name": "l07-new-conflict", "method": "POST", "path": "/api/levels/new", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"rust_test_map\", \"template\": \"empty\"}"}
+{"name": "l08-new-bad-template", "method": "POST", "path": "/api/levels/new", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"bad_tpl\", \"template\": \"unknown_tpl\"}"}
+{"name": "l09-get-created", "method": "GET", "path": "/api/levels/rust_test_map"}
+{"name": "l10-get-missing", "method": "GET", "path": "/api/levels/does_not_exist"}
+{"name": "l11-put-save", "method": "PUT", "path": "/api/levels/rust_test_map", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"rust_test_map\", \"mode\": \"explore\", \"description\": \"updated\", \"objects\": [{\"id\": \"sp1\", \"type\": \"player_spawn\", \"pos\": [0, 0, 0]}]}"}
+{"name": "l12-duplicate", "method": "POST", "path": "/api/levels/rust_test_map/duplicate", "headers": {"Content-Type": "application/json"}, "body": "{\"new_name\": \"rust_test_copy\"}"}
+{"name": "l13-duplicate-conflict", "method": "POST", "path": "/api/levels/rust_test_map/duplicate", "headers": {"Content-Type": "application/json"}, "body": "{\"new_name\": \"rust_test_copy\"}"}
+{"name": "l14-delete-copy", "method": "DELETE", "path": "/api/levels/rust_test_copy"}
+{"name": "l15-delete-missing", "method": "DELETE", "path": "/api/levels/rust_test_copy"}
+{"name": "l16-sources-missing", "method": "POST", "path": "/api/levels/sources", "headers": {"Content-Type": "application/json"}, "body": "{\"folder\": \"D:/codeforge engine rust version/rust/state/no_such_dir\"}"}
+{"name": "l17-sources-remove", "method": "POST", "path": "/api/levels/sources/remove", "headers": {"Content-Type": "application/json"}, "body": "{\"folder\": \"D:/codeforge engine rust version/rust/state/no_such_dir\"}"}
+{"name": "l18-list-after", "method": "GET", "path": "/api/levels"}

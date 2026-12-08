@@ -660,6 +660,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "level-studio-rs"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "codeforge-web",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -907,6 +918,7 @@ dependencies = [
  "asset-library-rs",
  "axum",
  "codeforge-web",
+ "level-studio-rs",
  "projects-rs",
  "reqwest",
  "serde_json",

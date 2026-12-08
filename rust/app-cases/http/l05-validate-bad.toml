@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/levels/validate"
+body = '"not_a_dict"'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

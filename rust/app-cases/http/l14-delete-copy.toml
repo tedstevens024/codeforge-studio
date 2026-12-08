@@ -1,0 +1,10 @@
+[request]
+method = "DELETE"
+path = "/api/levels/rust_test_copy"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

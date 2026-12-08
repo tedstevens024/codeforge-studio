@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/levels/new"
+body = '{"name": "bad_tpl", "template": "unknown_tpl"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

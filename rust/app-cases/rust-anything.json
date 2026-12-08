@@ -11,7 +11,9 @@
     "timestamps"
   ],
   "normalizers": {
-    "vram": "\"(used_mb|free_mb|usage_pct)\":\\s*[0-9.]+"
+    "delts": "_[0-9]{8}_[0-9]{6}\\.level\\.json",
+    "uid": "id:o[0-9a-f]{5,14}",
+    "vram": "(used_mb|free_mb|usage_pct):\\s*[0-9.]+"
   },
   "timeout_secs": 30,
   "http": {
@@ -60,6 +62,25 @@
     "a34-get-static-js-engine-editor-3d-js",
     "a35-get-no-such-route",
     "a36-get-api-no-such-api",
+    "l00-list",
+    "l01-schema",
+    "l02-catalog",
+    "l03-sources",
+    "l04-validate-ok",
+    "l05-validate-bad",
+    "l06-new-empty",
+    "l07-new-conflict",
+    "l08-new-bad-template",
+    "l09-get-created",
+    "l10-get-missing",
+    "l11-put-save",
+    "l12-duplicate",
+    "l13-duplicate-conflict",
+    "l14-delete-copy",
+    "l15-delete-missing",
+    "l16-sources-missing",
+    "l17-sources-remove",
+    "l18-list-after",
     "p00-get",
     "p01-create",
     "p02-get-after-create",

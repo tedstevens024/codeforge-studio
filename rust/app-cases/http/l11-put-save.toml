@@ -1,0 +1,14 @@
+[request]
+method = "PUT"
+path = "/api/levels/rust_test_map"
+body = '{"name": "rust_test_map", "mode": "explore", "description": "updated", "objects": [{"id": "sp1", "type": "player_spawn", "pos": [0, 0, 0]}]}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"
