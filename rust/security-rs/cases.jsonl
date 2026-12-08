@@ -1,0 +1,423 @@
+{"fn": "safe_slug", "args": ["  padded  trailing."], "ok": "padded_trailing", "post": true}
+{"fn": "safe_slug", "args": ["emoji 👍🏽 mix", {"$undefined": true}], "ok": "emoji_mix", "post": true}
+{"fn": "safe_slug", "args": ["a.b.c", "ünïcödé", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.pathHELLO", {"$undefined": true}, 2147483647], "ok": "ns_key_pathhello", "post": true}
+{"fn": "safe_slug", "args": ["Hello Worldİstanbul", {"$undefined": true}, 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["trailing.", "ng", 9223372036854775807], "ok": "trailing", "post": true}
+{"fn": "safe_slug", "args": ["emoji 👍🏽 mix", {"$undefined": true}, 42], "ok": "emoji_mix", "post": true}
+{"fn": "safe_slug", "args": ["a:b:c", "ab😀", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["ding", ".leading", 9223372036854775807], "ok": "ding", "post": true}
+{"fn": "safe_slug", "args": ["HELLO", ".leading", -1], "ok": "hell", "post": true}
+{"fn": "safe_slug", "args": ["", "ns:key.path", 1], "ok": "ns:key.path", "post": true}
+{"fn": "safe_slug", "args": ["key_name-1a.b.c", "a", 255], "ok": "key_name-1a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} items", ":", 1], "ok": "n", "post": true}
+{"fn": "safe_slug", "args": [":", {"$undefined": true}, {"$undefined": true}], "ok": "asset", "post": true}
+{"fn": "safe_slug", "args": ["straße", "src/a/b.ts", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["İstanbul", "ns:key.path", {"$undefined": true}], "ok": "i_stanbul", "post": true}
+{"fn": "safe_slug", "args": ["A:B", "a:b:c"], "ok": "a_b", "post": true}
+{"fn": "safe_slug", "args": ["straßesrc/a/b.ts", "./x/**/*.json", 100], "ok": "stra_esrc_a_b_ts", "post": true}
+{"fn": "safe_slug", "args": ["trailing.", {"$undefined": true}, 100], "ok": "trailing", "post": true}
+{"fn": "safe_slug", "args": ["abcns:key.path", "", {"$undefined": true}], "ok": "abcns_key_path", "post": true}
+{"fn": "safe_slug", "args": ["ab", "ns:key.path﻿bom", -2147483648], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["emoji 👍🏽 mix", "emoji 👍🏽 mi"], "ok": "emoji_mix", "post": true}
+{"fn": "safe_slug", "args": ["ΣΊΣΥΦΟΣ", "a.b.c", -100], "ok": "a.b.c", "post": true}
+{"fn": "safe_slug", "args": ["line1\nline2", {"$undefined": true}, 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["abc", "😀", -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["ab", {"$undefined": true}, 255], "ok": "ab", "post": true}
+{"fn": "safe_slug", "args": ["s", "straße"], "ok": "s", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} itemsünïcödé", " itemsün", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": [":", {"$undefined": true}, 42], "ok": null, "post": true}
+{"fn": "safe_slug", "args": ["B", "abc", 9223372036854775807], "ok": "b", "post": true}
+{"fn": "safe_slug", "args": ["abc", "hello world./x/**/*.json", 42], "ok": "abc", "post": true}
+{"fn": "safe_slug", "args": ["ΣΊΣΥΦΟΣ", "ab", 7], "ok": "ab", "post": true}
+{"fn": "safe_slug", "args": ["tab\tseparated./x/**/*.json", "hello{name} has {count} items", 100], "ok": "tab_separated_x_json", "post": true}
+{"fn": "safe_slug", "args": ["./x/**/*.json", "src/a/b.ts", 1], "ok": "x", "post": true}
+{"fn": "safe_slug", "args": ["a..bHELLO", "H", 255], "ok": "a_bhello", "post": true}
+{"fn": "safe_slug", "args": ["trailing.", {"$undefined": true}, -2147483648], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["abc", "a.b.c", 255], "ok": "abc", "post": true}
+{"fn": "safe_slug", "args": ["a.b.c", "C", 9223372036854775807], "ok": "a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["hello world", {"$undefined": true}, -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["straße", "a:b:c", 100], "ok": "stra_e", "post": true}
+{"fn": "safe_slug", "args": ["trailing.", {"$undefined": true}, -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["😀", "trailing.", {"$undefined": true}], "ok": "trailing.", "post": true}
+{"fn": "safe_slug", "args": ["a", "a", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["./x/**/*.json", "İstanbul", 42], "ok": "x_json", "post": true}
+{"fn": "safe_slug", "args": ["src/a/b.ts", "line1\nline2", 2147483647], "ok": "src_a_b_ts", "post": true}
+{"fn": "safe_slug", "args": ["a", "a", 9223372036854775807], "ok": "a", "post": true}
+{"fn": "safe_slug", "args": ["HELLO", {"$undefined": true}, 255], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["A..", "a..bΣΊΣΥΦΟΣ"], "ok": "a", "post": true}
+{"fn": "safe_slug", "args": [".leading", "trailing.﻿bom", {"$undefined": true}], "ok": "leading", "post": true}
+{"fn": "safe_slug", "args": ["a", "emoji 👍🏽 mix", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["a..b", {"$undefined": true}, 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["😀", "😀", -1], "ok": "😀", "post": true}
+{"fn": "safe_slug", "args": ["abc", "é./x/**/*.json", 255], "ok": "abc", "post": true}
+{"fn": "safe_slug", "args": ["éİstanbul", {"$undefined": true}], "ok": "e_i_stanbul", "post": true}
+{"fn": "safe_slug", "args": ["a.b.c", {"$undefined": true}, 2], "ok": "a_", "post": true}
+{"fn": "safe_slug", "args": ["", "emoji 👍🏽 mixHELLO", 100], "ok": "emoji 👍🏽 mixHELLO", "post": true}
+{"fn": "safe_slug", "args": ["é", "a😀b😀c", {"$undefined": true}], "ok": "e", "post": true}
+{"fn": "safe_slug", "args": ["./x/**/*.json", "line1\nline2", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.path", {"$undefined": true}, -2147483648], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["hello world", "emoji 👍🏽 mix", 2], "ok": "he", "post": true}
+{"fn": "safe_slug", "args": ["trailing.", "line1\nline2", 9223372036854775807], "ok": "trailing", "post": true}
+{"fn": "safe_slug", "args": ["ünïcödé", {"$undefined": true}, 1], "ok": "n", "post": true}
+{"fn": "safe_slug", "args": ["line1\nline2", "aa.b.c"], "ok": "line1_line2", "post": true}
+{"fn": "safe_slug", "args": ["hello world", "日本語のテキスト", 2147483647], "ok": "hello_world", "post": true}
+{"fn": "safe_slug", "args": ["日本語のテキストabc", "a..b", -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["İstanbul", "İstanbul", {"$undefined": true}], "ok": "i_stanbul", "post": true}
+{"fn": "safe_slug", "args": ["ab", "{name} has {count} items", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["a.b.c", {"$undefined": true}, 255], "ok": "a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["a:b:c", "ΣΊΣΥΦΟΣ", -1], "ok": "a_b_", "post": true}
+{"fn": "safe_slug", "args": ["a:b:c", "trailing.", 2], "ok": "a_", "post": true}
+{"fn": "safe_slug", "args": ["hello", "ab", {"$undefined": true}], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["a😀b😀c", "ab"], "ok": "a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["  padded  ", "ab", 100], "ok": "padded", "post": true}
+{"fn": "safe_slug", "args": ["a😀b😀c", "😀c", 100], "ok": "a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["", "src/a/b.tsstraße", 1], "ok": "src/a/b.tsstraße", "post": true}
+{"fn": "safe_slug", "args": ["key_name-1", "İstanbul", 7], "ok": "key_nam", "post": true}
+{"fn": "safe_slug", "args": ["﻿bomHello World", "éemoji 👍🏽 mix", 1], "ok": "b", "post": true}
+{"fn": "safe_slug", "args": ["a", "hello", 2], "ok": "a", "post": true}
+{"fn": "safe_slug", "args": ["line1\nline2", "straße", 9223372036854775807], "ok": "line1_line2", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} items", {"$undefined": true}, 42], "ok": "name_has_count_items", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} items", "hello world", {"$undefined": true}], "ok": "name_has_count_items", "post": true}
+{"fn": "safe_slug", "args": ["ünïcödé", "ns:key.path"], "ok": "n_c_d", "post": true}
+{"fn": "safe_slug", "args": ["ΣΊΣΥΦΟΣ", "line1\nline2ünïcödé", 7], "ok": "line1\nline2ünïcödé", "post": true}
+{"fn": "safe_slug", "args": ["İstanbul", ".leading", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": [":a", {"$undefined": true}, 7], "ok": "a", "post": true}
+{"fn": "safe_slug", "args": ["hello", {"$undefined": true}, {"$undefined": true}], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["日本語のテキストhello world"], "ok": "hello_world", "post": true}
+{"fn": "safe_slug", "args": ["a", {"$undefined": true}, -1], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["ab", "ΣΊΣΥΦΟΣ", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} items"], "ok": "name_has_count_items", "post": true}
+{"fn": "safe_slug", "args": ["Hello World", "﻿bom"], "ok": "hello_world", "post": true}
+{"fn": "safe_slug", "args": ["HELLO", "😀", 255], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["line1\nline2", "straße", -1], "ok": "line1_line", "post": true}
+{"fn": "safe_slug", "args": ["L", "Hello World"], "ok": "l", "post": true}
+{"fn": "safe_slug", "args": ["😀.leading", "i"], "ok": "leading", "post": true}
+{"fn": "safe_slug", "args": [":"], "ok": "asset", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} items", "é"], "ok": "name_has_count_items", "post": true}
+{"fn": "safe_slug", "args": ["trailing.é", "src/a/b.ts", 9223372036854775807], "ok": "trailing_e", "post": true}
+{"fn": "safe_slug", "args": ["src/a/b.tsemoji 👍🏽 mix", "{name} has {count} items", 9223372036854775807], "ok": "src_a_b_tsemoji_mix", "post": true}
+{"fn": "safe_slug", "args": [".leading😀"], "ok": "leading", "post": true}
+{"fn": "safe_slug", "args": ["hello world", {"$undefined": true}, -2147483648], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["hello😀", "src/a/b.tssrc/a/b.ts", 7], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["ΣΊΣΥΦΟΣ", "ab😀", -2147483648], "ok": "ab😀", "post": true}
+{"fn": "safe_slug", "args": ["a:b:c", {"$undefined": true}, -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["./x/**/*.json", "  padded  ", {"$undefined": true}], "ok": "x_json", "post": true}
+{"fn": "safe_slug", "args": ["bc", "abc", 255], "ok": "bc", "post": true}
+{"fn": "safe_slug", "args": ["key_name-1", "line1\nline2", 100], "ok": "key_name-1", "post": true}
+{"fn": "safe_slug", "args": ["CÖDÉ", "ünïcödé"], "ok": "c_d", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.path", "src/a/b.ts", -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["HELLO", "LO"], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["İstanbul", "anbul", {"$undefined": true}], "ok": "i_stanbul", "post": true}
+{"fn": "safe_slug", "args": ["a.b.c", {"$undefined": true}, 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["ünïcödé", "{name} has {count} items", 100], "ok": "n_c_d", "post": true}
+{"fn": "safe_slug", "args": ["emoji 👍🏽 mix", "éhello world", -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["abc", {"$undefined": true}, 42], "ok": "abc", "post": true}
+{"fn": "safe_slug", "args": ["ünïcödé", "ns:key.path", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["  padded  ", "  padded  ", 42], "ok": "padded", "post": true}
+{"fn": "safe_slug", "args": ["ey_", "key_name-1", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["abca😀b😀c", "İstanbul", -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["a", "a", 2147483647], "ok": "a", "post": true}
+{"fn": "safe_slug", "args": ["key_name-1", "trailing."], "ok": "key_name-1", "post": true}
+{"fn": "safe_slug", "args": ["hello", {"$undefined": true}, 100], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["emoji 👍🏽 mix", "hello", 42], "ok": "emoji_mix", "post": true}
+{"fn": "safe_slug", "args": ["hello world", "a:b:c", 255], "ok": "hello_world", "post": true}
+{"fn": "safe_slug", "args": ["./x/**/*.json", "line1\nline2", 100], "ok": "x_json", "post": true}
+{"fn": "safe_slug", "args": ["tab\tseparated", "HELLO"], "ok": "tab_separated", "post": true}
+{"fn": "safe_slug", "args": ["a", "trailing."], "ok": "a", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.path", {"$undefined": true}], "ok": "ns_key_path", "post": true}
+{"fn": "safe_slug", "args": ["HELLOns:key.path", "line1\nline2hello world", 7], "ok": "hellons", "post": true}
+{"fn": "safe_slug", "args": ["éa:b:c", "tab\tseparated", 100], "ok": "e_a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["a:b:c", "İstanbul日本語のテキスト", {"$undefined": true}], "ok": "a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["line1\nline2", "ΣΊΣΥΦΟΣ", -1], "ok": "line1_line", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} items", "ab", 7], "ok": "name_ha", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} items", "a😀b😀c", 2147483647], "ok": "name_has_count_items", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} items", "a"], "ok": "name_has_count_items", "post": true}
+{"fn": "safe_slug", "args": ["abc", "c", 9223372036854775807], "ok": "abc", "post": true}
+{"fn": "safe_slug", "args": ["tab\tseparatedns:key.path", ".leading", 42], "ok": "tab_separatedns_key_path", "post": true}
+{"fn": "safe_slug", "args": ["Σ", "ΣΊΣΥΦΟΣa"], "ok": "ΣΊΣΥΦΟΣa", "post": true}
+{"fn": "safe_slug", "args": ["Hello Worldns:key.path", "hello worldtab\tseparated", 1], "ok": "h", "post": true}
+{"fn": "safe_slug", "args": ["ΣΊΣΥΦΟΣ", {"$undefined": true}, 0], "ok": null, "post": true}
+{"fn": "safe_slug", "args": ["tab\tseparated", "trailing.", 255], "ok": "tab_separated", "post": true}
+{"fn": "safe_slug", "args": ["a", "abca:b:c", {"$undefined": true}], "ok": "a", "post": true}
+{"fn": "safe_slug", "args": ["İstanbul", ".leading", {"$undefined": true}], "ok": "i_stanbul", "post": true}
+{"fn": "safe_slug", "args": ["trailing.", ":", {"$undefined": true}], "ok": "trailing", "post": true}
+{"fn": "safe_slug", "args": ["a😀b😀c", ""], "ok": "a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["src/a/b.ts", "a.b.csrc/a/b.ts", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["b", "﻿bom", 2147483647], "ok": "b", "post": true}
+{"fn": "safe_slug", "args": ["emoji 👍🏽 mixa", "key_name-1", 2], "ok": "em", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.path", ":"], "ok": "ns_key_path", "post": true}
+{"fn": "safe_slug", "args": ["HELLOİstanbul", "{name} has {count} items", 2], "ok": "he", "post": true}
+{"fn": "safe_slug", "args": ["EL", "abHELLO", 42], "ok": "el", "post": true}
+{"fn": "safe_slug", "args": ["hello", "ΣΊΣΥΦΟΣ"], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["straßeé", "", {"$undefined": true}], "ok": "stra_ee", "post": true}
+{"fn": "safe_slug", "args": ["a.b.c", {"$undefined": true}, 1], "ok": "a", "post": true}
+{"fn": "safe_slug", "args": ["hello", "key_name-1", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["😀", "ünïcödé", -100], "ok": "ünïcödé", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.path﻿bom", "Hello World", {"$undefined": true}], "ok": "ns_key_path_bom", "post": true}
+{"fn": "safe_slug", "args": ["HE", "trailing.hello", -1], "ok": "h", "post": true}
+{"fn": "safe_slug", "args": ["ab", "İstanbulkey_name-1", 2147483647], "ok": "ab", "post": true}
+{"fn": "safe_slug", "args": ["  padded  ", "ΣΊΣΥΦΟΣ", 7], "ok": "padded", "post": true}
+{"fn": "safe_slug", "args": ["a:b:c", "Hello World", 100], "ok": "a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["key_name-1", "./x/**/*.json﻿bom", -1], "ok": "key_name-", "post": true}
+{"fn": "safe_slug", "args": ["Hello World", "hello world", -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["hello world./x/**/*.json", {"$undefined": true}, 2], "ok": "he", "post": true}
+{"fn": "safe_slug", "args": ["日本語のテキスト", "a.b.c", 255], "ok": "a.b.c", "post": true}
+{"fn": "safe_slug", "args": ["éemoji 👍🏽 mix", "m", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.path", "hello", 42], "ok": "ns_key_path", "post": true}
+{"fn": "safe_slug", "args": ["ab", "trailing.", {"$undefined": true}], "ok": "ab", "post": true}
+{"fn": "safe_slug", "args": ["tab\tseparatedHELLO", {"$undefined": true}, -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["a😀b", "a😀b😀c", 2], "ok": "a_", "post": true}
+{"fn": "safe_slug", "args": ["a..btrailing.", {"$undefined": true}, 2], "ok": "a_", "post": true}
+{"fn": "safe_slug", "args": ["İstanbul", "src/a/b.ts", 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["i 👍🏽 mi", "emoji 👍🏽 mix"], "ok": "i_mi", "post": true}
+{"fn": "safe_slug", "args": ["", {"$undefined": true}, 100], "ok": null, "post": true}
+{"fn": "safe_slug", "args": ["a😀b😀c", "b😀c"], "ok": "a_b_c", "post": true}
+{"fn": "safe_slug", "args": ["key_name-1", "e-", 7], "ok": "key_nam", "post": true}
+{"fn": "safe_slug", "args": ["日本語のテキストns:key.path", {"$undefined": true}, 9223372036854775807], "ok": "ns_key_path", "post": true}
+{"fn": "safe_slug", "args": ["emoji 👍🏽 mix", {"$undefined": true}, 1], "ok": "e", "post": true}
+{"fn": "safe_slug", "args": ["hello", "a..b", 1], "ok": "h", "post": true}
+{"fn": "safe_slug", "args": ["  padded  ", {"$undefined": true}, 0], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["e", "key_name-1", 2147483647], "ok": "e", "post": true}
+{"fn": "safe_slug", "args": ["straße", "  padded  a", {"$undefined": true}], "ok": "stra_e", "post": true}
+{"fn": "safe_slug", "args": ["HELLO", {"$undefined": true}, {"$undefined": true}], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.path", "a:b:c", 255], "ok": "ns_key_path", "post": true}
+{"fn": "safe_slug", "args": [":", {"$undefined": true}, 0], "ok": null, "post": true}
+{"fn": "safe_slug", "args": ["ünïcödé", "﻿bom", -2147483648], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["  ", "  padded  ", {"$undefined": true}], "ok": "  padded  ", "post": true}
+{"fn": "safe_slug", "args": ["ΣΊΣΥΦΟΣ", {"$undefined": true}, 2147483647], "ok": null, "post": true}
+{"fn": "safe_slug", "args": ["a😀b😀c", "hello world", 1], "ok": "a", "post": true}
+{"fn": "safe_slug", "args": ["tab\tseparateda:b:c", {"$undefined": true}, 255], "ok": "tab_separateda_b_c", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.pathhello world", {"$undefined": true}, -100], "ok": "", "post": true}
+{"fn": "safe_slug", "args": ["ns:key.path", {"$undefined": true}, 255], "ok": "ns_key_path", "post": true}
+{"fn": "safe_slug", "args": ["hello", {"$undefined": true}, 1], "ok": "h", "post": true}
+{"fn": "safe_slug", "args": ["{name} has {count} items", "hello"], "ok": "name_has_count_items", "post": true}
+{"fn": "safe_slug", "args": ["trailing.", "railing", -1], "ok": "trailin", "post": true}
+{"fn": "safe_slug", "args": ["HELLO", {"$undefined": true}, 2147483647], "ok": "hello", "post": true}
+{"fn": "safe_slug", "args": ["abc", {"$undefined": true}, -1], "ok": "ab", "post": true}
+{"fn": "safe_slug", "args": ["ünïcödékey_name-1", "hello", 1], "ok": "n", "post": true}
+{"fn": "safe_slug", "args": ["bo", "a﻿bom", 1], "ok": "b", "post": true}
+{"fn": "safe_slug", "args": ["a:b:c", "tab\tseparated", 2147483647], "ok": "a_b_c", "post": true}
+{"fn": "safe_asset_id", "args": ["line1\nline2"], "ok": "line1\nline2", "post": true}
+{"fn": "safe_asset_id", "args": [""], "error": "ValueError: Invalid asset_id: ''", "post": true}
+{"fn": "safe_asset_id", "args": ["a:b:c"], "error": "ValueError: Invalid asset_id: 'a:b:c'", "post": true}
+{"fn": "safe_asset_id", "args": ["key_name-1"], "ok": "key_name-1", "post": true}
+{"fn": "safe_asset_id", "args": ["a..b:"], "error": "ValueError: Invalid asset_id: 'a..b:'", "post": true}
+{"fn": "safe_asset_id", "args": ["😀"], "ok": "😀", "post": true}
+{"fn": "safe_asset_id", "args": ["Hello Worldhello"], "ok": "Hello Worldhello", "post": true}
+{"fn": "safe_asset_id", "args": ["a"], "ok": "a", "post": true}
+{"fn": "safe_asset_id", "args": ["ΣΊΣΥΦΟΣtab\tseparated"], "ok": "ΣΊΣΥΦΟΣtab\tseparated", "post": true}
+{"fn": "safe_asset_id", "args": ["ns:key.path"], "error": "ValueError: Invalid asset_id: 'ns:key.path'", "post": true}
+{"fn": "safe_asset_id", "args": ["é"], "ok": "é", "post": true}
+{"fn": "safe_asset_id", "args": ["a.b.ckey_name-1"], "ok": "a.b.ckey_name-1", "post": true}
+{"fn": "safe_asset_id", "args": ["abİstanbul"], "ok": "abİstanbul", "post": true}
+{"fn": "safe_asset_id", "args": ["İstanbul"], "ok": "İstanbul", "post": true}
+{"fn": "safe_asset_id", "args": ["a.b.c"], "ok": "a.b.c", "post": true}
+{"fn": "safe_asset_id", "args": ["ns:key.pathemoji 👍🏽 mix"], "error": "ValueError: Invalid asset_id: 'ns:key.pathemoji 👍🏽 mix'", "post": true}
+{"fn": "safe_asset_id", "args": ["src/a/b.tsa.b.c"], "error": "ValueError: Invalid asset_id: 'src/a/b.tsa.b.c'", "post": true}
+{"fn": "safe_asset_id", "args": ["😀Hello World"], "ok": "😀Hello World", "post": true}
+{"fn": "safe_asset_id", "args": ["hello world"], "ok": "hello world", "post": true}
+{"fn": "safe_asset_id", "args": ["日本語のテキストab"], "ok": "日本語のテキストab", "post": true}
+{"fn": "safe_asset_id", "args": ["trailing."], "ok": "trailing.", "post": true}
+{"fn": "safe_asset_id", "args": ["Hello World"], "ok": "Hello World", "post": true}
+{"fn": "safe_asset_id", "args": ["./x/**/*.json"], "error": "ValueError: Invalid asset_id: './x/**/*.json'", "post": true}
+{"fn": "safe_asset_id", "args": ["src/a/b.ts"], "error": "ValueError: Invalid asset_id: 'src/a/b.ts'", "post": true}
+{"fn": "safe_asset_id", "args": ["a..b"], "error": "ValueError: Invalid asset_id: 'a..b'", "post": true}
+{"fn": "safe_asset_id", "args": ["İstanbultab\tseparated"], "ok": "İstanbultab\tseparated", "post": true}
+{"fn": "safe_asset_id", "args": ["./x/**/*.json:"], "error": "ValueError: Invalid asset_id: './x/**/*.json:'", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLOhello"], "ok": "HELLOhello", "post": true}
+{"fn": "safe_asset_id", "args": [".leading"], "ok": ".leading", "post": true}
+{"fn": "safe_asset_id", "args": ["日本語のテキスト"], "ok": "日本語のテキスト", "post": true}
+{"fn": "safe_asset_id", "args": [":"], "error": "ValueError: Invalid asset_id: ':'", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLO"], "ok": "HELLO", "post": true}
+{"fn": "safe_asset_id", "args": ["ΣΊΣΥΦΟΣ"], "ok": "ΣΊΣΥΦΟΣ", "post": true}
+{"fn": "safe_asset_id", "args": ["ünïcödé"], "ok": "ünïcödé", "post": true}
+{"fn": "safe_asset_id", "args": ["abc"], "ok": "abc", "post": true}
+{"fn": "safe_asset_id", "args": ["ab"], "ok": "ab", "post": true}
+{"fn": "safe_asset_id", "args": ["日本語のテキスト.leading"], "ok": "日本語のテキスト.leading", "post": true}
+{"fn": "safe_asset_id", "args": ["hello"], "ok": "hello", "post": true}
+{"fn": "safe_asset_id", "args": ["straße"], "ok": "straße", "post": true}
+{"fn": "safe_asset_id", "args": ["atab\tseparated"], "ok": "atab\tseparated", "post": true}
+{"fn": "safe_asset_id", "args": ["tab\tseparated"], "ok": "tab\tseparated", "post": true}
+{"fn": "safe_asset_id", "args": ["helloHELLO"], "ok": "helloHELLO", "post": true}
+{"fn": "safe_asset_id", "args": ["a:b:ca:b:c"], "error": "ValueError: Invalid asset_id: 'a:b:ca:b:c'", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿bom"], "ok": "﻿bom", "post": true}
+{"fn": "safe_asset_id", "args": ["aa"], "ok": "aa", "post": true}
+{"fn": "safe_asset_id", "args": ["İstanbula.b.c"], "ok": "İstanbula.b.c", "post": true}
+{"fn": "safe_asset_id", "args": ["aé"], "ok": "aé", "post": true}
+{"fn": "safe_asset_id", "args": [":日本語のテキスト"], "error": "ValueError: Invalid asset_id: ':日本語のテキスト'", "post": true}
+{"fn": "safe_asset_id", "args": ["emoji 👍🏽 mix"], "ok": "emoji 👍🏽 mix", "post": true}
+{"fn": "safe_asset_id", "args": ["a:b:ca.b.c"], "error": "ValueError: Invalid asset_id: 'a:b:ca.b.c'", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿bomHELLO"], "ok": "﻿bomHELLO", "post": true}
+{"fn": "safe_asset_id", "args": [":.leading"], "error": "ValueError: Invalid asset_id: ':.leading'", "post": true}
+{"fn": "safe_asset_id", "args": ["  padded  "], "ok": "padded", "post": true}
+{"fn": "safe_asset_id", "args": [".leadinga😀b😀c"], "ok": ".leadinga😀b😀c", "post": true}
+{"fn": "safe_asset_id", "args": ["😀line1\nline2"], "ok": "😀line1\nline2", "post": true}
+{"fn": "safe_asset_id", "args": ["a:b:c.leading"], "error": "ValueError: Invalid asset_id: 'a:b:c.leading'", "post": true}
+{"fn": "safe_asset_id", "args": ["hello:"], "error": "ValueError: Invalid asset_id: 'hello:'", "post": true}
+{"fn": "safe_asset_id", "args": ["日本語のテキストHello World"], "ok": "日本語のテキストHello World", "post": true}
+{"fn": "safe_asset_id", "args": ["éİstanbul"], "ok": "éİstanbul", "post": true}
+{"fn": "safe_asset_id", "args": ["a😀b😀c"], "ok": "a😀b😀c", "post": true}
+{"fn": "safe_asset_id", "args": ["{name} has {count} items"], "ok": "{name} has {count} items", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLOa:b:c"], "error": "ValueError: Invalid asset_id: 'HELLOa:b:c'", "post": true}
+{"fn": "safe_asset_id", "args": [":straße"], "error": "ValueError: Invalid asset_id: ':straße'", "post": true}
+{"fn": "safe_asset_id", "args": ["./x/**/*.json﻿bom"], "error": "ValueError: Invalid asset_id: './x/**/*.json\\ufeffbom'", "post": true}
+{"fn": "safe_asset_id", "args": ["ünïcödéHello World"], "ok": "ünïcödéHello World", "post": true}
+{"fn": "safe_asset_id", "args": ["{name} has {count} items./x/**/*.json"], "error": "ValueError: Invalid asset_id: '{name} has {count} items./x/**/*.json'", "post": true}
+{"fn": "safe_asset_id", "args": ["a..b日本語のテキスト"], "error": "ValueError: Invalid asset_id: 'a..b日本語のテキスト'", "post": true}
+{"fn": "safe_asset_id", "args": ["ab:"], "error": "ValueError: Invalid asset_id: 'ab:'", "post": true}
+{"fn": "safe_asset_id", "args": ["a:b:cHELLO"], "error": "ValueError: Invalid asset_id: 'a:b:cHELLO'", "post": true}
+{"fn": "safe_asset_id", "args": ["日本語のテキスト😀"], "ok": "日本語のテキスト😀", "post": true}
+{"fn": "safe_asset_id", "args": ["{name} has {count} itemsé"], "ok": "{name} has {count} itemsé", "post": true}
+{"fn": "safe_asset_id", "args": ["hello world日本語のテキスト"], "ok": "hello world日本語のテキスト", "post": true}
+{"fn": "safe_asset_id", "args": ["straße  padded  "], "ok": "straße  padded", "post": true}
+{"fn": "safe_asset_id", "args": ["abca"], "ok": "abca", "post": true}
+{"fn": "safe_asset_id", "args": ["key_name-1a😀b😀c"], "ok": "key_name-1a😀b😀c", "post": true}
+{"fn": "safe_asset_id", "args": ["key_name-1tab\tseparated"], "ok": "key_name-1tab\tseparated", "post": true}
+{"fn": "safe_asset_id", "args": ["日本語のテキストa.b.c"], "ok": "日本語のテキストa.b.c", "post": true}
+{"fn": "safe_asset_id", "args": ["src/a/b.tsHELLO"], "error": "ValueError: Invalid asset_id: 'src/a/b.tsHELLO'", "post": true}
+{"fn": "safe_asset_id", "args": ["a.b.c日本語のテキスト"], "ok": "a.b.c日本語のテキスト", "post": true}
+{"fn": "safe_asset_id", "args": ["abca😀b😀c"], "ok": "abca😀b😀c", "post": true}
+{"fn": "safe_asset_id", "args": ["éns:key.path"], "error": "ValueError: Invalid asset_id: 'éns:key.path'", "post": true}
+{"fn": "safe_asset_id", "args": ["ünïcödéHELLO"], "ok": "ünïcödéHELLO", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLOab"], "ok": "HELLOab", "post": true}
+{"fn": "safe_asset_id", "args": ["abc.leading"], "ok": "abc.leading", "post": true}
+{"fn": "safe_asset_id", "args": ["key_name-1abc"], "ok": "key_name-1abc", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLOsrc/a/b.ts"], "error": "ValueError: Invalid asset_id: 'HELLOsrc/a/b.ts'", "post": true}
+{"fn": "safe_asset_id", "args": ["aa..b"], "error": "ValueError: Invalid asset_id: 'aa..b'", "post": true}
+{"fn": "safe_asset_id", "args": ["😀hello"], "ok": "😀hello", "post": true}
+{"fn": "safe_asset_id", "args": ["tab\tseparatedkey_name-1"], "ok": "tab\tseparatedkey_name-1", "post": true}
+{"fn": "safe_asset_id", "args": ["hello日本語のテキスト"], "ok": "hello日本語のテキスト", "post": true}
+{"fn": "safe_asset_id", "args": ["abΣΊΣΥΦΟΣ"], "ok": "abΣΊΣΥΦΟΣ", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLO./x/**/*.json"], "error": "ValueError: Invalid asset_id: 'HELLO./x/**/*.json'", "post": true}
+{"fn": "safe_asset_id", "args": ["{name} has {count} itemsa.b.c"], "ok": "{name} has {count} itemsa.b.c", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿boma.b.c"], "ok": "﻿boma.b.c", "post": true}
+{"fn": "safe_asset_id", "args": ["😀emoji 👍🏽 mix"], "ok": "😀emoji 👍🏽 mix", "post": true}
+{"fn": "safe_asset_id", "args": [":emoji 👍🏽 mix"], "error": "ValueError: Invalid asset_id: ':emoji 👍🏽 mix'", "post": true}
+{"fn": "safe_asset_id", "args": ["line1\nline2İstanbul"], "ok": "line1\nline2İstanbul", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLOtab\tseparated"], "ok": "HELLOtab\tseparated", "post": true}
+{"fn": "safe_asset_id", "args": ["helloline1\nline2"], "ok": "helloline1\nline2", "post": true}
+{"fn": "safe_asset_id", "args": [":ns:key.path"], "error": "ValueError: Invalid asset_id: ':ns:key.path'", "post": true}
+{"fn": "safe_asset_id", "args": ["ns:key.pathsrc/a/b.ts"], "error": "ValueError: Invalid asset_id: 'ns:key.pathsrc/a/b.ts'", "post": true}
+{"fn": "safe_asset_id", "args": ["aba😀b😀c"], "ok": "aba😀b😀c", "post": true}
+{"fn": "safe_asset_id", "args": ["helloHello World"], "ok": "helloHello World", "post": true}
+{"fn": "safe_asset_id", "args": ["aa:b:c"], "error": "ValueError: Invalid asset_id: 'aa:b:c'", "post": true}
+{"fn": "safe_asset_id", "args": ["a..bemoji 👍🏽 mix"], "error": "ValueError: Invalid asset_id: 'a..bemoji 👍🏽 mix'", "post": true}
+{"fn": "safe_asset_id", "args": ["{name} has {count} itemstab\tseparated"], "ok": "{name} has {count} itemstab\tseparated", "post": true}
+{"fn": "safe_asset_id", "args": ["aba..b"], "error": "ValueError: Invalid asset_id: 'aba..b'", "post": true}
+{"fn": "safe_asset_id", "args": ["tab\tseparatedé"], "ok": "tab\tseparatedé", "post": true}
+{"fn": "safe_asset_id", "args": ["Hello Worldline1\nline2"], "ok": "Hello Worldline1\nline2", "post": true}
+{"fn": "safe_asset_id", "args": ["line1\nline2﻿bom"], "ok": "line1\nline2﻿bom", "post": true}
+{"fn": "safe_asset_id", "args": ["ünïcödé.leading"], "ok": "ünïcödé.leading", "post": true}
+{"fn": "safe_asset_id", "args": ["😀İstanbul"], "ok": "😀İstanbul", "post": true}
+{"fn": "safe_asset_id", "args": ["Hello Worldtab\tseparated"], "ok": "Hello Worldtab\tseparated", "post": true}
+{"fn": "safe_asset_id", "args": ["a😀b😀cemoji 👍🏽 mix"], "ok": "a😀b😀cemoji 👍🏽 mix", "post": true}
+{"fn": "safe_asset_id", "args": ["日本語のテキストa..b"], "error": "ValueError: Invalid asset_id: '日本語のテキストa..b'", "post": true}
+{"fn": "safe_asset_id", "args": ["ab{name} has {count} items"], "ok": "ab{name} has {count} items", "post": true}
+{"fn": "safe_asset_id", "args": ["  padded  src/a/b.ts"], "error": "ValueError: Invalid asset_id: '  padded  src/a/b.ts'", "post": true}
+{"fn": "safe_asset_id", "args": ["😀a"], "ok": "😀a", "post": true}
+{"fn": "safe_asset_id", "args": ["a:b:cline1\nline2"], "error": "ValueError: Invalid asset_id: 'a:b:cline1\\nline2'", "post": true}
+{"fn": "safe_asset_id", "args": ["abcİstanbul"], "ok": "abcİstanbul", "post": true}
+{"fn": "safe_asset_id", "args": ["ns:key.path./x/**/*.json"], "error": "ValueError: Invalid asset_id: 'ns:key.path./x/**/*.json'", "post": true}
+{"fn": "safe_asset_id", "args": ["emoji 👍🏽 mixa😀b😀c"], "ok": "emoji 👍🏽 mixa😀b😀c", "post": true}
+{"fn": "safe_asset_id", "args": ["a..bhello"], "error": "ValueError: Invalid asset_id: 'a..bhello'", "post": true}
+{"fn": "safe_asset_id", "args": ["hello world  padded  "], "ok": "hello world  padded", "post": true}
+{"fn": "safe_asset_id", "args": ["a..bé"], "error": "ValueError: Invalid asset_id: 'a..bé'", "post": true}
+{"fn": "safe_asset_id", "args": ["abc{name} has {count} items"], "ok": "abc{name} has {count} items", "post": true}
+{"fn": "safe_asset_id", "args": ["ΣΊΣΥΦΟΣns:key.path"], "error": "ValueError: Invalid asset_id: 'ΣΊΣΥΦΟΣns:key.path'", "post": true}
+{"fn": "safe_asset_id", "args": ["./x/**/*.jsonkey_name-1"], "error": "ValueError: Invalid asset_id: './x/**/*.jsonkey_name-1'", "post": true}
+{"fn": "safe_asset_id", "args": ["line1\nline2a..b"], "error": "ValueError: Invalid asset_id: 'line1\\nline2a..b'", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿bomstraße"], "ok": "﻿bomstraße", "post": true}
+{"fn": "safe_asset_id", "args": ["src/a/b.tsns:key.path"], "error": "ValueError: Invalid asset_id: 'src/a/b.tsns:key.path'", "post": true}
+{"fn": "safe_asset_id", "args": ["ns:key.pathünïcödé"], "error": "ValueError: Invalid asset_id: 'ns:key.pathünïcödé'", "post": true}
+{"fn": "safe_asset_id", "args": ["ünïcödéa.b.c"], "ok": "ünïcödéa.b.c", "post": true}
+{"fn": "safe_asset_id", "args": ["{name} has {count} items  padded  "], "ok": "{name} has {count} items  padded", "post": true}
+{"fn": "safe_asset_id", "args": ["a:b:cé"], "error": "ValueError: Invalid asset_id: 'a:b:cé'", "post": true}
+{"fn": "safe_asset_id", "args": ["ns:key.pathline1\nline2"], "error": "ValueError: Invalid asset_id: 'ns:key.pathline1\\nline2'", "post": true}
+{"fn": "safe_asset_id", "args": ["./x/**/*.jsontrailing."], "error": "ValueError: Invalid asset_id: './x/**/*.jsontrailing.'", "post": true}
+{"fn": "safe_asset_id", "args": ["a.b.cemoji 👍🏽 mix"], "ok": "a.b.cemoji 👍🏽 mix", "post": true}
+{"fn": "safe_asset_id", "args": ["éhello"], "ok": "éhello", "post": true}
+{"fn": "safe_asset_id", "args": ["a..btrailing."], "error": "ValueError: Invalid asset_id: 'a..btrailing.'", "post": true}
+{"fn": "safe_asset_id", "args": ["abcHELLO"], "ok": "abcHELLO", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLOns:key.path"], "error": "ValueError: Invalid asset_id: 'HELLOns:key.path'", "post": true}
+{"fn": "safe_asset_id", "args": ["  padded  😀"], "ok": "padded  😀", "post": true}
+{"fn": "safe_asset_id", "args": ["İstanbulünïcödé"], "ok": "İstanbulünïcödé", "post": true}
+{"fn": "safe_asset_id", "args": ["emoji 👍🏽 mixabc"], "ok": "emoji 👍🏽 mixabc", "post": true}
+{"fn": "safe_asset_id", "args": ["ns:key.pathstraße"], "error": "ValueError: Invalid asset_id: 'ns:key.pathstraße'", "post": true}
+{"fn": "safe_asset_id", "args": ["trailing..leading"], "error": "ValueError: Invalid asset_id: 'trailing..leading'", "post": true}
+{"fn": "safe_asset_id", "args": ["ahello world"], "ok": "ahello world", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿bomemoji 👍🏽 mix"], "ok": "﻿bomemoji 👍🏽 mix", "post": true}
+{"fn": "safe_asset_id", "args": ["İstanbulé"], "ok": "İstanbulé", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿bom./x/**/*.json"], "error": "ValueError: Invalid asset_id: '\\ufeffbom./x/**/*.json'", "post": true}
+{"fn": "safe_asset_id", "args": ["hello worldemoji 👍🏽 mix"], "ok": "hello worldemoji 👍🏽 mix", "post": true}
+{"fn": "safe_asset_id", "args": ["a.b.chello"], "ok": "a.b.chello", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿boma😀b😀c"], "ok": "﻿boma😀b😀c", "post": true}
+{"fn": "safe_asset_id", "args": ["emoji 👍🏽 mixstraße"], "ok": "emoji 👍🏽 mixstraße", "post": true}
+{"fn": "safe_asset_id", "args": ["./x/**/*.jsonemoji 👍🏽 mix"], "error": "ValueError: Invalid asset_id: './x/**/*.jsonemoji 👍🏽 mix'", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLOé"], "ok": "HELLOé", "post": true}
+{"fn": "safe_asset_id", "args": [":./x/**/*.json"], "error": "ValueError: Invalid asset_id: ':./x/**/*.json'", "post": true}
+{"fn": "safe_asset_id", "args": ["./x/**/*.jsonΣΊΣΥΦΟΣ"], "error": "ValueError: Invalid asset_id: './x/**/*.jsonΣΊΣΥΦΟΣ'", "post": true}
+{"fn": "safe_asset_id", "args": ["a.b.c{name} has {count} items"], "ok": "a.b.c{name} has {count} items", "post": true}
+{"fn": "safe_asset_id", "args": ["abctrailing."], "ok": "abctrailing.", "post": true}
+{"fn": "safe_asset_id", "args": ["😀key_name-1"], "ok": "😀key_name-1", "post": true}
+{"fn": "safe_asset_id", "args": ["./x/**/*.json  padded  "], "error": "ValueError: Invalid asset_id: './x/**/*.json  padded  '", "post": true}
+{"fn": "safe_asset_id", "args": ["abcHello World"], "ok": "abcHello World", "post": true}
+{"fn": "safe_asset_id", "args": ["Hello WorldΣΊΣΥΦΟΣ"], "ok": "Hello WorldΣΊΣΥΦΟΣ", "post": true}
+{"fn": "safe_asset_id", "args": ["  padded  abc"], "ok": "padded  abc", "post": true}
+{"fn": "safe_asset_id", "args": ["Hello WorldHello World"], "ok": "Hello WorldHello World", "post": true}
+{"fn": "safe_asset_id", "args": [".leadingé"], "ok": ".leadingé", "post": true}
+{"fn": "safe_asset_id", "args": ["a:b:c  padded  "], "error": "ValueError: Invalid asset_id: 'a:b:c  padded  '", "post": true}
+{"fn": "safe_asset_id", "args": ["straßea.b.c"], "ok": "straßea.b.c", "post": true}
+{"fn": "safe_asset_id", "args": ["tab\tseparatedemoji 👍🏽 mix"], "ok": "tab\tseparatedemoji 👍🏽 mix", "post": true}
+{"fn": "safe_asset_id", "args": ["straßens:key.path"], "error": "ValueError: Invalid asset_id: 'straßens:key.path'", "post": true}
+{"fn": "safe_asset_id", "args": ["éabc"], "ok": "éabc", "post": true}
+{"fn": "safe_asset_id", "args": ["helloa"], "ok": "helloa", "post": true}
+{"fn": "safe_asset_id", "args": [":a😀b😀c"], "error": "ValueError: Invalid asset_id: ':a😀b😀c'", "post": true}
+{"fn": "safe_asset_id", "args": ["trailing.ünïcödé"], "ok": "trailing.ünïcödé", "post": true}
+{"fn": "safe_asset_id", "args": ["src/a/b.tsline1\nline2"], "error": "ValueError: Invalid asset_id: 'src/a/b.tsline1\\nline2'", "post": true}
+{"fn": "safe_asset_id", "args": ["{name} has {count} itemsabc"], "ok": "{name} has {count} itemsabc", "post": true}
+{"fn": "safe_asset_id", "args": ["hello./x/**/*.json"], "error": "ValueError: Invalid asset_id: 'hello./x/**/*.json'", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿bomΣΊΣΥΦΟΣ"], "ok": "﻿bomΣΊΣΥΦΟΣ", "post": true}
+{"fn": "safe_asset_id", "args": ["hello worldsrc/a/b.ts"], "error": "ValueError: Invalid asset_id: 'hello worldsrc/a/b.ts'", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿bomns:key.path"], "error": "ValueError: Invalid asset_id: '\\ufeffbomns:key.path'", "post": true}
+{"fn": "safe_asset_id", "args": ["a..ba.b.c"], "error": "ValueError: Invalid asset_id: 'a..ba.b.c'", "post": true}
+{"fn": "safe_asset_id", "args": ["a..b./x/**/*.json"], "error": "ValueError: Invalid asset_id: 'a..b./x/**/*.json'", "post": true}
+{"fn": "safe_asset_id", "args": ["ΣΊΣΥΦΟΣHello World"], "ok": "ΣΊΣΥΦΟΣHello World", "post": true}
+{"fn": "safe_asset_id", "args": ["é﻿bom"], "ok": "é﻿bom", "post": true}
+{"fn": "safe_asset_id", "args": ["emoji 👍🏽 mixtrailing."], "ok": "emoji 👍🏽 mixtrailing.", "post": true}
+{"fn": "safe_asset_id", "args": ["ns:key.path:"], "error": "ValueError: Invalid asset_id: 'ns:key.path:'", "post": true}
+{"fn": "safe_asset_id", "args": ["a:b:chello"], "error": "ValueError: Invalid asset_id: 'a:b:chello'", "post": true}
+{"fn": "safe_asset_id", "args": [".leadinghello"], "ok": ".leadinghello", "post": true}
+{"fn": "safe_asset_id", "args": ["Hello Worldns:key.path"], "error": "ValueError: Invalid asset_id: 'Hello Worldns:key.path'", "post": true}
+{"fn": "safe_asset_id", "args": ["HELLOa"], "ok": "HELLOa", "post": true}
+{"fn": "safe_asset_id", "args": ["abcabc"], "ok": "abcabc", "post": true}
+{"fn": "safe_asset_id", "args": ["﻿boma:b:c"], "error": "ValueError: Invalid asset_id: '\\ufeffboma:b:c'", "post": true}
+{"fn": "safe_asset_id", "args": ["src/a/b.tskey_name-1"], "error": "ValueError: Invalid asset_id: 'src/a/b.tskey_name-1'", "post": true}
+{"fn": "safe_asset_id", "args": ["😀ünïcödé"], "ok": "😀ünïcödé", "post": true}
+{"fn": "safe_asset_id", "args": ["  padded  a😀b😀c"], "ok": "padded  a😀b😀c", "post": true}
+{"fn": "safe_asset_id", "args": ["  padded  hello"], "ok": "padded  hello", "post": true}
+{"fn": "safe_asset_id", "args": ["日本語のテキストΣΊΣΥΦΟΣ"], "ok": "日本語のテキストΣΊΣΥΦΟΣ", "post": true}
+{"fn": "safe_asset_id", "args": ["ΣΊΣΥΦΟΣa"], "ok": "ΣΊΣΥΦΟΣa", "post": true}
+{"fn": "safe_asset_id", "args": ["héllo wörld"], "ok": "héllo wörld", "post": true}
+{"fn": "safe_asset_id", "args": ["👍🏽 thumbs"], "ok": "👍🏽 thumbs", "post": true}
+{"fn": "safe_asset_id", "args": ["日本語"], "ok": "日本語", "post": true}
+{"fn": "safe_asset_id", "args": ["ılık ırmak"], "ok": "ılık ırmak", "post": true}
+{"fn": "safe_asset_id", "args": ["👨‍👩‍👧 family"], "ok": "👨‍👩‍👧 family", "post": true}
+{"fn": "safe_asset_id", "args": ["a b"], "ok": "a b", "post": true}
+{"fn": "safe_asset_id", "args": ["a😀b"], "ok": "a😀b", "post": true}
+{"fn": "safe_asset_id", "args": ["a²b x½ y①"], "ok": "a²b x½ y①", "post": true}
+{"fn": "safe_asset_id", "args": ["aⅠb Ⅻ"], "ok": "aⅠb Ⅻ", "post": true}
+{"fn": "safe_asset_id", "args": ["a𐐀b 𝐀bc"], "ok": "a𐐀b 𝐀bc", "post": true}
+{"fn": "safe_asset_id", "args": ["कि ٣٤"], "ok": "कि ٣٤", "post": true}
+{"fn": "safe_asset_id", "args": ["Iı İi"], "ok": "Iı İi", "post": true}
+{"fn": "safe_asset_id", "args": ["K K k"], "ok": "K K k", "post": true}
+{"fn": "safe_asset_id", "args": ["ſ s S"], "ok": "ſ s S", "post": true}
+{"fn": "safe_asset_id", "args": ["x‍y 👨‍👩‍👧"], "ok": "x‍y 👨‍👩‍👧", "post": true}
+{"fn": "safe_asset_id", "args": ["a b c　d"], "ok": "a b c　d", "post": true}
+{"fn": "safe_asset_id", "args": ["١٢٣ ٤٥"], "ok": "١٢٣ ٤٥", "post": true}
+{"fn": "safe_asset_id", "args": ["𝟘𝟙 ²³"], "ok": "𝟘𝟙 ²³", "post": true}
+{"fn": "safe_asset_id", "args": ["snake_case foo-bar o'neil"], "ok": "snake_case foo-bar o'neil", "post": true}
+{"fn": "safe_asset_id", "args": ["ǅungla Ǆ"], "ok": "ǅungla Ǆ", "post": true}
+{"fn": "safe_asset_id", "args": ["one\r\ntwo threefour"], "ok": "one\r\ntwo threefour", "post": true}
+{"fn": "safe_asset_id", "args": ["café café"], "ok": "café café", "post": true}
+{"fn": "safe_asset_id", "args": ["ΣΑΣ σας ς"], "ok": "ΣΑΣ σας ς", "post": true}

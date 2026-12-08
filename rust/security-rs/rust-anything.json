@@ -1,0 +1,88 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/security.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "security-rs",
+  "exports": [
+    {
+      "name": "safe_slug",
+      "file": "generators/security.py",
+      "line": 49,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "default",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"asset\""
+        },
+        {
+          "name": "max_len",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "48"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "safe_asset_id",
+      "file": "generators/security.py",
+      "line": 59,
+      "params": [
+        {
+          "name": "asset_id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "get_output_dir",
+      "file": "generators/security.py",
+      "line": 20,
+      "reason": "reads the environment (`os.environ`): the recording would hold this machine's value"
+    },
+    {
+      "name": "get_default_export_dir",
+      "file": "generators/security.py",
+      "line": 42,
+      "reason": "reads the environment (`os.environ`): the recording would hold this machine's value"
+    },
+    {
+      "name": "safe_resolve_under",
+      "file": "generators/security.py",
+      "line": 66,
+      "reason": "takes `*args`"
+    },
+    {
+      "name": "verify_auth_token",
+      "file": "generators/security.py",
+      "line": 83,
+      "reason": "reads the environment (`os.environ`): the recording would hold this machine's value"
+    }
+  ],
+  "messages": true
+}
