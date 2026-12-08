@@ -119,6 +119,28 @@
         "GET /api/ai/failures"
       ],
       "switch": "RUST_ANYTHING_UNIT_AI_MEMORY"
+    },
+    {
+      "name": "studio-kit",
+      "crate": "studio-kit-rs",
+      "path": "../studio-kit-rs",
+      "commands": [],
+      "routes": [
+        "GET /api/kit/overview",
+        "POST /api/kit/settings",
+        "GET /api/kit/doc/{name}",
+        "POST /api/kit/doc",
+        "GET /api/kit/genre/{name}",
+        "GET /api/kit/persona/{name}",
+        "GET /api/kit/workflow/{name}",
+        "GET /api/kit/provenance",
+        "POST /api/kit/provenance",
+        "POST /api/kit/validate-assets",
+        "GET /api/kit/release-checklist/{target}",
+        "POST /api/kit/itch-zip",
+        "POST /api/kit/lua-rules"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_STUDIO_KIT"
     }
   ],
   "kind": "http",

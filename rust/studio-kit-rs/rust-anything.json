@@ -1,0 +1,654 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/studio_kit.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "studio-kit-rs",
+  "exports": [
+    {
+      "name": "design_dir",
+      "file": "generators/studio_kit.py",
+      "line": 54,
+      "params": [],
+      "returns": "pypath",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "load_kit_settings",
+      "file": "generators/studio_kit.py",
+      "line": 64,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "save_kit_settings",
+      "file": "generators/studio_kit.py",
+      "line": 75,
+      "params": [
+        {
+          "name": "genre",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "persona",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "review_gate",
+          "ts_type": "boolean | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_templates",
+      "file": "generators/studio_kit.py",
+      "line": 96,
+      "params": [],
+      "returns": "Record<string, string[]>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_docs",
+      "file": "generators/studio_kit.py",
+      "line": 105,
+      "params": [],
+      "returns": "Record<string, unknown>[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "read_template",
+      "file": "generators/studio_kit.py",
+      "line": 112,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "read_doc",
+      "file": "generators/studio_kit.py",
+      "line": 119,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "write_doc",
+      "file": "generators/studio_kit.py",
+      "line": 128,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "content",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "ai_fill_doc",
+      "file": "generators/studio_kit.py",
+      "line": 137,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "brief",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_genres",
+      "file": "generators/studio_kit.py",
+      "line": 177,
+      "params": [],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "detect_genre",
+      "file": "generators/studio_kit.py",
+      "line": 206,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "genre_sheet",
+      "file": "generators/studio_kit.py",
+      "line": 222,
+      "params": [
+        {
+          "name": "genre",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_personas",
+      "file": "generators/studio_kit.py",
+      "line": 239,
+      "params": [],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "persona_text",
+      "file": "generators/studio_kit.py",
+      "line": 243,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_workflows",
+      "file": "generators/studio_kit.py",
+      "line": 248,
+      "params": [],
+      "returns": "Record<string, string>[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "workflow_text",
+      "file": "generators/studio_kit.py",
+      "line": 256,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "recovery_text",
+      "file": "generators/studio_kit.py",
+      "line": 263,
+      "params": [],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "kit_block",
+      "file": "generators/studio_kit.py",
+      "line": 273,
+      "params": [
+        {
+          "name": "messages",
+          "ts_type": "Record<string, string>[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "active_tab",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        },
+        {
+          "name": "budget",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "6000"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "pick_gate",
+      "file": "generators/studio_kit.py",
+      "line": 332,
+      "params": [
+        {
+          "name": "actions",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "gate_prompt",
+      "file": "generators/studio_kit.py",
+      "line": 345,
+      "params": [
+        {
+          "name": "gate",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parse_verdict",
+      "file": "generators/studio_kit.py",
+      "line": 350,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "run_review_gate",
+      "file": "generators/studio_kit.py",
+      "line": 356,
+      "params": [
+        {
+          "name": "user_text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "results",
+          "ts_type": "Record<string, unknown>[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "reply",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown> | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "lua_rule_warnings",
+      "file": "generators/studio_kit.py",
+      "line": 431,
+      "params": [
+        {
+          "name": "code",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "load_provenance",
+      "file": "generators/studio_kit.py",
+      "line": 464,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "record_provenance",
+      "file": "generators/studio_kit.py",
+      "line": 482,
+      "params": [
+        {
+          "name": "key",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "source",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "license",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\"",
+          "keyword_only": true
+        },
+        {
+          "name": "author",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\"",
+          "keyword_only": true
+        },
+        {
+          "name": "origin",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\"",
+          "keyword_only": true
+        },
+        {
+          "name": "prompt",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\"",
+          "keyword_only": true
+        },
+        {
+          "name": "model",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\"",
+          "keyword_only": true
+        },
+        {
+          "name": "files",
+          "ts_type": "string[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None",
+          "keyword_only": true
+        },
+        {
+          "name": "notes",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\"",
+          "keyword_only": true
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "glb_stats",
+      "file": "generators/studio_kit.py",
+      "line": 507,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validate_assets",
+      "file": "generators/studio_kit.py",
+      "line": 537,
+      "params": [
+        {
+          "name": "limits",
+          "ts_type": "Record<string, unknown> | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "release_checklist",
+      "file": "generators/studio_kit.py",
+      "line": 614,
+      "params": [
+        {
+          "name": "target",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"itch\""
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "make_itch_zip",
+      "file": "generators/studio_kit.py",
+      "line": 626,
+      "params": [
+        {
+          "name": "export_dir",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "playtest_check",
+      "file": "generators/studio_kit.py",
+      "line": 687,
+      "params": [
+        {
+          "name": "scene_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        },
+        {
+          "name": "presses",
+          "ts_type": "string[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "frames",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "240"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "playtest_web",
+      "file": "generators/studio_kit.py",
+      "line": 729,
+      "params": [
+        {
+          "name": "export_dir",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "wait_ms",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "8000"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "write_checkpoint",
+      "file": "generators/studio_kit.py",
+      "line": 385,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    }
+  ]
+}

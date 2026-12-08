@@ -16,6 +16,7 @@ mod engine_bridge;
 mod level_studio;
 mod projects;
 mod recipe_dsl;
+mod studio_kit;
 mod workspaces;
 
 /// `RUST_ANYTHING_UNIT_<NAME>=original` sends that unit back to the original.
@@ -159,6 +160,48 @@ pub fn router() -> Router<Original> {
         .route(
             "/api/engine/wgsl/{name}",
             get(route_32).fallback(original::proxy),
+        )
+        .route("/api/kit/doc", post(route_48).fallback(original::proxy))
+        .route(
+            "/api/kit/doc/{name}",
+            get(route_47).fallback(original::proxy),
+        )
+        .route(
+            "/api/kit/genre/{name}",
+            get(route_49).fallback(original::proxy),
+        )
+        .route(
+            "/api/kit/itch-zip",
+            post(route_56).fallback(original::proxy),
+        )
+        .route(
+            "/api/kit/lua-rules",
+            post(route_57).fallback(original::proxy),
+        )
+        .route("/api/kit/overview", get(route_45).fallback(original::proxy))
+        .route(
+            "/api/kit/persona/{name}",
+            get(route_50).fallback(original::proxy),
+        )
+        .route(
+            "/api/kit/provenance",
+            get(route_52).post(route_53).fallback(original::proxy),
+        )
+        .route(
+            "/api/kit/release-checklist/{target}",
+            get(route_55).fallback(original::proxy),
+        )
+        .route(
+            "/api/kit/settings",
+            post(route_46).fallback(original::proxy),
+        )
+        .route(
+            "/api/kit/validate-assets",
+            post(route_54).fallback(original::proxy),
+        )
+        .route(
+            "/api/kit/workflow/{name}",
+            get(route_51).fallback(original::proxy),
         )
         .route("/api/levels", get(route_12).fallback(original::proxy))
         .route(
@@ -603,4 +646,120 @@ async fn route_44(State(original): State<Original>, req: Request) -> Response {
         return original::proxy(State(original), req).await;
     }
     ai_memory::handle("GET /api/ai/failures", HashMap::new(), req).await
+}
+
+async fn route_45(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle("GET /api/kit/overview", HashMap::new(), req).await
+}
+
+async fn route_46(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle("POST /api/kit/settings", HashMap::new(), req).await
+}
+
+async fn route_47(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle(
+        "GET /api/kit/doc/{name}",
+        path_params("/api/kit/doc/{name}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_48(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle("POST /api/kit/doc", HashMap::new(), req).await
+}
+
+async fn route_49(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle(
+        "GET /api/kit/genre/{name}",
+        path_params("/api/kit/genre/{name}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_50(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle(
+        "GET /api/kit/persona/{name}",
+        path_params("/api/kit/persona/{name}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_51(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle(
+        "GET /api/kit/workflow/{name}",
+        path_params("/api/kit/workflow/{name}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_52(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle("GET /api/kit/provenance", HashMap::new(), req).await
+}
+
+async fn route_53(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle("POST /api/kit/provenance", HashMap::new(), req).await
+}
+
+async fn route_54(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle("POST /api/kit/validate-assets", HashMap::new(), req).await
+}
+
+async fn route_55(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle(
+        "GET /api/kit/release-checklist/{target}",
+        path_params("/api/kit/release-checklist/{target}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_56(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle("POST /api/kit/itch-zip", HashMap::new(), req).await
+}
+
+async fn route_57(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("STUDIO_KIT") {
+        return original::proxy(State(original), req).await;
+    }
+    studio_kit::handle("POST /api/kit/lua-rules", HashMap::new(), req).await
 }

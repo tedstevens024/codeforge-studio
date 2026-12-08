@@ -23,5 +23,6 @@ recipe-dsl-rs = { path = "../recipe-dsl-rs", default-features = false }
 engine-bridge-rs = { path = "../engine-bridge-rs", default-features = false }
 ai-lessons-rs = { path = "../ai-lessons-rs", default-features = false }
 ai-memory-rs = { path = "../ai-memory-rs", default-features = false }
+studio-kit-rs = { path = "../studio-kit-rs", default-features = false }
 
 [workspace]
