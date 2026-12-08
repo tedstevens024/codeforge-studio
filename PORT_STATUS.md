@@ -84,7 +84,19 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 - [x] **Unified 3D Scene Editor + Map Builder UI Merge (`web/engine_editor.html`, `web/index.html`)**:
   - Merged Map Maker into the **3D Scene Editor** (`/engine-editor`) via a top-bar **`🎮 3D Scene` | `🗺 Map Builder`** mode switch (lazy-loading `/levels` inside `#ed-map-frame` so all Map Builder/Copilot/validation/export tools stay 100% intact in one window).
   - Removed the redundant `🗺 Map Maker` header button and moved the single **`🚀 3D Scene Editor`** entry into the **`🛠 Tools ▾`** dropdown menu (`web/index.html`: 0 duplicate IDs; `web/engine_editor.html`: 0 duplicate IDs).
-  - **Main Focus Decision (user, 2026-12-07):** `D:\codeforge engine rust version` is now the primary CodeForge repo going forward once the port finishes; future UI/feature improvements land here. (Re-run `bash rust/port_tools/record_http.sh` to refresh `a00-get_.body` / `a01-get-engine-editor.body` HTML snapshots when adding the next HTTP cases.)
+- [x] **Standalone Rust Launcher & Runtime Audit (`4e54dfc`):**
+  - Added `START_CODEFORGE_RUST.bat` (and forwarded `START_GENERATOR.bat` to it) launching `run_original.exe` on dedicated port **`8790`** (`http://127.0.0.1:8790`) with isolated repo dirs so it never conflicts with Python Studio on `:8787`.
+  - Audited `D:\asset generator` (20.36 GB = 19.59 GB Cargo `engine/target/` cache + 0.66 GB `output/` + 0.09 GB `workspaces/`) vs `D:\codeforge engine rust version` (3.52 GB): confirmed 100% 1:1 source match (`54/54` generators, `7/7` engine Rust files, `4/4` tools, `169/169` skills) and copied the 2 missing `web/vendor/` JS files (`three.module.js`, `three-mesh-bvh/build/index.module.js`) + compiled release `engine/target/release/codeforge_engine.exe` (98.36 MB).
+
+## Approved 2-Phase Roadmap (user, 2026-12-07)
+
+1. **Phase 1 (Active Now):** Finish the 1:1 Rust port of `D:\codeforge engine rust version` to `0%` Python fallback (`rust-anything obligations . --check` + `rust-anything app lift .`).
+   - Next up immediately: `studio-kit-rs` (16 `/api/kit/*` routes), static web routes (`/`, `/engine-editor`, `/levels`, `/static/*`), `job_queue` (`/api/jobs/*`), `/api/skybox/presets`, `/api/texture/presets`, `/api/assets`, `/api/clips`, `/api/health`, then `local_ai.py`, `ai_copilot.py`, `map_copilot.py`, generators, `cli.py`, `tools/`.
+2. **Phase 2 (After Phase 1 completes):** **Engine "PS3+ Upgrade Pack"** inside `D:\codeforge engine rust version\engine`:
+   - HDR Skybox / IBL environment reflections (`EnvironmentMapLight`) + SSAO + shadow-casting spot/point lights + projected decals + GPU instancing helpers.
+   - Smooth animation crossfading (`0.15s`), upper/lower body blending, `cf.attach_to_bone`, and death ragdoll blending.
+   - True 3D spatial audio (`SpatialListener`), distance attenuation, random pitch variation (`0.95-1.05x`), adaptive music crossfades, and OGG/MP3 streaming.
+   - Rust A\* NavMesh (`cf.nav_path`), scene transitions (`cf.load_scene`), save/load JSON (`cf.save_json`/`cf.load_json`), and a **PS3 High-Detail** Blender asset preset (higher poly budget, bevels, 1K-2K PBR maps).
 
 ## Stack (decided by the user, 2026-12-07)
 
