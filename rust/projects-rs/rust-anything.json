@@ -1,0 +1,231 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/projects.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "projects-rs",
+  "exports": [
+    {
+      "name": "load_projects",
+      "file": "generators/projects.py",
+      "line": 56,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "save_projects",
+      "file": "generators/projects.py",
+      "line": 81,
+      "params": [
+        {
+          "name": "data",
+          "ts_type": "Record<string, unknown>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "create_or_update_project",
+      "file": "generators/projects.py",
+      "line": 86,
+      "params": [
+        {
+          "name": "project_id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "style_bible",
+          "ts_type": "Record<string, unknown> | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "snapshot_asset_version",
+      "file": "generators/projects.py",
+      "line": 102,
+      "params": [
+        {
+          "name": "asset_dir",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "label",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"edit\""
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_asset_versions",
+      "file": "generators/projects.py",
+      "line": 114,
+      "params": [
+        {
+          "name": "asset_dir",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "restore_asset_version",
+      "file": "generators/projects.py",
+      "line": 121,
+      "params": [
+        {
+          "name": "asset_dir",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "ver_id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "export_with_engine_preset",
+      "file": "generators/projects.py",
+      "line": 136,
+      "params": [
+        {
+          "name": "asset_dir",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "manifest",
+          "ts_type": "Record<string, unknown>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "dest_folder",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "engine_preset",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"raw\""
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "create_batch_zip",
+      "file": "generators/projects.py",
+      "line": 276,
+      "params": [
+        {
+          "name": "asset_ids",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "out_zip",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "output_root",
+          "ts_type": "pypath",
+          "optional": true,
+          "rest": false,
+          "default": "OUTPUT_DIR"
+        }
+      ],
+      "returns": "pypath",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "export_codeforge_recipe",
+      "file": "generators/projects.py",
+      "line": 289,
+      "params": [
+        {
+          "name": "asset_dir",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "manifest",
+          "ts_type": "Record<string, unknown>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

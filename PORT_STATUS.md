@@ -87,7 +87,14 @@ Unit 1 re-checked: workspaces-rs template text now says "Luau Gameplay Rules"; 1
 Step 1 started: inputs/projects.jsonl (13 cases for GET/POST /api/projects, made by make_projects_inputs.py).
 Fixed two recording bugs: reset_state.py's combined `git checkout` failed on untracked engine/prefabs and left
 projects.json dirty (now one path at a time); /api/health's live `usage_pct` is normalized. Replay 106/106, fallback 46.2%.
-Next: port projects.py as unit 2 (load_projects / save_projects / create_or_update_project first, with the 2 routes).
+Unit 2 (projects.py) IN PROGRESS in rust/projects-rs (depends on workspaces-rs for base_dir and the Python JSON/text helpers):
+- Ported and matching the recording: load_projects, save_projects, create_or_update_project, list_asset_versions.
+- Still unimplemented!: snapshot_asset_version, restore_asset_version, export_with_engine_preset, create_batch_zip,
+  export_codeforge_recipe. Record the four folder-writing ones ONLY with --inputs under rust/state/ (see rust/RULES.md:
+  the fuzzer passed "/" and the original wrote C:\history; those 896 cases were removed from cases.jsonl).
+  snapshot/export_codeforge_recipe call time.strftime without localtime(), so the clock cannot be pinned for them: either
+  patch the original like workspaces.py (time.localtime(time.time())) or compare with a timestamp normalizer.
+- Then: gate, wire GET/POST /api/projects (glue like units/workspaces.rs), replay (inputs/projects.jsonl has 13 cases).
 
 ## Next steps, in order
 
@@ -114,3 +121,4 @@ Next: port projects.py as unit 2 (load_projects / save_projects / create_or_upda
   ahead of the port; the original copy needs a re-sync (step 0).
 - 2026-12-07 Claude: step 0 done (re-sync 6fef211); unit 1 re-gated 1152/1152, replay 93/93.
 - 2026-12-07 Claude: projects HTTP cases (13); reset_state and health normalizer fixed; replay 106/106.
+- 2026-12-07 Claude: unit 2 started: 4 of 9 projects.py functions ported; unsafe recording found and fenced off (RULES.md).
