@@ -1,0 +1,27 @@
+{
+  "unit": "generators/luau_compat.py",
+  "files": 1,
+  "fingerprint": "274424723aa5e146",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 16,
+  "cases_hash": "1cc3bd4167179134",
+  "coverage": {
+    "lines": 150,
+    "reached": 130,
+    "files": [
+      {
+        "file": "generators/luau_compat.py",
+        "lines": 150,
+        "reached": 130,
+        "missed": "56, 58-59, 93, 130, 146, 189-201, 205"
+      }
+    ]
+  },
+  "generated": 16,
+  "dropped": 0,
+  "inapplicable": 0
+}
