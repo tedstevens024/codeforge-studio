@@ -10,6 +10,7 @@ use axum::routing::{delete, get, post, put};
 use crate::original::{self, Original};
 
 mod asset_library;
+mod engine_bridge;
 mod level_studio;
 mod projects;
 mod recipe_dsl;
@@ -90,6 +91,70 @@ fn decode(text: &str) -> String {
 
 pub fn router() -> Router<Original> {
     Router::new()
+        .route(
+            "/api/engine/assets3d",
+            get(route_39).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/export-game",
+            post(route_40).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/export-web",
+            post(route_41).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/lua/save",
+            post(route_31).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/lua/{name}",
+            get(route_30).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/prefab/save",
+            post(route_38).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/prefab/{name}",
+            get(route_37).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/prefabs",
+            get(route_36).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/scene/add-asset",
+            post(route_29).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/scene/save",
+            post(route_28).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/scene/{name}",
+            get(route_27).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/status",
+            get(route_26).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/update-status",
+            get(route_34).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/updater-prefs",
+            post(route_35).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/wgsl/save",
+            post(route_33).fallback(original::proxy),
+        )
+        .route(
+            "/api/engine/wgsl/{name}",
+            get(route_32).fallback(original::proxy),
+        )
         .route("/api/levels", get(route_12).fallback(original::proxy))
         .route(
             "/api/levels/catalog",
@@ -380,4 +445,136 @@ async fn route_25(State(original): State<Original>, req: Request) -> Response {
         return original::proxy(State(original), req).await;
     }
     recipe_dsl::handle("POST /api/recipe/validate", HashMap::new(), req).await
+}
+
+async fn route_26(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("GET /api/engine/status", HashMap::new(), req).await
+}
+
+async fn route_27(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle(
+        "GET /api/engine/scene/{name}",
+        path_params("/api/engine/scene/{name}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_28(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("POST /api/engine/scene/save", HashMap::new(), req).await
+}
+
+async fn route_29(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("POST /api/engine/scene/add-asset", HashMap::new(), req).await
+}
+
+async fn route_30(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle(
+        "GET /api/engine/lua/{name}",
+        path_params("/api/engine/lua/{name}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_31(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("POST /api/engine/lua/save", HashMap::new(), req).await
+}
+
+async fn route_32(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle(
+        "GET /api/engine/wgsl/{name}",
+        path_params("/api/engine/wgsl/{name}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_33(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("POST /api/engine/wgsl/save", HashMap::new(), req).await
+}
+
+async fn route_34(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("GET /api/engine/update-status", HashMap::new(), req).await
+}
+
+async fn route_35(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("POST /api/engine/updater-prefs", HashMap::new(), req).await
+}
+
+async fn route_36(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("GET /api/engine/prefabs", HashMap::new(), req).await
+}
+
+async fn route_37(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle(
+        "GET /api/engine/prefab/{name}",
+        path_params("/api/engine/prefab/{name}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_38(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("POST /api/engine/prefab/save", HashMap::new(), req).await
+}
+
+async fn route_39(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("GET /api/engine/assets3d", HashMap::new(), req).await
+}
+
+async fn route_40(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("POST /api/engine/export-game", HashMap::new(), req).await
+}
+
+async fn route_41(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("ENGINE_BRIDGE") {
+        return original::proxy(State(original), req).await;
+    }
+    engine_bridge::handle("POST /api/engine/export-web", HashMap::new(), req).await
 }

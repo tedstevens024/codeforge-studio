@@ -73,6 +73,31 @@
         "POST /api/recipe/validate"
       ],
       "switch": "RUST_ANYTHING_UNIT_RECIPE_DSL"
+    },
+    {
+      "name": "engine-bridge",
+      "crate": "engine-bridge-rs",
+      "path": "../engine-bridge-rs",
+      "commands": [],
+      "routes": [
+        "GET /api/engine/status",
+        "GET /api/engine/scene/{name}",
+        "POST /api/engine/scene/save",
+        "POST /api/engine/scene/add-asset",
+        "GET /api/engine/lua/{name}",
+        "POST /api/engine/lua/save",
+        "GET /api/engine/wgsl/{name}",
+        "POST /api/engine/wgsl/save",
+        "GET /api/engine/update-status",
+        "POST /api/engine/updater-prefs",
+        "GET /api/engine/prefabs",
+        "GET /api/engine/prefab/{name}",
+        "POST /api/engine/prefab/save",
+        "GET /api/engine/assets3d",
+        "POST /api/engine/export-game",
+        "POST /api/engine/export-web"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_ENGINE_BRIDGE"
     }
   ],
   "kind": "http",

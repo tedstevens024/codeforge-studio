@@ -265,6 +265,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine-bridge-rs"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "codeforge-web",
+ "pyo3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -927,6 +938,7 @@ dependencies = [
  "asset-library-rs",
  "axum",
  "codeforge-web",
+ "engine-bridge-rs",
  "level-studio-rs",
  "projects-rs",
  "recipe-dsl-rs",

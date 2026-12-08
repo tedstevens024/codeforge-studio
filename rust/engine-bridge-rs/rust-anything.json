@@ -1,0 +1,766 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/engine_bridge.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "engine-bridge-rs",
+  "exports": [
+    {
+      "name": "get_engine_binary",
+      "file": "generators/engine_bridge.py",
+      "line": 49,
+      "params": [],
+      "returns": "pypath | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "engine_status",
+      "file": "generators/engine_bridge.py",
+      "line": 62,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_scenes",
+      "file": "generators/engine_bridge.py",
+      "line": 89,
+      "params": [],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "load_scene",
+      "file": "generators/engine_bridge.py",
+      "line": 94,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "save_scene",
+      "file": "generators/engine_bridge.py",
+      "line": 105,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "data",
+          "ts_type": "Record<string, unknown>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "add_asset_to_scene",
+      "file": "generators/engine_bridge.py",
+      "line": 115,
+      "params": [
+        {
+          "name": "scene_name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "asset_id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "position",
+          "ts_type": "number[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "physics",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"dynamic\""
+        },
+        {
+          "name": "output_root",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_lua_scripts",
+      "file": "generators/engine_bridge.py",
+      "line": 271,
+      "params": [],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "read_lua_script",
+      "file": "generators/engine_bridge.py",
+      "line": 277,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "save_lua_script",
+      "file": "generators/engine_bridge.py",
+      "line": 306,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "code",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "only_if_valid",
+          "ts_type": "boolean",
+          "optional": true,
+          "rest": false,
+          "default": "False"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "edit_lua_script",
+      "file": "generators/engine_bridge.py",
+      "line": 391,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "edits",
+          "ts_type": "Record<string, unknown>[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validate_lua_code",
+      "file": "generators/engine_bridge.py",
+      "line": 428,
+      "params": [
+        {
+          "name": "code",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_wgsl_shaders",
+      "file": "generators/engine_bridge.py",
+      "line": 446,
+      "params": [],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "read_wgsl_shader",
+      "file": "generators/engine_bridge.py",
+      "line": 451,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "save_wgsl_shader",
+      "file": "generators/engine_bridge.py",
+      "line": 461,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "code",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validate_wgsl_code",
+      "file": "generators/engine_bridge.py",
+      "line": 479,
+      "params": [
+        {
+          "name": "code",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "ai_generate_lua",
+      "file": "generators/engine_bridge.py",
+      "line": 507,
+      "params": [
+        {
+          "name": "prompt",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "ai_generate_wgsl",
+      "file": "generators/engine_bridge.py",
+      "line": 534,
+      "params": [
+        {
+          "name": "prompt",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "run_headless_check",
+      "file": "generators/engine_bridge.py",
+      "line": 552,
+      "params": [
+        {
+          "name": "scene_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"default_scene.json\""
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "guess_main_scene",
+      "file": "generators/engine_bridge.py",
+      "line": 574,
+      "params": [],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "run_lua_smoke",
+      "file": "generators/engine_bridge.py",
+      "line": 598,
+      "params": [
+        {
+          "name": "scene_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"default_scene.json\""
+        },
+        {
+          "name": "frames",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "120"
+        },
+        {
+          "name": "presses",
+          "ts_type": "string[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "clicks",
+          "ts_type": "string[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "mouse",
+          "ts_type": "string[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "screenshot_scene",
+      "file": "generators/engine_bridge.py",
+      "line": 629,
+      "params": [
+        {
+          "name": "scene_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"default_scene.json\""
+        },
+        {
+          "name": "out_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        },
+        {
+          "name": "shot_time",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false,
+          "default": "3.0"
+        },
+        {
+          "name": "presses",
+          "ts_type": "string[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "clicks",
+          "ts_type": "string[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "critique_screenshot",
+      "file": "generators/engine_bridge.py",
+      "line": 662,
+      "params": [
+        {
+          "name": "shot_file",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "reference",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        },
+        {
+          "name": "focus",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "get_updater_prefs",
+      "file": "generators/engine_bridge.py",
+      "line": 754,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "save_updater_prefs",
+      "file": "generators/engine_bridge.py",
+      "line": 765,
+      "params": [
+        {
+          "name": "auto_check",
+          "ts_type": "boolean | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "auto_rebuild",
+          "ts_type": "boolean | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parse_locked_versions",
+      "file": "generators/engine_bridge.py",
+      "line": 776,
+      "params": [
+        {
+          "name": "lock_path",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, string>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "check_engine_updates",
+      "file": "generators/engine_bridge.py",
+      "line": 816,
+      "params": [
+        {
+          "name": "online",
+          "ts_type": "boolean",
+          "optional": true,
+          "rest": false,
+          "default": "True"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "get_update_status",
+      "file": "generators/engine_bridge.py",
+      "line": 847,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "trigger_engine_update",
+      "file": "generators/engine_bridge.py",
+      "line": 851,
+      "params": [
+        {
+          "name": "rebuild",
+          "ts_type": "boolean",
+          "optional": true,
+          "rest": false,
+          "default": "True"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_prefabs",
+      "file": "generators/engine_bridge.py",
+      "line": 901,
+      "params": [],
+      "returns": "Record<string, unknown>[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "save_prefab",
+      "file": "generators/engine_bridge.py",
+      "line": 917,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "entities",
+          "ts_type": "Record<string, unknown>[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "load_prefab",
+      "file": "generators/engine_bridge.py",
+      "line": 927,
+      "params": [
+        {
+          "name": "file_name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_spawnable_3d_assets",
+      "file": "generators/engine_bridge.py",
+      "line": 938,
+      "params": [
+        {
+          "name": "output_root",
+          "ts_type": "pypath | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "limit",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "80"
+        }
+      ],
+      "returns": "Record<string, unknown>[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "export_standalone_game",
+      "file": "generators/engine_bridge.py",
+      "line": 971,
+      "params": [
+        {
+          "name": "scene_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"default_scene.json\""
+        },
+        {
+          "name": "game_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        },
+        {
+          "name": "dest_dir",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "export_web_game",
+      "file": "generators/engine_bridge.py",
+      "line": 1063,
+      "params": [
+        {
+          "name": "scene_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"default_scene.json\""
+        },
+        {
+          "name": "game_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        },
+        {
+          "name": "dest_dir",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "import_map_maker_level",
+      "file": "generators/engine_bridge.py",
+      "line": 169,
+      "reason": "reads the environment (`os.environ`): the recording would hold this machine's value"
+    },
+    {
+      "name": "launch_native_engine",
+      "file": "generators/engine_bridge.py",
+      "line": 705,
+      "reason": "uses state outside its arguments (`global`): a port would own a second copy"
+    },
+    {
+      "name": "stop_native_engine",
+      "file": "generators/engine_bridge.py",
+      "line": 716,
+      "reason": "uses state outside its arguments (`global`): a port would own a second copy"
+    }
+  ]
+}
