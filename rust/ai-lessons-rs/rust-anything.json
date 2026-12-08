@@ -1,0 +1,75 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/ai_lessons.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ai-lessons-rs",
+  "exports": [
+    {
+      "name": "distill_lessons",
+      "file": "generators/ai_lessons.py",
+      "line": 120,
+      "params": [
+        {
+          "name": "min_count",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "2"
+        },
+        {
+          "name": "window",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "400"
+        }
+      ],
+      "returns": "Record<string, string[]>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "write_lessons",
+      "file": "generators/ai_lessons.py",
+      "line": 133,
+      "params": [
+        {
+          "name": "min_count",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "2"
+        }
+      ],
+      "returns": "Record<string, string[]>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "lessons_for_task",
+      "file": "generators/ai_lessons.py",
+      "line": 153,
+      "params": [
+        {
+          "name": "task",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

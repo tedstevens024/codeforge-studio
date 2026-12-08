@@ -97,7 +97,7 @@ def record_ai_win(category: str, prompt: str, code: str, engine: str = "ai", sco
         "code": code_clean[:1800],
         "engine": engine,
         "score": round(float(score), 2),
-        "saved_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "saved_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time())),
     }
     with _MEM_LOCK:
         wins = _load_wins()

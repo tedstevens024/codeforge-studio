@@ -98,6 +98,27 @@
         "POST /api/engine/export-web"
       ],
       "switch": "RUST_ANYTHING_UNIT_ENGINE_BRIDGE"
+    },
+    {
+      "name": "ai-lessons",
+      "crate": "ai-lessons-rs",
+      "path": "../ai-lessons-rs",
+      "commands": [],
+      "routes": [
+        "POST /api/ai/distill"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_AI_LESSONS"
+    },
+    {
+      "name": "ai-memory",
+      "crate": "ai-memory-rs",
+      "path": "../ai-memory-rs",
+      "commands": [],
+      "routes": [
+        "GET /api/ai/memory",
+        "GET /api/ai/failures"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_AI_MEMORY"
     }
   ],
   "kind": "http",

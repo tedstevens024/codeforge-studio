@@ -1,0 +1,7 @@
+{"fn": "get_slot_queue_stats", "args": [], "ok": {"queue_depth": 0, "active_task": "", "total_served": 0}, "post": true}
+{"fn": "record_ai_win", "args": ["sprite_2d", "pixel sword", "too short", "ai", 1.0], "ok": {"saved": false}, "post": true}
+{"fn": "record_ai_win", "args": ["sprite_2d", "pixel sword", "from PIL import Image\nimg = Image.new('RGBA', (64, 64))\nout_image = img\n", "ai", 0.95], "ok": {"saved": true, "total_wins": 1}, "post": true}
+{"fn": "retrieve_few_shot", "args": ["sprite_2d", "iron pixel sword", 1, 900], "ok": "# Verified Win (pixel sword):\nfrom PIL import Image\nimg = Image.new('RGBA', (64, 64))\nout_image = img\n", "post": true}
+{"fn": "list_ai_wins", "args": [10], "ok": [{"category": "sprite_2d", "prompt": "pixel sword", "code": "from PIL import Image\nimg = Image.new('RGBA', (64, 64))\nout_image = img", "engine": "ai", "score": 0.95, "saved_at": "2023-11-14 22:13:20"}], "post": true}
+{"fn": "repair_2d_ai_code", "args": ["```python\nimg = Image.new('RGBA', (32, 32))\nx = ImageFilter.MinFilter(4, 4)\n```"], "ok": "img = Image.new('RGBA', (32, 32))\nx = ImageFilter.MinFilter(5)\nout_image = img\n", "post": true}
+{"fn": "list_ai_failures", "args": [10], "ok": [{"category": "model_3d", "error": "SyntaxError: bad"}], "post": true}

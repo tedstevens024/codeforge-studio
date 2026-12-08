@@ -1,0 +1,174 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/ai_memory.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "ai-memory-rs",
+  "exports": [
+    {
+      "name": "get_slot_queue_stats",
+      "file": "generators/ai_memory.py",
+      "line": 47,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "record_ai_win",
+      "file": "generators/ai_memory.py",
+      "line": 89,
+      "params": [
+        {
+          "name": "category",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "prompt",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "code",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "engine",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"ai\""
+        },
+        {
+          "name": "score",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false,
+          "default": "1.0"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "retrieve_few_shot",
+      "file": "generators/ai_memory.py",
+      "line": 137,
+      "params": [
+        {
+          "name": "category",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "prompt",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "limit",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "1"
+        },
+        {
+          "name": "max_chars",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "900"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_ai_wins",
+      "file": "generators/ai_memory.py",
+      "line": 169,
+      "params": [
+        {
+          "name": "limit",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "30"
+        }
+      ],
+      "returns": "Record<string, unknown>[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "repair_2d_ai_code",
+      "file": "generators/ai_memory.py",
+      "line": 174,
+      "params": [
+        {
+          "name": "code",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "list_ai_failures",
+      "file": "generators/ai_memory.py",
+      "line": 218,
+      "params": [
+        {
+          "name": "limit",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "100"
+        }
+      ],
+      "returns": "Record<string, unknown>[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "acquire_slot0",
+      "file": "generators/ai_memory.py",
+      "line": 57,
+      "reason": "decorated with `@contextmanager`"
+    },
+    {
+      "name": "record_ai_failure",
+      "file": "generators/ai_memory.py",
+      "line": 205,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    }
+  ]
+}

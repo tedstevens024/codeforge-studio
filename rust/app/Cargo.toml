@@ -21,5 +21,7 @@ asset-library-rs = { path = "../asset-library-rs", default-features = false }
 level-studio-rs = { path = "../level-studio-rs", default-features = false }
 recipe-dsl-rs = { path = "../recipe-dsl-rs", default-features = false }
 engine-bridge-rs = { path = "../engine-bridge-rs", default-features = false }
+ai-lessons-rs = { path = "../ai-lessons-rs", default-features = false }
+ai-memory-rs = { path = "../ai-memory-rs", default-features = false }
 
 [workspace]

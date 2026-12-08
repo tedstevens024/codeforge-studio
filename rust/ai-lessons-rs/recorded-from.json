@@ -1,0 +1,27 @@
+{
+  "unit": "generators/ai_lessons.py",
+  "files": 2,
+  "fingerprint": "b02a06ce03e0de30",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 5,
+  "cases_hash": "1bb83bc145a39eed",
+  "coverage": {
+    "lines": 100,
+    "reached": 92,
+    "files": [
+      {
+        "file": "generators/ai_lessons.py",
+        "lines": 100,
+        "reached": 92,
+        "missed": "113, 115-117, 128, 139, 144, 156"
+      }
+    ]
+  },
+  "generated": 5,
+  "dropped": 0,
+  "inapplicable": 0
+}

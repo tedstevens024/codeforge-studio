@@ -9,6 +9,8 @@ use axum::routing::{delete, get, post, put};
 
 use crate::original::{self, Original};
 
+mod ai_lessons;
+mod ai_memory;
 mod asset_library;
 mod engine_bridge;
 mod level_studio;
@@ -91,6 +93,9 @@ fn decode(text: &str) -> String {
 
 pub fn router() -> Router<Original> {
     Router::new()
+        .route("/api/ai/distill", post(route_42).fallback(original::proxy))
+        .route("/api/ai/failures", get(route_44).fallback(original::proxy))
+        .route("/api/ai/memory", get(route_43).fallback(original::proxy))
         .route(
             "/api/engine/assets3d",
             get(route_39).fallback(original::proxy),
@@ -577,4 +582,25 @@ async fn route_41(State(original): State<Original>, req: Request) -> Response {
         return original::proxy(State(original), req).await;
     }
     engine_bridge::handle("POST /api/engine/export-web", HashMap::new(), req).await
+}
+
+async fn route_42(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("AI_LESSONS") {
+        return original::proxy(State(original), req).await;
+    }
+    ai_lessons::handle("POST /api/ai/distill", HashMap::new(), req).await
+}
+
+async fn route_43(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("AI_MEMORY") {
+        return original::proxy(State(original), req).await;
+    }
+    ai_memory::handle("GET /api/ai/memory", HashMap::new(), req).await
+}
+
+async fn route_44(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("AI_MEMORY") {
+        return original::proxy(State(original), req).await;
+    }
+    ai_memory::handle("GET /api/ai/failures", HashMap::new(), req).await
 }
