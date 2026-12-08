@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24'>⚡</text></svg>" />
-  <title>CodeForge Engine — 3D Scene Editor (Rust + Bevy 0.20 + Rapier3D + Lua 5.5 + WGSL)</title>
+  <title>CodeForge Engine — 3D Scene Editor (Rust + Bevy 0.20 + Rapier3D + Luau + WGSL)</title>
   <script type="importmap">
   {
     "imports": {
@@ -101,7 +101,7 @@
       <button class="btn" id="ed-export-game" title="Export Standalone Playable Game Folder (exe + scenes + Lua + WGSL)">📦 Export Game</button>
       <button class="btn" id="ed-export-web" title="Export a browser version (three.js + Lua in WebAssembly) for itch.io, GitHub Pages or any web host, and open it">🌐 Export Web</button>
       <button class="btn" id="ed-self-test" title="Run Headless Bevy+Rapier+Lua+WGSL Check">🧪 Self-Test</button>
-      <button class="btn btn-green" id="ed-play-native" title="Launch Native Rust + Bevy 0.20 + Rapier3D + Lua 5.5 Window">▶ Play Native</button>
+      <button class="btn btn-green" id="ed-play-native" title="Launch Native Rust + Bevy 0.20 + Rapier3D + Luau Window">▶ Play Native</button>
       <button class="btn btn-red" id="ed-stop-native" title="Stop Native Engine">⏹</button>
     </div>
   </header>
@@ -145,7 +145,7 @@
     <main class="vp-wrap">
       <canvas id="vp-canvas"></canvas>
       <div class="vp-hud" id="vp-hud">
-        <span>Bevy 0.20 + Rapier3D 0.37 + Lua 5.5 + WGSL</span>
+        <span>Bevy 0.20 + Rapier3D 0.37 + Luau + WGSL</span>
         <span id="hud-stats">0 tris</span>
         <span id="hud-sel">No selection</span>
       </div>
@@ -188,13 +188,13 @@
     </aside>
   </div>
 
-  <!-- BOTTOM DOCK: ASSET BROWSER, LUA 5.5, WGSL, UPDATER -->
+  <!-- BOTTOM DOCK: ASSET BROWSER, LUAU, WGSL, UPDATER -->
   <section class="bottom-dock">
     <div class="btabs">
       <button class="btn active" data-btab="assets">📦 3D Assets</button>
       <button class="btn" data-btab="terrain">🏔 Terrain Sculpt</button>
       <button class="btn" data-btab="absm">🕸 Anim Graph (ABSM)</button>
-      <button class="btn" data-btab="lua">🌙 Lua 5.5</button>
+      <button class="btn" data-btab="lua">🌙 Luau</button>
       <button class="btn" data-btab="wgsl">🎨 WGSL</button>
       <button class="btn" data-btab="updates">🔄 Updates</button>
       <span style="margin-left:auto;font-size:11px;color:var(--muted);">W Move · E Rotate · R Scale · C Colliders · Ctrl+D Dup · Ctrl+Z/Y · Ctrl+S</span>
@@ -243,7 +243,7 @@
     <div class="bbody" id="btab-lua" style="display:none;">
       <div style="display:flex;gap:6px;margin-bottom:6px;">
         <select id="ed-lua-sel"></select>
-        <input id="ed-lua-ai" type="text" placeholder="✨ Ask Local AI to write Lua 5.5 gameplay code..." style="flex:1;" />
+        <input id="ed-lua-ai" type="text" placeholder="✨ Ask Local AI to write Luau gameplay code..." style="flex:1;" />
         <button class="btn btn-purple" id="ed-lua-ai-btn">✨ AI Write Lua</button>
         <button class="btn btn-green" id="ed-lua-save-btn">💾 Save &amp; Validate</button>
       </div>
@@ -270,6 +270,6 @@
     </div>
   </section>
 </div>
-<script type="module" src="/static/js/engine_editor_3d.js?v=20261207a"></script>
+<script type="module" src="/static/js/engine_editor_3d.js?v=20261207_luau"></script>
 </body>
 </html>

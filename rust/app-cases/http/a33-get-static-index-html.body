@@ -21,12 +21,13 @@
       <button class="tab-btn" id="tab-rig-btn" onclick="switchTab('rig')" title="Add or edit a skeleton">🦴 Rig (Bones)</button>
       <button class="tab-btn" id="tab-animate-btn" onclick="switchTab('animate')" title="Add animation clips to the selected asset">🎬 Animate</button>
       <button class="tab-btn" id="tab-code-btn" onclick="switchTab('code')" title="Write or edit generator code by hand">💻 Code Lab</button>
-      <button class="tab-btn" id="tab-engine-btn" onclick="switchTab('engine')" title="Unified Rust + Bevy ECS + Rapier3D Physics + Lua 5.4 + WGSL Game Engine">⚡ Engine</button>
+      <button class="tab-btn" id="tab-design-btn" onclick="switchTab('design')" title="Design docs, genre sheet, Copilot persona and review gate, playtest, asset checks, release">📐 Design</button>
+      <button class="tab-btn" id="tab-engine-btn" onclick="switchTab('engine')" title="Unified Rust + Bevy ECS + Rapier3D Physics + Luau + WGSL Game Engine">⚡ Engine</button>
     </div>
     <div class="header-right">
       <button class="btn btn-secondary btn-sm" id="global-undo-btn" onclick="globalUndo()" title="Undo last change (Ctrl+Z)">↶</button>
       <button class="btn btn-secondary btn-sm" id="global-redo-btn" onclick="globalRedo()" title="Redo (Ctrl+Y / Ctrl+Shift+Z)">↷</button>
-      <button class="btn btn-purple btn-sm" onclick="window.open('/engine-editor','_blank')" title="Open Full-Screen Fyrox+Bevy 3D Scene Editor (Terrain, Rapier3D, Lua 5.5, WGSL)">🚀 3D Editor</button>
+      <button class="btn btn-purple btn-sm" onclick="window.open('/engine-editor','_blank')" title="Open Full-Screen Fyrox+Bevy 3D Scene Editor (Terrain, Rapier3D, Luau, WGSL)">🚀 3D Editor</button>
       <button class="btn btn-secondary btn-sm" onclick="window.open('/levels','_blank')" title="Map Maker: build and play levels and zombie maps with your assets">🗺 Map Maker</button>
       <details class="tools-menu" style="position:relative;display:inline-block;">
         <summary class="btn btn-secondary btn-sm" style="list-style:none;cursor:pointer;">🛠 Tools ▾</summary>
@@ -378,21 +379,21 @@
         </div>
       </div>
 
-      <!-- TAB 5: CODEFORGE UNIFIED ENGINE (Rust + Bevy ECS + Rapier3D + Lua 5.4 + WGSL) -->
+      <!-- TAB 5: CODEFORGE UNIFIED ENGINE (Rust + Bevy ECS + Rapier3D + Luau + WGSL) -->
       <div class="tab-panel" id="panel-engine">
         <div class="stage-card">
           <div class="controls-row" style="margin-bottom:6px;">
-            <span id="eng-stack-pill" style="font-size:12px;font-weight:700;color:#4ade80;">⚡ Rust + Bevy 0.20 + Rapier3D 0.37 + Lua 5.5 + WGSL</span>
+            <span id="eng-stack-pill" style="font-size:12px;font-weight:700;color:#4ade80;">⚡ Rust + Bevy 0.20 + Rapier3D 0.37 + Luau + WGSL</span>
             <select id="eng-scene-select" onchange="loadEngineScene(this.value)" style="min-width:150px;"></select>
             <button class="btn btn-secondary btn-sm" type="button" onclick="importMapIntoEngine()" title="Import any Map Maker level into the Rust/Bevy/Rapier engine">🗺 Import Map</button>
             <button class="btn btn-secondary btn-sm" type="button" onclick="spawnSelectedAssetInEngine()" title="Add currently selected Library 3D GLB to scene">+ Spawn Asset</button>
-            <button class="btn btn-secondary btn-sm" type="button" onclick="runEngineHeadlessTest()" title="Verify Bevy ECS + Rapier3D + Lua 5.4 + WGSL headless">🧪 Self-Test</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="runEngineHeadlessTest()" title="Verify Bevy ECS + Rapier3D + Luau + WGSL headless">🧪 Self-Test</button>
             <button class="btn btn-green btn-sm" type="button" onclick="launchCodeForgeEngine()" style="margin-left:auto;">▶ Play Native</button>
             <button class="btn btn-danger btn-sm" type="button" onclick="stopCodeForgeEngine()">⏹</button>
           </div>
           <div class="controls-row" style="margin-bottom:6px;">
             <button class="btn btn-purple btn-sm" id="eng-subbtn-scene" type="button" onclick="switchEngineSubtab('scene')">🌳 Scene &amp; Rapier3D</button>
-            <button class="btn btn-secondary btn-sm" id="eng-subbtn-lua" type="button" onclick="switchEngineSubtab('lua')">🌙 Lua 5.5 Rules</button>
+            <button class="btn btn-secondary btn-sm" id="eng-subbtn-lua" type="button" onclick="switchEngineSubtab('lua')">🌙 Luau Rules</button>
             <button class="btn btn-secondary btn-sm" id="eng-subbtn-wgsl" type="button" onclick="switchEngineSubtab('wgsl')">🎨 WGSL Shaders</button>
             <button class="btn btn-secondary btn-sm" id="eng-subbtn-updates" type="button" onclick="switchEngineSubtab('updates')">🔄 Updates</button>
             <span id="eng-status-msg" style="font-size:11px;color:var(--muted);margin-left:auto;">Ready</span>
@@ -412,11 +413,11 @@
             </div>
           </div>
 
-          <!-- Subtab 2: Lua 5.4 Rules & Mechanics Editor -->
+          <!-- Subtab 2: Luau Rules & Mechanics Editor -->
           <div id="eng-sub-lua" style="display:none;">
             <div class="controls-row" style="margin-bottom:6px;">
               <select id="eng-lua-select" onchange="loadEngineLua(this.value)"></select>
-              <input id="eng-lua-ai-prompt" type="text" placeholder="✨ Ask Local AI to write Lua 5.4 gameplay rules..." style="flex:1;" />
+              <input id="eng-lua-ai-prompt" type="text" placeholder="✨ Ask Local AI to write Luau gameplay rules..." style="flex:1;" />
               <button class="btn btn-purple btn-sm" type="button" onclick="aiWriteEngineLua()">✨ AI Write Lua</button>
               <button class="btn btn-green btn-sm" type="button" onclick="saveEngineLua()">💾 Save &amp; Validate</button>
             </div>
@@ -450,6 +451,55 @@
             </div>
             <div id="eng-updates-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;font-size:12px;"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: DESIGN & RELEASE (studio kit) -->
+      <div class="tab-panel" id="panel-design">
+        <div class="stage-card">
+          <div class="controls-row" style="margin-bottom:6px;">
+            <select id="kit-genre" title="Genre sheet the Copilot follows (defaults and feel a first playable needs)"></select>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="kitShowGenre()">View sheet</button>
+            <select id="kit-persona" title="Which team role the Copilot works as"></select>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;" title="After the Copilot changes something, a second pass checks it and answers APPROVE, CONCERNS or REJECT">
+              <input id="kit-gate" type="checkbox" checked style="width:auto;margin:0;" /> Review gate</label>
+            <button class="btn btn-green btn-sm" type="button" onclick="kitSaveSettings()">💾 Save</button>
+            <span id="kit-dir" style="font-size:11px;color:var(--muted);margin-left:auto;"></span>
+          </div>
+          <div class="controls-row" style="margin-bottom:6px;">
+            <select id="kit-doc-select" onchange="kitLoadDoc()" style="min-width:190px;"></select>
+            <span id="kit-doc-state" style="font-size:11px;color:var(--muted);"></span>
+            <input id="kit-brief" type="text" placeholder="Brief for the AI (e.g. 'zombie wave shooter, gritty, short rounds')" style="flex:1;" />
+            <button class="btn btn-purple btn-sm" id="kit-fill-btn" type="button" onclick="kitAiFill()">✨ AI Fill</button>
+            <button class="btn btn-green btn-sm" type="button" onclick="kitSaveDoc()">💾 Save Doc</button>
+          </div>
+          <textarea id="kit-doc-editor" style="width:100%;height:170px;font-family:monospace;font-size:12px;background:#0b1120;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:8px;"></textarea>
+          <div class="controls-row" style="margin:6px 0;">
+            <input id="kit-keys" type="text" value="W@40-140 D@90-140 MouseLeft@120" title="Keys pressed in the playtest: KEY@frame or KEY@from-to" style="width:210px;" />
+            <button class="btn btn-secondary btn-sm" type="button" onclick="kitPlaytest()" title="Runs the engine scene with these keys, takes screenshots and measures them">🎮 Playtest Check</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="kitValidate()">🔍 Validate Assets</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="kitProvenance()">📜 Provenance</button>
+            <select id="kit-wf-select" title="Workflow steps (also used by the Copilot)"></select>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="kitShowWorkflow()">Steps</button>
+          </div>
+          <div class="controls-row" style="margin-bottom:6px;">
+            <input id="kit-export" type="text" placeholder="web export folder (e.g. my_game_web)" style="width:200px;" />
+            <button class="btn btn-secondary btn-sm" type="button" onclick="kitPlaytestWeb()" title="Opens the web export in a headless browser and checks the picture">🌐 Web Playtest</button>
+            <button class="btn btn-green btn-sm" type="button" onclick="kitItchZip()" title="Zips the web export for itch.io and checks its upload limits">📦 itch.io Zip</button>
+            <select id="kit-target"><option value="itch">itch.io</option><option value="steam">Steam</option><option value="console">Console</option><option value="none">No store</option></select>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="kitChecklist()">✅ Release Checklist</button>
+          </div>
+          <details style="font-size:12px;margin-bottom:6px;"><summary>Record where an asset came from</summary>
+            <div class="controls-row" style="margin-top:4px;">
+              <input id="kit-prov-key" type="text" placeholder="asset id or file name" style="width:170px;" />
+              <select id="kit-prov-source"><option>imported</option><option>generated</option><option>hand-made</option><option>ai-code</option></select>
+              <input id="kit-prov-license" type="text" placeholder="licence (CC0, MIT, own...)" style="width:130px;" />
+              <input id="kit-prov-author" type="text" placeholder="author" style="width:110px;" />
+              <input id="kit-prov-origin" type="text" placeholder="where from (site, pack)" style="flex:1;" />
+              <button class="btn btn-secondary btn-sm" type="button" onclick="kitAddProvenance()">Add</button>
+            </div>
+          </details>
+          <div id="kit-out" style="font-size:12px;max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:6px;white-space:normal;"></div>
         </div>
       </div>
 
@@ -915,9 +965,10 @@
   <script type="module" src="/static/js/viewport3d.js?v=20261205c"></script>
   <script type="module" src="/static/js/edit3d_studio.js?v=20261205c"></script>
 
-  <script src="/static/js/app.js?v=20261207_v4"></script>
+  <script src="/static/js/app.js?v=20261207_k1"></script>
   <script src="/static/js/ai_connect.js?v=20261207_v4"></script>
-  <script src="/static/js/engine_studio.js?v=20261207_v4"></script>
+  <script src="/static/js/engine_studio.js?v=20261207_luau"></script>
+  <script src="/static/js/studio_kit.js?v=20261207_k1"></script>
   <script src="/static/js/advanced_edit.js?v=20261205c"></script>
   <script src="/static/js/scene_composer.js?v=20261206v11"></script>
   <script src="/static/js/studio_pro_v11.js?v=20261206v12"></script>

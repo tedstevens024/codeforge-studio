@@ -576,7 +576,7 @@ fn seed_workspace_starters(paths: &[(&'static str, PathBuf)], ws_name: &str) -> 
     let starter_lua = get(paths, "scripts").join("game_rules.lua");
     if !starter_lua.exists() {
         let text = format!(
-            "-- {ws_name} — Lua 5.5 Gameplay Rules\nfunction on_start()\n    cf.log(\"[Lua] {ws_name} started!\")\nend\n\nfunction on_update(dt)\nend\n"
+            "-- {ws_name} — Luau Gameplay Rules\nfunction on_start()\n    cf.log(\"[Lua] {ws_name} started!\")\nend\n\nfunction on_update(dt)\nend\n"
         );
         py_write_text(&starter_lua, &text).map_err(|e| os_error(&e, &starter_lua))?;
     }

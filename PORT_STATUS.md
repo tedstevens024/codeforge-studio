@@ -81,8 +81,10 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 
 ## Now
 
-Unit 1 committed (54ad8cf). IN PROGRESS (Claude, 2026-12-07): step 0 re-sync. Check `git status`; a half-copied tree can be reset with `git checkout -- .`. The original copy here is from c7f41b3, so it is behind `D:\asset generator`
-(studio kit 0a127e9, Luau 4281430): re-sync it (step 0) before porting engine_bridge, ai_copilot or server routes they touch.
+Step 0 (re-sync) DONE, 2026-12-07: original copy now matches `D:sset generator` 306b9d7 (commit 6fef211 here).
+Unit 1 re-checked: workspaces-rs template text now says "Luau Gameplay Rules"; 1152/1152 cases, gate passed
+(--held-out-cases 0 per rust/RULES.md); HTTP re-recorded, replay 93/93, fallback 38.7%. Nothing half-done.
+Next: step 1 (record more routes), then projects.py.
 
 ## Next steps, in order
 
@@ -107,3 +109,4 @@ Unit 1 committed (54ad8cf). IN PROGRESS (Claude, 2026-12-07): step 0 re-sync. Ch
   (workspaces) ported, gated and wired; codeforge-web shared layer. Commits fb7a4ed (original copy), 54ad8cf (unit 1).
 - 2026-12-07 Claude: stack decision recorded (Rust/Luau/WGSL). The Luau switch landed in `D:\asset generator` (4281430)
   ahead of the port; the original copy needs a re-sync (step 0).
+- 2026-12-07 Claude: step 0 done (re-sync 6fef211); unit 1 re-gated 1152/1152, replay 93/93.
