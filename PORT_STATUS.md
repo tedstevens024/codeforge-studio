@@ -81,7 +81,7 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 
 ## Now
 
-Step 0 (re-sync) DONE, 2026-12-07: original copy now matches `D:sset generator` 306b9d7 (commit 6fef211 here).
+Step 0 (re-sync) DONE, 2026-12-07: original copy now matches `D:\asset generator` 306b9d7 (commit 6fef211 here).
 Unit 1 re-checked: workspaces-rs template text now says "Luau Gameplay Rules"; 1152/1152 cases, gate passed
 (--held-out-cases 0 per rust/RULES.md); HTTP re-recorded, replay 93/93, fallback 38.7%. Nothing half-done.
 Next: step 1 (record more routes), then projects.py.
