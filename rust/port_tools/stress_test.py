@@ -124,13 +124,27 @@ def main() -> int:
             ("engine update-status", "GET", "/api/engine/update-status", None, 200),
             ("ai memory", "GET", "/api/ai/memory", None, 200),
             ("ai failures", "GET", "/api/ai/failures", None, 200),
+            ("ui studio index", "GET", "/", None, 200),
+            ("ui 3d scene editor", "GET", "/engine-editor", None, 200),
+            ("ui embedded map builder", "GET", "/levels", None, 200),
         ]
         for label, method, path, body, want in checks:
             st, data = req(port, method, path, body)
             if st != want:
                 print(f"FAIL [{label}]: {method} {path} -> {st} (wanted {want}): {str(data)[:200]}")
                 return 1
-        print(f"OK: All {len(checks)}/{len(checks)} functional E2E checks passed across all 8 wired Rust units!")
+            if path == "/" and isinstance(data, str):
+                if "🗺 Map Maker" in data:
+                    print("FAIL [ui]: redundant Map Maker button still present in index.html")
+                    return 1
+                if "🚀 3D Scene Editor" not in data:
+                    print("FAIL [ui]: 3D Scene Editor missing from Tools dropdown in index.html")
+                    return 1
+            if path == "/engine-editor" and isinstance(data, str):
+                if 'id="ed-mode-map"' not in data or 'id="ed-map-frame"' not in data:
+                    print("FAIL [ui]: merged Map Builder toggle missing in engine_editor.html")
+                    return 1
+        print(f"OK: All {len(checks)}/{len(checks)} functional E2E & UI checks passed across all 8 wired Rust units!")
 
         # 2. Concurrent load test: 200 parallel requests across 10 worker threads
         read_paths = [

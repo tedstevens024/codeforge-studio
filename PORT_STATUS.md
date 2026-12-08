@@ -80,7 +80,11 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 - [x] Unit 7 `engine-bridge-rs` (`generators/engine_bridge.py`): scenes, Luau scripts, WGSL shaders, prefabs, 3D assets, updater prefs/lockfile, standalone native export, web Luau export, headless/smoke/screenshot; wired **16 `/api/engine/*` routes**; fallback dropped `22.4%` -> **`16.0%` (`20/125`)** (commit `9d0308e`).
 - [x] Unit 8 `ai-lessons-rs` (`generators/ai_lessons.py`): `distill_lessons`, `write_lessons`, `lessons_for_task` ported; gate passed **`5/5` exact** (92% coverage); wired `POST /api/ai/distill` (commit `8860127`).
 - [x] Unit 9 `ai-memory-rs` (`generators/ai_memory.py`): all 6 functions ported; gate passed **`7/7` exact** (74% coverage); wired `GET /api/ai/memory` + `GET /api/ai/failures`; fallback dropped `16.0%` -> **`14.4%` (`18/125`)** (commit `8860127`).
-- [x] Live Rust Stress Test (`rust/port_tools/stress_test.py`): **24/24 functional E2E checks passed** across all 8 wired Rust units + **200 concurrent requests (10 threads) in 0.15s (`1,291.7 req/s`), 0 errors**.
+- [x] Live Rust Stress Test (`rust/port_tools/stress_test.py`): **27/27 functional E2E & UI checks passed** across all 8 wired Rust units + **200 concurrent requests (10 threads) in 0.15s (`1,292.2 req/s`), 0 errors**.
+- [x] **Unified 3D Scene Editor + Map Builder UI Merge (`web/engine_editor.html`, `web/index.html`)**:
+  - Merged Map Maker into the **3D Scene Editor** (`/engine-editor`) via a top-bar **`🎮 3D Scene` | `🗺 Map Builder`** mode switch (lazy-loading `/levels` inside `#ed-map-frame` so all Map Builder/Copilot/validation/export tools stay 100% intact in one window).
+  - Removed the redundant `🗺 Map Maker` header button and moved the single **`🚀 3D Scene Editor`** entry into the **`🛠 Tools ▾`** dropdown menu (`web/index.html`: 0 duplicate IDs; `web/engine_editor.html`: 0 duplicate IDs).
+  - **Main Focus Decision (user, 2026-12-07):** `D:\codeforge engine rust version` is now the primary CodeForge repo going forward once the port finishes; future UI/feature improvements land here. (Re-run `bash rust/port_tools/record_http.sh` to refresh `a00-get_.body` / `a01-get-engine-editor.body` HTML snapshots when adding the next HTTP cases.)
 
 ## Stack (decided by the user, 2026-12-07)
 
