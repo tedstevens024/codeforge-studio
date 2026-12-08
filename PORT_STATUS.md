@@ -71,12 +71,24 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
       POST /api/workspaces/{create,rename,select,remove}. HTTP replay 93/93, fallback 38.7%.
 - [x] `codeforge-web`: json.loads matches CPython on 515 inputs (messages + positions), float repr, pydantic bool/str rules.
 
+## Stack (decided by the user, 2026-12-07)
+
+- Rust for the engine, physics and (after this port) the server; Luau for gameplay and modding; WGSL for graphics.
+- Keep the HTML/JS front end (served by Rust) and the JSON scenes and prefabs.
+- Order: port the server 1:1 first, then move the AI's asset code to Luau (this answers the old item 3 below).
+- The engine/web Luau switch was brought forward and is already done in `D:sset generator`: commit 4281430
+  (mlua `luau`, luau-web in the browser export, `generators/luau_compat.py`, Luau AI manuals). The studio kit is 0a127e9.
+
 ## Now
 
-Unit 1 committed (54ad8cf). Nothing half-done.
+Unit 1 committed (54ad8cf). Nothing half-done. The original copy here is from c7f41b3, so it is behind `D:sset generator`
+(studio kit 0a127e9, Luau 4281430): re-sync it (step 0) before porting engine_bridge, ai_copilot or server routes they touch.
 
 ## Next steps, in order
 
+0. Re-sync the original copy with `D:sset generator` master (keep the workspaces.py strftime change), re-record the
+   HTTP cases, check unit 1 still passes. Note: scripts are Luau now, the engine needs mlua `luau`, and the web player
+   files changed (prelude.luau, web/vendor/luau-web instead of wasmoon).
 1. Record more of the API (inputs/*.jsonl): the remaining GET routes with real data (seed an asset in
    `rust/port_tools/seed/state/output/<id>/recipe.json` from a real asset), then POST routes that do not start Blender or
    call the AI (levels CRUD, engine scene/lua/wgsl/prefab save, recipe validate, library search, projects).
@@ -85,13 +97,13 @@ Unit 1 committed (54ad8cf). Nothing half-done.
    (HTTP to the AI goes to the effects sink), `ai_memory.py`/`ai_lessons.py`, `ai_copilot.py`, `map_copilot.py`, then the
    generators (`pipeline.py`, `ps2_blender.py` builds Blender script TEXT: byte-identical, `mesh_builder.py`, `rig_*.py`,
    `sprites_*`, `textures_2d.py`, `audio_sfx.py`, ...), then `cli.py` and `tools/`.
-3. Decision for the user before porting `pipeline.py`'s code execution: the local AI writes PYTHON asset code that the
-   Studio runs (`_execute_asset_code`, sandbox.py, numpy/trimesh). A pure-Rust app cannot run Python. Options: embed
-   Python (PyO3) just for AI-written code; or teach the AI to write the recipes in Lua (mlua is already in the engine) and
-   keep both during transition. Ask the user.
+3. DECIDED (user, 2026-12-07): after the 1:1 server port, the AI's asset code moves from Python to Luau (mlua with
+   `luau`, already in the engine). Until then `_execute_asset_code` stays Python, so port it as-is first.
 4. When fallback is 0%: `rust-anything obligations . --check`, then `rust-anything app lift .`, then port the tests.
 
 ## Log
 
 - 2026-12-07 Claude: plan; rust-anything 5.2.0 installed; repo laid out; 93-case HTTP recording; front door; unit 1
   (workspaces) ported, gated and wired; codeforge-web shared layer. Commits fb7a4ed (original copy), 54ad8cf (unit 1).
+- 2026-12-07 Claude: stack decision recorded (Rust/Luau/WGSL). The Luau switch landed in `D:sset generator` (4281430)
+  ahead of the port; the original copy needs a re-sync (step 0).
