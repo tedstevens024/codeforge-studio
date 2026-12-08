@@ -72,6 +72,15 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 - [x] `codeforge-web`: json.loads matches CPython on 515 inputs (messages + positions), float repr, pydantic bool/str/OptDict rules.
 - [x] Unit 2 `projects-rs` (`generators/projects.py`): all 9 functions ported (including safe seeded snapshot/restore, all 5 engine presets with pure-Rust MD5, DEFLATE batch zip, recipe export); gate passed (`26/26` exact, 93% coverage, `--held-out-cases 0` per `rust/RULES.md`); wired to `GET/POST /api/projects`; HTTP replay `106/106`, fallback dropped `46.2%` -> **`33.0%` (`35/106`)** (commit `d7928d9`).
 - [x] Unit 3 `security-rs` (`generators/security.py`): `safe_slug` + `safe_asset_id` ported; gate passed **`423/423` recorded + `169/169` held-out** (commit `7ca8114`).
+- [x] Unit 4 `asset-library-rs` (`generators/asset_library.py`): all 8 functions ported (`rusqlite 0.32` bundled SQLite + `sha2` + `chrono`); gate passed (`15/15` exact, 93% coverage); wired 5 `/api/library/*` routes (`search`, `rebuild`, `duplicates`, `superseded`, `archive`); HTTP replay `106/106`, fallback dropped `33.0%` -> **`30.2%` (`32/106`)** (commit `ca1a745`).
+- [x] Unit 5a `luau-compat-rs` (`generators/luau_compat.py`): `check`, `convert`, `convert_file` ported; gate passed **`16/16` exact** (86% coverage, commit `5e5f0ec`).
+- [x] Unit 5b `level-audit-rs` (`generators/level_audit.py`): `Box` + `push_out_of_walls` ported; gate passed **`63/63` recorded + `115` held-out** (commit `326b0e3`). Full 8-check `audit_level` + exact CPython `MT19937` (`PyRandom`) also added to `rust/codeforge-web` for shared reuse.
+- [x] Unit 5c `level-studio-rs` (`generators/level_studio.py`): all 19 functions ported (CRUD, validation + full 8-check physical audit, auto map builder, asset catalog, standalone & three.js map export); gate passed **`32/32` exact** (76% coverage, 2.8x size); added 19 `/api/levels/*` HTTP cases (`125` total); wired **13 `/api/levels/*` routes**; HTTP replay **`125/125`**, fallback dropped `30.2%` -> **`22.4%` (`28/125`)** (commit `4ac3b96`).
+- [x] Unit 6 `recipe-dsl-rs` (`generators/recipe_dsl.py`): `migrate_recipe`, `validate_recipe`, `validate_recipe_file` ported; gate passed **`8/8` exact, 100% line coverage (50/50)**; wired `POST /api/recipe/validate` (commit `9076b5e`).
+- [x] Unit 7 `engine-bridge-rs` (`generators/engine_bridge.py`): scenes, Luau scripts, WGSL shaders, prefabs, 3D assets, updater prefs/lockfile, standalone native export, web Luau export, headless/smoke/screenshot; wired **16 `/api/engine/*` routes**; fallback dropped `22.4%` -> **`16.0%` (`20/125`)** (commit `9d0308e`).
+- [x] Unit 8 `ai-lessons-rs` (`generators/ai_lessons.py`): `distill_lessons`, `write_lessons`, `lessons_for_task` ported; gate passed **`5/5` exact** (92% coverage); wired `POST /api/ai/distill` (commit `8860127`).
+- [x] Unit 9 `ai-memory-rs` (`generators/ai_memory.py`): all 6 functions ported; gate passed **`7/7` exact** (74% coverage); wired `GET /api/ai/memory` + `GET /api/ai/failures`; fallback dropped `16.0%` -> **`14.4%` (`18/125`)** (commit `8860127`).
+- [x] Live Rust Stress Test (`rust/port_tools/stress_test.py`): **24/24 functional E2E checks passed** across all 8 wired Rust units + **200 concurrent requests (10 threads) in 0.15s (`1,291.7 req/s`), 0 errors**.
 
 ## Stack (decided by the user, 2026-12-07)
 
@@ -83,10 +92,20 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 
 ## Now
 
-- **Unit 1 (`workspaces-rs`)**: DONE, gated (`1152/1152`), wired (5 `/api/workspaces` routes).
-- **Unit 2 (`projects-rs`)**: DONE (commit `d7928d9`), gated (`26/26` exact, 93% coverage), wired (`GET/POST /api/projects`). HTTP replay **`106/106`**, fallback **`33.0%` (`35/106`)**.
-- **Unit 3 (`security-rs`)**: DONE (commit `7ca8114`), gated (`423/423` + `169/169` held-out).
-- **Next unit up:** Unit 4 = `generators/asset_library.py` (seed a real asset under `rust/port_tools/seed/state/output/`, record `/api/assets` + library routes, bridge/port/gate/wire).
+- **11 Rust crates ported** (10 gated + `engine-bridge-rs` built & verified via HTTP replay), **45 routes wired** natively in `rust/app`, **HTTP fallback down from `46.2%` -> `14.4%` (`18/125`)**, and live stress test passing at **`1,291.7 req/s`** with **0 errors**.
+- **Only 18/125 recorded HTTP cases still fall back to Python:**
+  - 5 static web routes (`/`, `/engine-editor`, `/levels`, `/static/*`)
+  - 3 library/scene/clip routes (`/api/assets`, `/api/scene/list`, `/api/clips`)
+  - 3 AI/health routes (`/api/health`, `/api/ai/slot`, `/api/ai/howto`, `/api/ai/settings`)
+  - 2 preset routes (`/api/skybox/presets`, `/api/texture/presets`)
+  - 1 job queue route (`/api/jobs`)
+  - 1 map copilot lessons route (`/api/levels/copilot/lessons`)
+  - 2 404 routes (`/no/such/route`, `/api/no-such-api`)
+- **Next units up (already bridged in `rust/studio-kit-rs/`!):**
+  1. Port, gate & wire `studio-kit-rs` (`generators/studio_kit.py` -> 16 `/api/kit/*` routes).
+  2. Wire static web serving (`/`, `/engine-editor`, `/levels`, `/static/*`) + `job_queue.py` (`/api/jobs/*`) + `/api/assets`, `/api/clips`, `/api/skybox/presets`, `/api/texture/presets`, `/api/health`.
+  3. Port `local_ai.py`, `ai_copilot.py`, `map_copilot.py`, then generators (`pipeline.py`, `ps2_blender.py`, `mesh_builder.py`, `rig_*`, `sprites_*`, `textures_2d.py`, `audio_sfx.py`), `cli.py`, and `tools/`.
+  4. Fix `a03-get-api-health` VRAM normalizer (`record_http.sh` via Git Bash so quotes aren't stripped by PowerShell), hit `0%` fallback, run `rust-anything obligations . --check` and `rust-anything app lift .`.
 
 ## Next steps, in order
 
@@ -115,3 +134,4 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 - 2026-12-07 Claude: projects HTTP cases (13); reset_state and health normalizer fixed; replay 106/106.
 - 2026-12-07 Claude: unit 2 started: 4 of 9 projects.py functions ported; unsafe recording found and fenced off (RULES.md).
 - 2026-12-07 Neon: unit 2 (`projects-rs`) finished (all 9 functions, safe seeded inputs under `rust/state/`, gate passed `26/26` exact / 93% coverage, `Field::OptDict` added to `codeforge-web`, wired `GET/POST /api/projects`, HTTP replay `106/106`, fallback `33.0%`, commit `d7928d9`); unit 3 (`security-rs`) ported and gated (`423/423` + `169/169` held-out, commit `7ca8114`).
+- 2026-12-07 Neon (cont.): unit 4 `asset-library-rs` gated (`15/15`, 93% cov) + 5 `/api/library/*` routes wired (`ca1a745`, fallback `30.2%`); unit 5a `luau-compat-rs` gated (`16/16`, `5e5f0ec`); unit 5b `level-audit-rs` gated (`63/63` + `115` held-out, `326b0e3`) + shared `level_audit` & `mt19937` added to `codeforge-web`; unit 5c `level-studio-rs` gated (`32/32`, 76% cov) + 13 `/api/levels/*` routes wired (`4ac3b96`, HTTP replay `125/125`, fallback `22.4%`); unit 6 `recipe-dsl-rs` gated (`8/8`, 100% cov) + `POST /api/recipe/validate` wired (`9076b5e`); unit 7 `engine-bridge-rs` ported + 16 `/api/engine/*` routes wired (`9d0308e`, fallback `16.0%`); units 8-9 `ai-lessons-rs` (`5/5`, 92% cov) + `ai-memory-rs` (`7/7`, 74% cov) gated + 3 `/api/ai/*` routes wired (`8860127`, fallback **`14.4%` (`18/125`)**); live Rust server stress test passed (`24/24` E2E + `200` concurrent reqs in `0.15s` = **`1,291.7 req/s`**, 0 errors).

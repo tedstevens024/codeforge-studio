@@ -27,13 +27,16 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def req(port: int, method: str, path: str, body: dict | None = None) -> tuple[int, dict | str]:
     url = f"http://127.0.0.1:{port}{path}"
     data = json.dumps(body).encode("utf-8") if body is not None else None
     headers = {"Content-Type": "application/json"} if body is not None else {}
     r = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(r, timeout=15) as resp:
+        with OPENER.open(r, timeout=15) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             try:
                 return resp.status, json.loads(raw)
@@ -75,16 +78,23 @@ def main() -> int:
     try:
         # Wait for ready
         ready = False
-        for _ in range(120):
+        last_err = ""
+        for _ in range(160):
+            if proc.poll() is not None:
+                out = proc.stdout.read() if proc.stdout else ""
+                print(f"FAIL: Rust server exited early ({proc.returncode}):\n{out[-1500:]}")
+                return 1
             try:
-                st, _ = req(port, "GET", "/api/health")
+                st, body = req(port, "GET", "/api/workspaces")
                 if st == 200:
                     ready = True
                     break
-            except Exception:
-                time.sleep(0.25)
+                last_err = f"HTTP {st}: {str(body)[:200]}"
+            except Exception as e:
+                last_err = str(e)
+            time.sleep(0.25)
         if not ready:
-            print("FAIL: Rust server did not become ready on /api/health")
+            print(f"FAIL: Rust server did not become ready on /api/workspaces ({last_err})")
             return 1
         print(f"OK: Rust CodeForge server ready on 127.0.0.1:{port}")
 
