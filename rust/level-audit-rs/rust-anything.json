@@ -1,0 +1,224 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/level_audit.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "level-audit-rs",
+  "exports": [
+    {
+      "name": "push_out_of_walls",
+      "file": "generators/level_audit.py",
+      "line": 550,
+      "params": [
+        {
+          "name": "lv",
+          "ts_type": "Record<string, unknown>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "obj",
+          "ts_type": "Record<string, unknown>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "max_move",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false,
+          "default": "1.6"
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [
+    {
+      "name": "Box",
+      "file": "generators/level_audit.py",
+      "line": 38,
+      "constructor": [
+        {
+          "name": "cx",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "cz",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "ry",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "hx",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "hz",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "y0",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "y1",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "src",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "kind",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        }
+      ],
+      "methods": [
+        {
+          "name": "local",
+          "file": "generators/level_audit.py",
+          "line": 46,
+          "params": [
+            {
+              "name": "x",
+              "ts_type": "number",
+              "optional": false,
+              "rest": false
+            },
+            {
+              "name": "z",
+              "ts_type": "number",
+              "optional": false,
+              "rest": false
+            }
+          ],
+          "returns": "unknown",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        },
+        {
+          "name": "dist",
+          "file": "generators/level_audit.py",
+          "line": 50,
+          "params": [
+            {
+              "name": "x",
+              "ts_type": "unknown",
+              "optional": false,
+              "rest": false
+            },
+            {
+              "name": "z",
+              "ts_type": "unknown",
+              "optional": false,
+              "rest": false
+            }
+          ],
+          "returns": "unknown",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        },
+        {
+          "name": "corners",
+          "file": "generators/level_audit.py",
+          "line": 54,
+          "params": [],
+          "returns": "unknown",
+          "is_async": false,
+          "is_generator": false,
+          "type_params": [],
+          "uses_instanceof": false
+        }
+      ],
+      "blocker": null
+    }
+  ],
+  "js_only": [
+    {
+      "name": "check_leaks",
+      "file": "generators/level_audit.py",
+      "line": 211,
+      "reason": "calls its parameter `add`: a callable"
+    },
+    {
+      "name": "check_overlaps",
+      "file": "generators/level_audit.py",
+      "line": 249,
+      "reason": "calls its parameter `add`: a callable"
+    },
+    {
+      "name": "check_floating",
+      "file": "generators/level_audit.py",
+      "line": 333,
+      "reason": "calls its parameter `add`: a callable"
+    },
+    {
+      "name": "check_wall_overlaps",
+      "file": "generators/level_audit.py",
+      "line": 349,
+      "reason": "calls its parameter `add`: a callable"
+    },
+    {
+      "name": "check_spawners",
+      "file": "generators/level_audit.py",
+      "line": 411,
+      "reason": "calls its parameter `add`: a callable"
+    },
+    {
+      "name": "check_wall_mounts",
+      "file": "generators/level_audit.py",
+      "line": 438,
+      "reason": "calls its parameter `add`: a callable"
+    },
+    {
+      "name": "check_wall_slits",
+      "file": "generators/level_audit.py",
+      "line": 457,
+      "reason": "calls its parameter `add`: a callable"
+    },
+    {
+      "name": "check_upper_floor_edges",
+      "file": "generators/level_audit.py",
+      "line": 511,
+      "reason": "calls its parameter `add`: a callable"
+    },
+    {
+      "name": "audit_level",
+      "file": "generators/level_audit.py",
+      "line": 583,
+      "reason": "calls its parameter `add`: a callable"
+    }
+  ]
+}
