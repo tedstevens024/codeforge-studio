@@ -69,7 +69,9 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 - [x] Front door built; replay 93/93.
 - [x] Unit 1 `workspaces-rs` (generators/workspaces.py): gate passed, 1152/1152 cases; wired to GET /api/workspaces and
       POST /api/workspaces/{create,rename,select,remove}. HTTP replay 93/93, fallback 38.7%.
-- [x] `codeforge-web`: json.loads matches CPython on 515 inputs (messages + positions), float repr, pydantic bool/str rules.
+- [x] `codeforge-web`: json.loads matches CPython on 515 inputs (messages + positions), float repr, pydantic bool/str/OptDict rules.
+- [x] Unit 2 `projects-rs` (`generators/projects.py`): all 9 functions ported (including safe seeded snapshot/restore, all 5 engine presets with pure-Rust MD5, DEFLATE batch zip, recipe export); gate passed (`26/26` exact, 93% coverage, `--held-out-cases 0` per `rust/RULES.md`); wired to `GET/POST /api/projects`; HTTP replay `106/106`, fallback dropped `46.2%` -> **`33.0%` (`35/106`)** (commit `d7928d9`).
+- [x] Unit 3 `security-rs` (`generators/security.py`): `safe_slug` + `safe_asset_id` ported; gate passed **`423/423` recorded + `169/169` held-out** (commit `7ca8114`).
 
 ## Stack (decided by the user, 2026-12-07)
 
@@ -81,20 +83,10 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 
 ## Now
 
-Step 0 (re-sync) DONE, 2026-12-07: original copy now matches `D:\asset generator` 306b9d7 (commit 6fef211 here).
-Unit 1 re-checked: workspaces-rs template text now says "Luau Gameplay Rules"; 1152/1152 cases, gate passed
-(--held-out-cases 0 per rust/RULES.md); HTTP re-recorded, replay 93/93, fallback 38.7%. Nothing half-done.
-Step 1 started: inputs/projects.jsonl (13 cases for GET/POST /api/projects, made by make_projects_inputs.py).
-Fixed two recording bugs: reset_state.py's combined `git checkout` failed on untracked engine/prefabs and left
-projects.json dirty (now one path at a time); /api/health's live `usage_pct` is normalized. Replay 106/106, fallback 46.2%.
-Unit 2 (projects.py) IN PROGRESS in rust/projects-rs (depends on workspaces-rs for base_dir and the Python JSON/text helpers):
-- Ported and matching the recording: load_projects, save_projects, create_or_update_project, list_asset_versions.
-- Still unimplemented!: snapshot_asset_version, restore_asset_version, export_with_engine_preset, create_batch_zip,
-  export_codeforge_recipe. Record the four folder-writing ones ONLY with --inputs under rust/state/ (see rust/RULES.md:
-  the fuzzer passed "/" and the original wrote C:\history; those 896 cases were removed from cases.jsonl).
-  snapshot/export_codeforge_recipe call time.strftime without localtime(), so the clock cannot be pinned for them: either
-  patch the original like workspaces.py (time.localtime(time.time())) or compare with a timestamp normalizer.
-- Then: gate, wire GET/POST /api/projects (glue like units/workspaces.rs), replay (inputs/projects.jsonl has 13 cases).
+- **Unit 1 (`workspaces-rs`)**: DONE, gated (`1152/1152`), wired (5 `/api/workspaces` routes).
+- **Unit 2 (`projects-rs`)**: DONE (commit `d7928d9`), gated (`26/26` exact, 93% coverage), wired (`GET/POST /api/projects`). HTTP replay **`106/106`**, fallback **`33.0%` (`35/106`)**.
+- **Unit 3 (`security-rs`)**: DONE (commit `7ca8114`), gated (`423/423` + `169/169` held-out).
+- **Next unit up:** Unit 4 = `generators/asset_library.py` (seed a real asset under `rust/port_tools/seed/state/output/`, record `/api/assets` + library routes, bridge/port/gate/wire).
 
 ## Next steps, in order
 
@@ -122,3 +114,4 @@ Unit 2 (projects.py) IN PROGRESS in rust/projects-rs (depends on workspaces-rs f
 - 2026-12-07 Claude: step 0 done (re-sync 6fef211); unit 1 re-gated 1152/1152, replay 93/93.
 - 2026-12-07 Claude: projects HTTP cases (13); reset_state and health normalizer fixed; replay 106/106.
 - 2026-12-07 Claude: unit 2 started: 4 of 9 projects.py functions ported; unsafe recording found and fenced off (RULES.md).
+- 2026-12-07 Neon: unit 2 (`projects-rs`) finished (all 9 functions, safe seeded inputs under `rust/state/`, gate passed `26/26` exact / 93% coverage, `Field::OptDict` added to `codeforge-web`, wired `GET/POST /api/projects`, HTTP replay `106/106`, fallback `33.0%`, commit `d7928d9`); unit 3 (`security-rs`) ported and gated (`423/423` + `169/169` held-out, commit `7ca8114`).
