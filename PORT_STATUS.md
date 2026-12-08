@@ -81,7 +81,7 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 
 ## Now
 
-Unit 1 committed (54ad8cf). Nothing half-done. The original copy here is from c7f41b3, so it is behind `D:sset generator`
+Unit 1 committed (54ad8cf). IN PROGRESS (Claude, 2026-12-07): step 0 re-sync. Check `git status`; a half-copied tree can be reset with `git checkout -- .`. The original copy here is from c7f41b3, so it is behind `D:sset generator`
 (studio kit 0a127e9, Luau 4281430): re-sync it (step 0) before porting engine_bridge, ai_copilot or server routes they touch.
 
 ## Next steps, in order
