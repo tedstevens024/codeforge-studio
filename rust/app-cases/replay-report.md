@@ -2,8 +2,8 @@
 
 Build: `'D:\codeforge engine rust version\rust/app\target\debug\run_original.exe'`
 
-Passed: 93/93
+Passed: 106/106
 
-Fallback rate: 38.7% (36/93 cases answered by the original)
+Fallback rate: 46.2% (49/106 cases answered by the original)
 
 Every case matches.

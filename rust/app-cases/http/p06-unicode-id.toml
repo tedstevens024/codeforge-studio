@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/projects"
+body = '{"project_id": "Caf\u00e9 \u00dcber", "name": "Unicode"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

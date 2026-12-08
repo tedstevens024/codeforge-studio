@@ -11,7 +11,7 @@
     "timestamps"
   ],
   "normalizers": {
-    "vram": "\"(used|free)_mb\":\\s*[0-9.]+"
+    "vram": "\"(used_mb|free_mb|usage_pct)\":\\s*[0-9.]+"
   },
   "timeout_secs": 30,
   "http": {
@@ -60,6 +60,19 @@
     "a34-get-static-js-engine-editor-3d-js",
     "a35-get-no-such-route",
     "a36-get-api-no-such-api",
+    "p00-get",
+    "p01-create",
+    "p02-get-after-create",
+    "p03-style-bible",
+    "p04-odd-id",
+    "p05-empty-id",
+    "p06-unicode-id",
+    "p07-update-default",
+    "p08-missing-name",
+    "p09-wrong-type",
+    "p10-bad-json",
+    "p11-style-not-dict",
+    "p12-get-final",
     "w01-create",
     "w02-create-again",
     "w03-create-unicode",

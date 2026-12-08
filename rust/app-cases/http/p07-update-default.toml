@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/projects"
+body = '{"project_id": "default", "name": "Default Renamed", "style_bible": null}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

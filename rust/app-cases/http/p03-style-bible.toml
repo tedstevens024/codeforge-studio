@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/projects"
+body = '{"project_id": "zombie_pack", "name": "", "style_bible": {"enabled": true, "art_style": "gritty PS2", "palette": ["#112233", "#ffeedd"], "notes": "caf\u00e9 \u2014 night"}}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

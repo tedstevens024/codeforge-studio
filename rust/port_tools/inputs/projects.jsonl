@@ -1,0 +1,13 @@
+{"name": "p00-get", "method": "GET", "path": "/api/projects"}
+{"name": "p01-create", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": \"Zombie Pack\", \"name\": \"Zombie Pack\"}"}
+{"name": "p02-get-after-create", "method": "GET", "path": "/api/projects"}
+{"name": "p03-style-bible", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": \"zombie_pack\", \"name\": \"\", \"style_bible\": {\"enabled\": true, \"art_style\": \"gritty PS2\", \"palette\": [\"#112233\", \"#ffeedd\"], \"notes\": \"caf\\u00e9 \\u2014 night\"}}"}
+{"name": "p04-odd-id", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": \"  --My Proj!! 2--  \", \"name\": \"Mine\"}"}
+{"name": "p05-empty-id", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": \"!!!\", \"name\": \"Symbols only\"}"}
+{"name": "p06-unicode-id", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": \"Caf\\u00e9 \\u00dcber\", \"name\": \"Unicode\"}"}
+{"name": "p07-update-default", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": \"default\", \"name\": \"Default Renamed\", \"style_bible\": null}"}
+{"name": "p08-missing-name", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": \"x\"}"}
+{"name": "p09-wrong-type", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": 5, \"name\": \"n\"}"}
+{"name": "p10-bad-json", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": "}
+{"name": "p11-style-not-dict", "method": "POST", "path": "/api/projects", "headers": {"Content-Type": "application/json"}, "body": "{\"project_id\": \"y\", \"name\": \"y\", \"style_bible\": [1, 2]}"}
+{"name": "p12-get-final", "method": "GET", "path": "/api/projects"}

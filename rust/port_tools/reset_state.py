@@ -27,5 +27,10 @@ copytree(SEED / "state", STATE)
 copytree(SEED / "workspaces", REPO / "workspaces")
 shutil.copyfile(SEED / "workspaces.json", REPO / "workspaces.json")
 tracked = ["projects.json", "skills", "engine/scenes", "engine/scripts", "engine/prefabs", "engine/assets/shaders", "library"]
-subprocess.run(["git", "-C", str(REPO), "checkout", "--", *tracked], check=False, capture_output=True)
-subprocess.run(["git", "-C", str(REPO), "clean", "-fdq", "--", *tracked], check=False, capture_output=True)
+# One path at a time: a single path git does not track (engine/prefabs has no tracked files) makes a combined
+# `git checkout` fail as a whole, which silently left projects.json dirty between recordings.
+for path in tracked:
+    known = subprocess.run(["git", "-C", str(REPO), "ls-files", "--", path], capture_output=True, text=True).stdout.strip()
+    if known:
+        subprocess.run(["git", "-C", str(REPO), "checkout", "--", path], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(REPO), "clean", "-fdq", "--", path], check=False, capture_output=True)
