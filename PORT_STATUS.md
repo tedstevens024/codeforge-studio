@@ -76,17 +76,17 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 - Rust for the engine, physics and (after this port) the server; Luau for gameplay and modding; WGSL for graphics.
 - Keep the HTML/JS front end (served by Rust) and the JSON scenes and prefabs.
 - Order: port the server 1:1 first, then move the AI's asset code to Luau (this answers the old item 3 below).
-- The engine/web Luau switch was brought forward and is already done in `D:sset generator`: commit 4281430
+- The engine/web Luau switch was brought forward and is already done in `D:\asset generator`: commit 4281430
   (mlua `luau`, luau-web in the browser export, `generators/luau_compat.py`, Luau AI manuals). The studio kit is 0a127e9.
 
 ## Now
 
-Unit 1 committed (54ad8cf). IN PROGRESS (Claude, 2026-12-07): step 0 re-sync. Check `git status`; a half-copied tree can be reset with `git checkout -- .`. The original copy here is from c7f41b3, so it is behind `D:sset generator`
+Unit 1 committed (54ad8cf). IN PROGRESS (Claude, 2026-12-07): step 0 re-sync. Check `git status`; a half-copied tree can be reset with `git checkout -- .`. The original copy here is from c7f41b3, so it is behind `D:\asset generator`
 (studio kit 0a127e9, Luau 4281430): re-sync it (step 0) before porting engine_bridge, ai_copilot or server routes they touch.
 
 ## Next steps, in order
 
-0. Re-sync the original copy with `D:sset generator` master (keep the workspaces.py strftime change), re-record the
+0. Re-sync the original copy with `D:\asset generator` master (keep the workspaces.py strftime change), re-record the
    HTTP cases, check unit 1 still passes. Note: scripts are Luau now, the engine needs mlua `luau`, and the web player
    files changed (prelude.luau, web/vendor/luau-web instead of wasmoon).
 1. Record more of the API (inputs/*.jsonl): the remaining GET routes with real data (seed an asset in
@@ -105,5 +105,5 @@ Unit 1 committed (54ad8cf). IN PROGRESS (Claude, 2026-12-07): step 0 re-sync. Ch
 
 - 2026-12-07 Claude: plan; rust-anything 5.2.0 installed; repo laid out; 93-case HTTP recording; front door; unit 1
   (workspaces) ported, gated and wired; codeforge-web shared layer. Commits fb7a4ed (original copy), 54ad8cf (unit 1).
-- 2026-12-07 Claude: stack decision recorded (Rust/Luau/WGSL). The Luau switch landed in `D:sset generator` (4281430)
+- 2026-12-07 Claude: stack decision recorded (Rust/Luau/WGSL). The Luau switch landed in `D:\asset generator` (4281430)
   ahead of the port; the original copy needs a re-sync (step 0).
