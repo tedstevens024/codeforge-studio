@@ -1,0 +1,36 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/glb_tools.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "glb-tools-rs",
+  "exports": [
+    {
+      "name": "downscale_glb_textures",
+      "file": "generators/glb_tools.py",
+      "line": 17,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "max_px",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, int>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

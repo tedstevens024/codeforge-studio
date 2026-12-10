@@ -260,11 +260,15 @@ impl Img {
         Ok(Img { w, h, mode, px })
     }
 
-    /// Write the image as an 8-bit PNG.
+    /// Write the image as an 8-bit PNG file.
     pub fn save_png(&self, path: &Path) -> Result<(), String> {
-        let file = std::fs::File::create(path).map_err(|e| format!("OSError: {e}"))?;
-        let mut enc =
-            png::Encoder::new(std::io::BufWriter::new(file), self.w as u32, self.h as u32);
+        std::fs::write(path, self.encode_png()?).map_err(|e| format!("OSError: {e}"))
+    }
+
+    /// The image as 8-bit PNG bytes (the pixels Pillow writes; the compressed bytes differ, ADR-020).
+    pub fn encode_png(&self) -> Result<Vec<u8>, String> {
+        let mut buf = Vec::new();
+        let mut enc = png::Encoder::new(&mut buf, self.w as u32, self.h as u32);
         enc.set_color(match self.mode {
             Mode::L => png::ColorType::Grayscale,
             Mode::LA => png::ColorType::GrayscaleAlpha,
@@ -273,8 +277,9 @@ impl Img {
         });
         enc.set_depth(png::BitDepth::Eight);
         let mut wr = enc.write_header().map_err(|e| format!("OSError: {e}"))?;
-        wr.write_image_data(&self.bands_flat())
-            .map_err(|e| format!("OSError: {e}"))
+        wr.write_image_data(&self.bands_flat()).map_err(|e| format!("OSError: {e}"))?;
+        wr.finish().map_err(|e| format!("OSError: {e}"))?;
+        Ok(buf)
     }
 }
 

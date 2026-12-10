@@ -693,6 +693,13 @@ pub fn dumps_compact(v: &Value) -> String {
     out
 }
 
+/// `json.dumps(v, separators=(",", ":"))` (ASCII escapes, the default `ensure_ascii`).
+pub fn dumps_compact_ascii(v: &Value) -> String {
+    let mut out = String::new();
+    write_json(v, &mut out, true, None, 0, false);
+    out
+}
+
 /// `json.dumps(v, indent=2)` (ASCII escapes, `", "`/`": "`), as files are written.
 pub fn dumps_indent2(v: &Value) -> String {
     let mut out = String::new();
