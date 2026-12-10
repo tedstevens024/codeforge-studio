@@ -1,0 +1,799 @@
+{"fn": "build_ps3_physics_profile", "args": ["crate"]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [1, 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [0.5, 0.25, 4.125]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", {"$tuple": [2.0005, 1.0015, 3.0025]}]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [0.0005, 0.0015, 0.0025]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-1.2345, -0.0001, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", ["1.5", " 2 ", "3_0"]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", "123"]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", "abc"]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [1, 2, 3, 4]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", 5]}
+{"fn": "build_ps3_physics_profile", "args": ["crate"]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [true, false, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [{"$num": "NaN"}, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [{"$num": "Infinity"}, {"$num": "-Infinity"}, 0]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [{"$num": "-0"}, 0, -0.0004]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [null, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [[1], 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", ["inf", "nan", "-1e3"]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", ["1e400", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [1e+300, 2e+300, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", {"$set": [1]}]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", {"a": 1, "b": 2, "c": 3}]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", {"$dict": [[1, "x"], [2, "y"], [3, "z"]]}]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", ["1__0", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", ["", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [12345.6785, 0.1235, 2.675]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [12.29017, -14.14645, 44.24503]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [15.2032, -47.099, 27.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [14.9, -38.679, 36.845]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [4.3761, -25.06693, -28.33]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-31.792434, 26.6, 26.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-36.1233, -5.5, -49.822514]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-49.468686, -28.5, 37.24]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-18.6, 3.92235, 12.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [44.0976, -30.312, -20.12]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-8.5, -23.62, -19.8641]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [8.6141, 17.79, -43.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [31.852, 19.6, -1.87816]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-32.39, 48.0, 44.92]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [34.0, 4.907, -13.3816]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [34.123, -45.3, 12.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-38.1, 42.966, -15.56]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [39.27, 28.0, 8.976337]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [29.722668, -20.414, 45.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-29.1517, 11.1, -16.00405]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [4.51, 18.6, -32.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [12.68058, 18.917, -34.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-41.9042, 3.353, -46.81735]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [9.396022, -24.97911, -8.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [47.90506, -46.728, -16.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-36.94282, 6.4, 13.039929]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-8.6, -6.5, -44.123]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-20.519, 42.2003, 35.2253]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-4.646, 18.88, -2.1]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-3.0, -38.743965, 48.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [12.696, 36.8, -41.09]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [1.5179, 36.74, -43.689121]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [27.48981, 9.0, 25.96]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [5.93143, -21.915, -23.51416]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [21.6, 14.9692, 35.182]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [4.7, -17.41, -3.706101]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [0.03491, 29.76, -22.61]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [23.782735, -9.153098, -32.752698]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [18.83, 45.6516, -35.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-30.13, 43.738, -22.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [21.96865, -8.3367, 28.0372]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [1.646, -19.7334, 27.47047]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-23.0, -30.4401, -5.89316]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-31.925725, 18.59572, 21.846]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [48.0, -44.6, -38.9]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-1.7338, -46.434, -14.89002]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [11.1794, -29.56337, 40.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-14.95, 35.585472, -38.492556]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [5.0, 4.99, -40.5178]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [1.2648, -20.68, 31.852]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-9.0757, 14.23, -3.3]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [9.5938, -2.3, 46.7997]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-40.91688, 39.0, -11.81]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [6.5812, 3.94, 12.9456]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-12.415, 47.668, -20.85054]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-12.021947, 41.3747, 9.39505]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [48.098, -25.0, -18.08]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-0.82, -36.0, -37.8114]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [46.1, -20.68969, -36.356]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-48.6797, 6.0, 43.525313]]}
+{"fn": "build_ps3_physics_profile", "args": ["crate", [-46.324, -23.2, 22.15]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel"]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [1, 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [0.5, 0.25, 4.125]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", {"$tuple": [2.0005, 1.0015, 3.0025]}]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [0.0005, 0.0015, 0.0025]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-1.2345, -0.0001, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", ["1.5", " 2 ", "3_0"]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", "123"]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", "abc"]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [1, 2, 3, 4]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", 5]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel"]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [true, false, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [{"$num": "NaN"}, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [{"$num": "Infinity"}, {"$num": "-Infinity"}, 0]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [{"$num": "-0"}, 0, -0.0004]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [null, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [[1], 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", ["inf", "nan", "-1e3"]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", ["1e400", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [1e+300, 2e+300, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", {"$set": [1]}]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", {"a": 1, "b": 2, "c": 3}]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", {"$dict": [[1, "x"], [2, "y"], [3, "z"]]}]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", ["1__0", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", ["", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [12345.6785, 0.1235, 2.675]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [12.29017, -14.14645, 44.24503]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [15.2032, -47.099, 27.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [14.9, -38.679, 36.845]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [4.3761, -25.06693, -28.33]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-31.792434, 26.6, 26.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-36.1233, -5.5, -49.822514]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-49.468686, -28.5, 37.24]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-18.6, 3.92235, 12.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [44.0976, -30.312, -20.12]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-8.5, -23.62, -19.8641]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [8.6141, 17.79, -43.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [31.852, 19.6, -1.87816]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-32.39, 48.0, 44.92]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [34.0, 4.907, -13.3816]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [34.123, -45.3, 12.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-38.1, 42.966, -15.56]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [39.27, 28.0, 8.976337]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [29.722668, -20.414, 45.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-29.1517, 11.1, -16.00405]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [4.51, 18.6, -32.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [12.68058, 18.917, -34.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-41.9042, 3.353, -46.81735]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [9.396022, -24.97911, -8.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [47.90506, -46.728, -16.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-36.94282, 6.4, 13.039929]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-8.6, -6.5, -44.123]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-20.519, 42.2003, 35.2253]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-4.646, 18.88, -2.1]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-3.0, -38.743965, 48.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [12.696, 36.8, -41.09]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [1.5179, 36.74, -43.689121]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [27.48981, 9.0, 25.96]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [5.93143, -21.915, -23.51416]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [21.6, 14.9692, 35.182]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [4.7, -17.41, -3.706101]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [0.03491, 29.76, -22.61]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [23.782735, -9.153098, -32.752698]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [18.83, 45.6516, -35.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-30.13, 43.738, -22.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [21.96865, -8.3367, 28.0372]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [1.646, -19.7334, 27.47047]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-23.0, -30.4401, -5.89316]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-31.925725, 18.59572, 21.846]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [48.0, -44.6, -38.9]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-1.7338, -46.434, -14.89002]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [11.1794, -29.56337, 40.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-14.95, 35.585472, -38.492556]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [5.0, 4.99, -40.5178]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [1.2648, -20.68, 31.852]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-9.0757, 14.23, -3.3]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [9.5938, -2.3, 46.7997]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-40.91688, 39.0, -11.81]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [6.5812, 3.94, 12.9456]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-12.415, 47.668, -20.85054]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-12.021947, 41.3747, 9.39505]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [48.098, -25.0, -18.08]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-0.82, -36.0, -37.8114]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [46.1, -20.68969, -36.356]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-48.6797, 6.0, 43.525313]]}
+{"fn": "build_ps3_physics_profile", "args": ["barrel", [-46.324, -23.2, 22.15]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle"]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [1, 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [0.5, 0.25, 4.125]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", {"$tuple": [2.0005, 1.0015, 3.0025]}]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [0.0005, 0.0015, 0.0025]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-1.2345, -0.0001, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", ["1.5", " 2 ", "3_0"]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", "123"]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", "abc"]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [1, 2, 3, 4]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", 5]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle"]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [true, false, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [{"$num": "NaN"}, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [{"$num": "Infinity"}, {"$num": "-Infinity"}, 0]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [{"$num": "-0"}, 0, -0.0004]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [null, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [[1], 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", ["inf", "nan", "-1e3"]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", ["1e400", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [1e+300, 2e+300, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", {"$set": [1]}]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", {"a": 1, "b": 2, "c": 3}]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", {"$dict": [[1, "x"], [2, "y"], [3, "z"]]}]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", ["1__0", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", ["", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [12345.6785, 0.1235, 2.675]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [12.29017, -14.14645, 44.24503]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [15.2032, -47.099, 27.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [14.9, -38.679, 36.845]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [4.3761, -25.06693, -28.33]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-31.792434, 26.6, 26.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-36.1233, -5.5, -49.822514]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-49.468686, -28.5, 37.24]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-18.6, 3.92235, 12.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [44.0976, -30.312, -20.12]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-8.5, -23.62, -19.8641]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [8.6141, 17.79, -43.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [31.852, 19.6, -1.87816]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-32.39, 48.0, 44.92]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [34.0, 4.907, -13.3816]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [34.123, -45.3, 12.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-38.1, 42.966, -15.56]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [39.27, 28.0, 8.976337]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [29.722668, -20.414, 45.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-29.1517, 11.1, -16.00405]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [4.51, 18.6, -32.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [12.68058, 18.917, -34.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-41.9042, 3.353, -46.81735]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [9.396022, -24.97911, -8.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [47.90506, -46.728, -16.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-36.94282, 6.4, 13.039929]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-8.6, -6.5, -44.123]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-20.519, 42.2003, 35.2253]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-4.646, 18.88, -2.1]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-3.0, -38.743965, 48.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [12.696, 36.8, -41.09]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [1.5179, 36.74, -43.689121]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [27.48981, 9.0, 25.96]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [5.93143, -21.915, -23.51416]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [21.6, 14.9692, 35.182]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [4.7, -17.41, -3.706101]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [0.03491, 29.76, -22.61]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [23.782735, -9.153098, -32.752698]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [18.83, 45.6516, -35.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-30.13, 43.738, -22.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [21.96865, -8.3367, 28.0372]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [1.646, -19.7334, 27.47047]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-23.0, -30.4401, -5.89316]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-31.925725, 18.59572, 21.846]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [48.0, -44.6, -38.9]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-1.7338, -46.434, -14.89002]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [11.1794, -29.56337, 40.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-14.95, 35.585472, -38.492556]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [5.0, 4.99, -40.5178]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [1.2648, -20.68, 31.852]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-9.0757, 14.23, -3.3]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [9.5938, -2.3, 46.7997]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-40.91688, 39.0, -11.81]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [6.5812, 3.94, 12.9456]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-12.415, 47.668, -20.85054]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-12.021947, 41.3747, 9.39505]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [48.098, -25.0, -18.08]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-0.82, -36.0, -37.8114]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [46.1, -20.68969, -36.356]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-48.6797, 6.0, 43.525313]]}
+{"fn": "build_ps3_physics_profile", "args": ["vehicle", [-46.324, -23.2, 22.15]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll"]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [1, 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [0.5, 0.25, 4.125]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", {"$tuple": [2.0005, 1.0015, 3.0025]}]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [0.0005, 0.0015, 0.0025]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-1.2345, -0.0001, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", ["1.5", " 2 ", "3_0"]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", "123"]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", "abc"]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [1, 2, 3, 4]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", 5]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll"]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [true, false, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [{"$num": "NaN"}, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [{"$num": "Infinity"}, {"$num": "-Infinity"}, 0]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [{"$num": "-0"}, 0, -0.0004]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [null, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [[1], 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", ["inf", "nan", "-1e3"]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", ["1e400", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [1e+300, 2e+300, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", {"$set": [1]}]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", {"a": 1, "b": 2, "c": 3}]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", {"$dict": [[1, "x"], [2, "y"], [3, "z"]]}]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", ["1__0", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", ["", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [12345.6785, 0.1235, 2.675]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [12.29017, -14.14645, 44.24503]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [15.2032, -47.099, 27.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [14.9, -38.679, 36.845]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [4.3761, -25.06693, -28.33]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-31.792434, 26.6, 26.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-36.1233, -5.5, -49.822514]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-49.468686, -28.5, 37.24]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-18.6, 3.92235, 12.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [44.0976, -30.312, -20.12]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-8.5, -23.62, -19.8641]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [8.6141, 17.79, -43.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [31.852, 19.6, -1.87816]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-32.39, 48.0, 44.92]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [34.0, 4.907, -13.3816]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [34.123, -45.3, 12.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-38.1, 42.966, -15.56]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [39.27, 28.0, 8.976337]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [29.722668, -20.414, 45.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-29.1517, 11.1, -16.00405]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [4.51, 18.6, -32.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [12.68058, 18.917, -34.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-41.9042, 3.353, -46.81735]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [9.396022, -24.97911, -8.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [47.90506, -46.728, -16.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-36.94282, 6.4, 13.039929]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-8.6, -6.5, -44.123]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-20.519, 42.2003, 35.2253]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-4.646, 18.88, -2.1]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-3.0, -38.743965, 48.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [12.696, 36.8, -41.09]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [1.5179, 36.74, -43.689121]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [27.48981, 9.0, 25.96]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [5.93143, -21.915, -23.51416]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [21.6, 14.9692, 35.182]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [4.7, -17.41, -3.706101]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [0.03491, 29.76, -22.61]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [23.782735, -9.153098, -32.752698]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [18.83, 45.6516, -35.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-30.13, 43.738, -22.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [21.96865, -8.3367, 28.0372]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [1.646, -19.7334, 27.47047]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-23.0, -30.4401, -5.89316]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-31.925725, 18.59572, 21.846]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [48.0, -44.6, -38.9]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-1.7338, -46.434, -14.89002]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [11.1794, -29.56337, 40.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-14.95, 35.585472, -38.492556]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [5.0, 4.99, -40.5178]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [1.2648, -20.68, 31.852]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-9.0757, 14.23, -3.3]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [9.5938, -2.3, 46.7997]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-40.91688, 39.0, -11.81]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [6.5812, 3.94, 12.9456]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-12.415, 47.668, -20.85054]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-12.021947, 41.3747, 9.39505]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [48.098, -25.0, -18.08]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-0.82, -36.0, -37.8114]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [46.1, -20.68969, -36.356]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-48.6797, 6.0, 43.525313]]}
+{"fn": "build_ps3_physics_profile", "args": ["humanoid_ragdoll", [-46.324, -23.2, 22.15]]}
+{"fn": "build_ps3_physics_profile", "args": [""]}
+{"fn": "build_ps3_physics_profile", "args": ["", [1, 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [0.5, 0.25, 4.125]]}
+{"fn": "build_ps3_physics_profile", "args": ["", {"$tuple": [2.0005, 1.0015, 3.0025]}]}
+{"fn": "build_ps3_physics_profile", "args": ["", [0.0005, 0.0015, 0.0025]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-1.2345, -0.0001, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["", ["1.5", " 2 ", "3_0"]]}
+{"fn": "build_ps3_physics_profile", "args": ["", "123"]}
+{"fn": "build_ps3_physics_profile", "args": ["", "abc"]}
+{"fn": "build_ps3_physics_profile", "args": ["", [1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [1, 2, 3, 4]]}
+{"fn": "build_ps3_physics_profile", "args": ["", 5]}
+{"fn": "build_ps3_physics_profile", "args": [""]}
+{"fn": "build_ps3_physics_profile", "args": ["", [true, false, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [{"$num": "NaN"}, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [{"$num": "Infinity"}, {"$num": "-Infinity"}, 0]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [{"$num": "-0"}, 0, -0.0004]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [null, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [[1], 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["", ["inf", "nan", "-1e3"]]}
+{"fn": "build_ps3_physics_profile", "args": ["", ["1e400", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [1e+300, 2e+300, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["", {"$set": [1]}]}
+{"fn": "build_ps3_physics_profile", "args": ["", {"a": 1, "b": 2, "c": 3}]}
+{"fn": "build_ps3_physics_profile", "args": ["", {"$dict": [[1, "x"], [2, "y"], [3, "z"]]}]}
+{"fn": "build_ps3_physics_profile", "args": ["", ["1__0", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["", ["", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [12345.6785, 0.1235, 2.675]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [12.29017, -14.14645, 44.24503]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [15.2032, -47.099, 27.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [14.9, -38.679, 36.845]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [4.3761, -25.06693, -28.33]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-31.792434, 26.6, 26.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-36.1233, -5.5, -49.822514]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-49.468686, -28.5, 37.24]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-18.6, 3.92235, 12.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [44.0976, -30.312, -20.12]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-8.5, -23.62, -19.8641]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [8.6141, 17.79, -43.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [31.852, 19.6, -1.87816]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-32.39, 48.0, 44.92]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [34.0, 4.907, -13.3816]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [34.123, -45.3, 12.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-38.1, 42.966, -15.56]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [39.27, 28.0, 8.976337]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [29.722668, -20.414, 45.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-29.1517, 11.1, -16.00405]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [4.51, 18.6, -32.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [12.68058, 18.917, -34.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-41.9042, 3.353, -46.81735]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [9.396022, -24.97911, -8.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [47.90506, -46.728, -16.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-36.94282, 6.4, 13.039929]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-8.6, -6.5, -44.123]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-20.519, 42.2003, 35.2253]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-4.646, 18.88, -2.1]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-3.0, -38.743965, 48.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [12.696, 36.8, -41.09]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [1.5179, 36.74, -43.689121]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [27.48981, 9.0, 25.96]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [5.93143, -21.915, -23.51416]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [21.6, 14.9692, 35.182]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [4.7, -17.41, -3.706101]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [0.03491, 29.76, -22.61]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [23.782735, -9.153098, -32.752698]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [18.83, 45.6516, -35.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-30.13, 43.738, -22.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [21.96865, -8.3367, 28.0372]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [1.646, -19.7334, 27.47047]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-23.0, -30.4401, -5.89316]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-31.925725, 18.59572, 21.846]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [48.0, -44.6, -38.9]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-1.7338, -46.434, -14.89002]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [11.1794, -29.56337, 40.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-14.95, 35.585472, -38.492556]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [5.0, 4.99, -40.5178]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [1.2648, -20.68, 31.852]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-9.0757, 14.23, -3.3]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [9.5938, -2.3, 46.7997]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-40.91688, 39.0, -11.81]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [6.5812, 3.94, 12.9456]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-12.415, 47.668, -20.85054]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-12.021947, 41.3747, 9.39505]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [48.098, -25.0, -18.08]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-0.82, -36.0, -37.8114]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [46.1, -20.68969, -36.356]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-48.6797, 6.0, 43.525313]]}
+{"fn": "build_ps3_physics_profile", "args": ["", [-46.324, -23.2, 22.15]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE"]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [1, 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [0.5, 0.25, 4.125]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", {"$tuple": [2.0005, 1.0015, 3.0025]}]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [0.0005, 0.0015, 0.0025]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-1.2345, -0.0001, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", ["1.5", " 2 ", "3_0"]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", "123"]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", "abc"]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [1, 2, 3, 4]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", 5]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE"]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [true, false, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [{"$num": "NaN"}, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [{"$num": "Infinity"}, {"$num": "-Infinity"}, 0]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [{"$num": "-0"}, 0, -0.0004]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [null, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [[1], 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", ["inf", "nan", "-1e3"]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", ["1e400", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [1e+300, 2e+300, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", {"$set": [1]}]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", {"a": 1, "b": 2, "c": 3}]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", {"$dict": [[1, "x"], [2, "y"], [3, "z"]]}]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", ["1__0", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", ["", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [12345.6785, 0.1235, 2.675]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [12.29017, -14.14645, 44.24503]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [15.2032, -47.099, 27.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [14.9, -38.679, 36.845]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [4.3761, -25.06693, -28.33]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-31.792434, 26.6, 26.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-36.1233, -5.5, -49.822514]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-49.468686, -28.5, 37.24]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-18.6, 3.92235, 12.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [44.0976, -30.312, -20.12]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-8.5, -23.62, -19.8641]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [8.6141, 17.79, -43.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [31.852, 19.6, -1.87816]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-32.39, 48.0, 44.92]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [34.0, 4.907, -13.3816]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [34.123, -45.3, 12.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-38.1, 42.966, -15.56]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [39.27, 28.0, 8.976337]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [29.722668, -20.414, 45.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-29.1517, 11.1, -16.00405]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [4.51, 18.6, -32.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [12.68058, 18.917, -34.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-41.9042, 3.353, -46.81735]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [9.396022, -24.97911, -8.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [47.90506, -46.728, -16.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-36.94282, 6.4, 13.039929]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-8.6, -6.5, -44.123]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-20.519, 42.2003, 35.2253]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-4.646, 18.88, -2.1]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-3.0, -38.743965, 48.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [12.696, 36.8, -41.09]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [1.5179, 36.74, -43.689121]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [27.48981, 9.0, 25.96]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [5.93143, -21.915, -23.51416]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [21.6, 14.9692, 35.182]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [4.7, -17.41, -3.706101]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [0.03491, 29.76, -22.61]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [23.782735, -9.153098, -32.752698]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [18.83, 45.6516, -35.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-30.13, 43.738, -22.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [21.96865, -8.3367, 28.0372]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [1.646, -19.7334, 27.47047]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-23.0, -30.4401, -5.89316]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-31.925725, 18.59572, 21.846]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [48.0, -44.6, -38.9]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-1.7338, -46.434, -14.89002]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [11.1794, -29.56337, 40.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-14.95, 35.585472, -38.492556]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [5.0, 4.99, -40.5178]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [1.2648, -20.68, 31.852]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-9.0757, 14.23, -3.3]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [9.5938, -2.3, 46.7997]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-40.91688, 39.0, -11.81]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [6.5812, 3.94, 12.9456]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-12.415, 47.668, -20.85054]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-12.021947, 41.3747, 9.39505]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [48.098, -25.0, -18.08]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-0.82, -36.0, -37.8114]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [46.1, -20.68969, -36.356]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-48.6797, 6.0, 43.525313]]}
+{"fn": "build_ps3_physics_profile", "args": ["CRATE", [-46.324, -23.2, 22.15]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree"]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [1, 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [0.5, 0.25, 4.125]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", {"$tuple": [2.0005, 1.0015, 3.0025]}]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [0.0005, 0.0015, 0.0025]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-1.2345, -0.0001, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", ["1.5", " 2 ", "3_0"]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", "123"]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", "abc"]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [1, 2, 3, 4]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", 5]}
+{"fn": "build_ps3_physics_profile", "args": ["tree"]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [true, false, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [{"$num": "NaN"}, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [{"$num": "Infinity"}, {"$num": "-Infinity"}, 0]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [{"$num": "-0"}, 0, -0.0004]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [null, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [[1], 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", ["inf", "nan", "-1e3"]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", ["1e400", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [1e+300, 2e+300, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", {"$set": [1]}]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", {"a": 1, "b": 2, "c": 3}]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", {"$dict": [[1, "x"], [2, "y"], [3, "z"]]}]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", ["1__0", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", ["", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [12345.6785, 0.1235, 2.675]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [12.29017, -14.14645, 44.24503]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [15.2032, -47.099, 27.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [14.9, -38.679, 36.845]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [4.3761, -25.06693, -28.33]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-31.792434, 26.6, 26.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-36.1233, -5.5, -49.822514]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-49.468686, -28.5, 37.24]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-18.6, 3.92235, 12.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [44.0976, -30.312, -20.12]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-8.5, -23.62, -19.8641]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [8.6141, 17.79, -43.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [31.852, 19.6, -1.87816]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-32.39, 48.0, 44.92]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [34.0, 4.907, -13.3816]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [34.123, -45.3, 12.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-38.1, 42.966, -15.56]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [39.27, 28.0, 8.976337]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [29.722668, -20.414, 45.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-29.1517, 11.1, -16.00405]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [4.51, 18.6, -32.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [12.68058, 18.917, -34.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-41.9042, 3.353, -46.81735]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [9.396022, -24.97911, -8.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [47.90506, -46.728, -16.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-36.94282, 6.4, 13.039929]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-8.6, -6.5, -44.123]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-20.519, 42.2003, 35.2253]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-4.646, 18.88, -2.1]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-3.0, -38.743965, 48.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [12.696, 36.8, -41.09]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [1.5179, 36.74, -43.689121]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [27.48981, 9.0, 25.96]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [5.93143, -21.915, -23.51416]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [21.6, 14.9692, 35.182]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [4.7, -17.41, -3.706101]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [0.03491, 29.76, -22.61]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [23.782735, -9.153098, -32.752698]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [18.83, 45.6516, -35.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-30.13, 43.738, -22.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [21.96865, -8.3367, 28.0372]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [1.646, -19.7334, 27.47047]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-23.0, -30.4401, -5.89316]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-31.925725, 18.59572, 21.846]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [48.0, -44.6, -38.9]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-1.7338, -46.434, -14.89002]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [11.1794, -29.56337, 40.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-14.95, 35.585472, -38.492556]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [5.0, 4.99, -40.5178]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [1.2648, -20.68, 31.852]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-9.0757, 14.23, -3.3]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [9.5938, -2.3, 46.7997]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-40.91688, 39.0, -11.81]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [6.5812, 3.94, 12.9456]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-12.415, 47.668, -20.85054]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-12.021947, 41.3747, 9.39505]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [48.098, -25.0, -18.08]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-0.82, -36.0, -37.8114]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [46.1, -20.68969, -36.356]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-48.6797, 6.0, 43.525313]]}
+{"fn": "build_ps3_physics_profile", "args": ["tree", [-46.324, -23.2, 22.15]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll"]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [1, 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [0.5, 0.25, 4.125]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", {"$tuple": [2.0005, 1.0015, 3.0025]}]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [0.0005, 0.0015, 0.0025]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-1.2345, -0.0001, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", ["1.5", " 2 ", "3_0"]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", "123"]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", "abc"]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [1, 2, 3, 4]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", 5]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll"]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [true, false, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [{"$num": "NaN"}, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [{"$num": "Infinity"}, {"$num": "-Infinity"}, 0]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [{"$num": "-0"}, 0, -0.0004]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [null, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [[1], 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", ["inf", "nan", "-1e3"]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", ["1e400", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [1e+300, 2e+300, 3]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", {"$set": [1]}]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", {"a": 1, "b": 2, "c": 3}]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", {"$dict": [[1, "x"], [2, "y"], [3, "z"]]}]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", ["1__0", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", ["", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [12345.6785, 0.1235, 2.675]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [12.29017, -14.14645, 44.24503]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [15.2032, -47.099, 27.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [14.9, -38.679, 36.845]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [4.3761, -25.06693, -28.33]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-31.792434, 26.6, 26.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-36.1233, -5.5, -49.822514]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-49.468686, -28.5, 37.24]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-18.6, 3.92235, 12.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [44.0976, -30.312, -20.12]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-8.5, -23.62, -19.8641]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [8.6141, 17.79, -43.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [31.852, 19.6, -1.87816]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-32.39, 48.0, 44.92]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [34.0, 4.907, -13.3816]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [34.123, -45.3, 12.4]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-38.1, 42.966, -15.56]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [39.27, 28.0, 8.976337]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [29.722668, -20.414, 45.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-29.1517, 11.1, -16.00405]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [4.51, 18.6, -32.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [12.68058, 18.917, -34.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-41.9042, 3.353, -46.81735]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [9.396022, -24.97911, -8.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [47.90506, -46.728, -16.6]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-36.94282, 6.4, 13.039929]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-8.6, -6.5, -44.123]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-20.519, 42.2003, 35.2253]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-4.646, 18.88, -2.1]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-3.0, -38.743965, 48.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [12.696, 36.8, -41.09]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [1.5179, 36.74, -43.689121]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [27.48981, 9.0, 25.96]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [5.93143, -21.915, -23.51416]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [21.6, 14.9692, 35.182]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [4.7, -17.41, -3.706101]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [0.03491, 29.76, -22.61]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [23.782735, -9.153098, -32.752698]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [18.83, 45.6516, -35.8]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-30.13, 43.738, -22.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [21.96865, -8.3367, 28.0372]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [1.646, -19.7334, 27.47047]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-23.0, -30.4401, -5.89316]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-31.925725, 18.59572, 21.846]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [48.0, -44.6, -38.9]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-1.7338, -46.434, -14.89002]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [11.1794, -29.56337, 40.0]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-14.95, 35.585472, -38.492556]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [5.0, 4.99, -40.5178]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [1.2648, -20.68, 31.852]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-9.0757, 14.23, -3.3]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [9.5938, -2.3, 46.7997]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-40.91688, 39.0, -11.81]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [6.5812, 3.94, 12.9456]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-12.415, 47.668, -20.85054]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-12.021947, 41.3747, 9.39505]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [48.098, -25.0, -18.08]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-0.82, -36.0, -37.8114]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [46.1, -20.68969, -36.356]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-48.6797, 6.0, 43.525313]]}
+{"fn": "build_ps3_physics_profile", "args": ["ragdoll", [-46.324, -23.2, 22.15]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate"]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [1, 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [0.5, 0.25, 4.125]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", {"$tuple": [2.0005, 1.0015, 3.0025]}]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [0.0005, 0.0015, 0.0025]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-1.2345, -0.0001, 2]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", ["1.5", " 2 ", "3_0"]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", "123"]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", "abc"]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [1, 2, 3, 4]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", 5]}
+{"fn": "build_ps3_physics_profile", "args": [" crate"]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [true, false, 1]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [{"$num": "NaN"}, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [{"$num": "Infinity"}, {"$num": "-Infinity"}, 0]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [{"$num": "-0"}, 0, -0.0004]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [null, 1, 2]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [[1], 2, 3]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", ["inf", "nan", "-1e3"]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", ["1e400", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [1e+300, 2e+300, 3]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", {"$set": [1]}]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", {"a": 1, "b": 2, "c": 3}]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", {"$dict": [[1, "x"], [2, "y"], [3, "z"]]}]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", ["1__0", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", ["", 1, 1]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [12345.6785, 0.1235, 2.675]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [12.29017, -14.14645, 44.24503]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [15.2032, -47.099, 27.6]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [14.9, -38.679, 36.845]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [4.3761, -25.06693, -28.33]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-31.792434, 26.6, 26.0]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-36.1233, -5.5, -49.822514]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-49.468686, -28.5, 37.24]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-18.6, 3.92235, 12.6]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [44.0976, -30.312, -20.12]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-8.5, -23.62, -19.8641]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [8.6141, 17.79, -43.4]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [31.852, 19.6, -1.87816]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-32.39, 48.0, 44.92]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [34.0, 4.907, -13.3816]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [34.123, -45.3, 12.4]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-38.1, 42.966, -15.56]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [39.27, 28.0, 8.976337]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [29.722668, -20.414, 45.0]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-29.1517, 11.1, -16.00405]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [4.51, 18.6, -32.0]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [12.68058, 18.917, -34.0]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-41.9042, 3.353, -46.81735]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [9.396022, -24.97911, -8.0]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [47.90506, -46.728, -16.6]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-36.94282, 6.4, 13.039929]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-8.6, -6.5, -44.123]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-20.519, 42.2003, 35.2253]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-4.646, 18.88, -2.1]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-3.0, -38.743965, 48.8]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [12.696, 36.8, -41.09]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [1.5179, 36.74, -43.689121]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [27.48981, 9.0, 25.96]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [5.93143, -21.915, -23.51416]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [21.6, 14.9692, 35.182]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [4.7, -17.41, -3.706101]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [0.03491, 29.76, -22.61]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [23.782735, -9.153098, -32.752698]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [18.83, 45.6516, -35.8]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-30.13, 43.738, -22.0]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [21.96865, -8.3367, 28.0372]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [1.646, -19.7334, 27.47047]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-23.0, -30.4401, -5.89316]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-31.925725, 18.59572, 21.846]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [48.0, -44.6, -38.9]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-1.7338, -46.434, -14.89002]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [11.1794, -29.56337, 40.0]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-14.95, 35.585472, -38.492556]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [5.0, 4.99, -40.5178]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [1.2648, -20.68, 31.852]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-9.0757, 14.23, -3.3]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [9.5938, -2.3, 46.7997]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-40.91688, 39.0, -11.81]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [6.5812, 3.94, 12.9456]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-12.415, 47.668, -20.85054]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-12.021947, 41.3747, 9.39505]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [48.098, -25.0, -18.08]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-0.82, -36.0, -37.8114]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [46.1, -20.68969, -36.356]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-48.6797, 6.0, 43.525313]]}
+{"fn": "build_ps3_physics_profile", "args": [" crate", [-46.324, -23.2, 22.15]]}
+{"fn": "save_ps3_physics_json", "args": ["crate", {"$path": "D:\\codeforge engine rust version\\rust\\state\\phys\\p0.json"}]}
+{"fn": "save_ps3_physics_json", "args": ["barrel", {"$path": "D:\\codeforge engine rust version\\rust\\state\\phys\\p1.json"}, [1, 2, 3]]}
+{"fn": "save_ps3_physics_json", "args": ["vehicle", {"$path": "D:\\codeforge engine rust version\\rust\\state\\phys\\p2.json"}, [{"$num": "NaN"}, 1, {"$num": "-0"}]]}
+{"fn": "save_ps3_physics_json", "args": ["humanoid_ragdoll", {"$path": "D:\\codeforge engine rust version\\rust\\state\\phys\\p3.json"}, [0.7, 1.8, 0.4]]}
+{"fn": "save_ps3_physics_json", "args": ["x", {"$path": "D:\\codeforge engine rust version\\rust\\state\\phys\\p4.json"}, [1, 2]]}
+{"fn": "save_ps3_physics_json", "args": ["crate", {"$path": "D:\\codeforge engine rust version\\rust\\state\\phys\\missing_dir\\p.json"}]}
+{"fn": "save_ps3_physics_json", "args": ["crate", {"$path": "D:\\codeforge engine rust version\\rust\\state\\phys"}]}

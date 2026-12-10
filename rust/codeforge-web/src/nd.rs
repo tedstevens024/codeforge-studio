@@ -1105,3 +1105,33 @@ pub fn rng_normal(rng: &mut Generator, loc: f64, scale: f64, shape: &[usize]) ->
 pub fn py_round(x: f64) -> i64 {
     x.round_ties_even() as i64
 }
+
+/// Python's `round(x, ndigits)` for a float: the correctly rounded decimal (ties to even on the
+/// exact binary value), read back as a float.
+pub fn py_round_nd(x: f64, ndigits: i32) -> f64 {
+    if !x.is_finite() || x == 0.0 {
+        return x;
+    }
+    if ndigits >= 0 {
+        let s = format!("{:.*}", ndigits as usize, x);
+        let r: f64 = s.parse().unwrap_or(x);
+        if r == 0.0 { 0.0f64.copysign(x) } else { r }
+    } else {
+        let p = 10f64.powi(-ndigits);
+        let r = (x / p).round_ties_even() * p;
+        if r == 0.0 { 0.0f64.copysign(x) } else { r }
+    }
+}
+
+/// A float as the rust-anything bridge carries it: NaN, infinities and -0.0 as `{"$num": ..}`.
+pub fn bridge_float(f: f64) -> serde_json::Value {
+    if f.is_nan() {
+        serde_json::json!({"$num": "NaN"})
+    } else if f.is_infinite() {
+        serde_json::json!({"$num": if f > 0.0 { "Infinity" } else { "-Infinity" }})
+    } else if f == 0.0 && f.is_sign_negative() {
+        serde_json::json!({"$num": "-0"})
+    } else {
+        serde_json::json!(f)
+    }
+}

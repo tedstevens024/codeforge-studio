@@ -1,0 +1,68 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/physics_ps3.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "physics-ps3-rs",
+  "exports": [
+    {
+      "name": "build_ps3_physics_profile",
+      "file": "generators/physics_ps3.py",
+      "line": 57,
+      "params": [
+        {
+          "name": "kind",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "bounds_size",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "(1.0, 1.0, 1.0)"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "save_ps3_physics_json",
+      "file": "generators/physics_ps3.py",
+      "line": 68,
+      "params": [
+        {
+          "name": "kind",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "out_path",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "bounds_size",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "(1.0, 1.0, 1.0)"
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

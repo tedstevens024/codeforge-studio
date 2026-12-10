@@ -689,15 +689,36 @@ fn write_py(v: &PyVal, out: &mut String) -> Result<(), Unencodable> {
 /// `dumps_py` for a serde_json value (floats printed as Python prints them).
 pub fn dumps_compact(v: &Value) -> String {
     let mut out = String::new();
-    write_json(v, &mut out, false, None, 0);
+    write_json(v, &mut out, false, None, 0, false);
     out
 }
 
 /// `json.dumps(v, indent=2)` (ASCII escapes, `", "`/`": "`), as files are written.
 pub fn dumps_indent2(v: &Value) -> String {
     let mut out = String::new();
-    write_json(v, &mut out, true, Some(2), 0);
+    write_json(v, &mut out, true, Some(2), 0, false);
     out
+}
+
+/// `json.dumps(v, indent=2)` for a value that crossed the rust-anything bridge: a
+/// `{"$num": "NaN" | "Infinity" | "-Infinity" | "-0"}` marker is the float Python holds.
+pub fn dumps_indent2_bridge(v: &Value) -> String {
+    let mut out = String::new();
+    write_json(v, &mut out, true, Some(2), 0, true);
+    out
+}
+
+fn bridge_num(o: &serde_json::Map<String, Value>) -> Option<&'static str> {
+    if o.len() != 1 {
+        return None;
+    }
+    match o.get("$num")?.as_str()? {
+        "NaN" => Some("NaN"),
+        "Infinity" => Some("Infinity"),
+        "-Infinity" => Some("-Infinity"),
+        "-0" => Some("-0.0"),
+        _ => None,
+    }
 }
 
 fn write_json(
@@ -706,6 +727,7 @@ fn write_json(
     ensure_ascii: bool,
     indent: Option<usize>,
     depth: usize,
+    bridge: bool,
 ) {
     let nl = |out: &mut String, d: usize| {
         if let Some(n) = indent {
@@ -738,7 +760,7 @@ fn write_json(
                     out.push(',');
                 }
                 nl(out, depth + 1);
-                write_json(x, out, ensure_ascii, indent, depth + 1);
+                write_json(x, out, ensure_ascii, indent, depth + 1, bridge);
             }
             nl(out, depth);
             out.push(']');
@@ -746,6 +768,10 @@ fn write_json(
         Value::Object(o) => {
             if o.is_empty() {
                 out.push_str("{}");
+                return;
+            }
+            if let Some(num) = bridge.then(|| bridge_num(o)).flatten() {
+                out.push_str(num);
                 return;
             }
             out.push('{');
@@ -757,7 +783,7 @@ fn write_json(
                 let units: Vec<u32> = k.chars().map(|c| c as u32).collect();
                 let _ = dump_str_units(&units, ensure_ascii, out);
                 out.push_str(if indent.is_some() { ": " } else { ":" });
-                write_json(x, out, ensure_ascii, indent, depth + 1);
+                write_json(x, out, ensure_ascii, indent, depth + 1, bridge);
             }
             nl(out, depth);
             out.push('}');
