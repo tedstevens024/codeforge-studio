@@ -108,23 +108,30 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 
 ## Now
 
-(Claude, 2026-12-09, after Neon ran out of usage mid-task.)
-- Neon's interrupted step (static web + small read routes in `rust/app/src/web_static.rs`) is FINISHED and committed
-  (ffd3dc6): /, /engine-editor, /levels, /static/*, /output/*, /play-web/*, skybox/texture presets, /api/ai/howto,
-  /api/jobs, /api/jobs/{id}. HTTP replay **125/125**, fallback **7.2% (9/125)**, stress test 36/36 + 200 requests, 0 errors.
-- Unit 10 `studio-kit-rs` (13 /api/kit/* routes) was finished by Neon in 2755146.
-- The 9 cases still answered by Python: /api/assets, /api/scene/list, /api/clips, /api/health, /api/ai/slot,
-  /api/ai/settings, /api/levels/copilot/lessons, and the two 404 cases (/no/such/route, /api/no-such-api; these need the
-  Rust app's own 404 once the fallback is removed).
-- Replay the RUST build, not the original: `rust-anything app replay . --build "rust/app/target/debug/run_original.exe"`
-  (without --build it replays Python). Re-record only from Git Bash (`bash rust/port_tools/record_http.sh`).
+(Claude, 2026-12-09.)
+- Every recorded request is answered by Rust: HTTP replay **150/150, fallback 0.0%** (commits faff163, 7843ccd).
+  Rust now also serves /api/assets, /api/scene/list, /api/clips, /api/ai/settings (GET), /api/ai/slot, /api/health,
+  /api/levels/copilot/lessons (GET), /api/engine/updates, /api/engine/update and FastAPI's 404
+  (`rust/app/src/core_reads.rs`; 404 table `rust/app/src/py_routes.rs` from `rust/port_tools/gen_py_routes.py`).
+- Replay the Rust build ONLY with `bash rust/port_tools/replay_rust.sh` (it sets the rust/state folders the Python
+  recording used; a bare `app replay --build ...` reads the real ai_settings.json and fails). Re-record only from
+  Git Bash: `bash rust/port_tools/record_http.sh`. New inputs: `rust/port_tools/inputs/coverage.jsonl`.
+- `app lift` is still blocked: `rust-anything obligations . --check` = 1558 (export 1095, error-path 307, route 108,
+  flag 25, env 17). The routes left are the ones that run the generators, the AI copilots and Blender.
+- Size of what is left: 42 generator modules, about 20,900 lines of Python, not ported (largest: ps2_blender 2201,
+  ai_copilot 1747, pipeline 1654, map_copilot 1299, local_ai 1168, rig_3d 1022, advanced_edit 841, mesh_builder 728).
+  Many write PNG/GLB/WAV with numpy/PIL: their Rust ports must produce the same bytes, which is the hard part.
+- Known gap: /api/ai/slot and /api/health report the copilot as idle while the copilot itself still runs in Python.
 
 Next, in order:
-1. Port the remaining read routes: /api/assets + /api/scene/list + /api/clips (pipeline/asset listing), /api/health +
-   /api/ai/slot + /api/ai/settings (local_ai.py; HTTP to the AI goes to the effects sink), /api/levels/copilot/lessons
-   (map_copilot.py), and a Rust 404.
-2. Record and port the POST routes that call the AI or Blender (job_queue, local_ai, ai_copilot, map_copilot, generators).
-3. At 0%: `rust-anything obligations . --check`, then `rust-anything app lift .` (Phase 1 done).
+1. Pure-logic generator modules first (gate each with `rust-anything bridge/record/gate`, `--held-out-cases 0` when
+   stateful): prompt_parser, style_enforcer, variants, physics, asset_qa, glb_tools, sandbox, online_reference.
+2. Then the asset writers (textures_2d, sprites_2d*, extras_2d, tileset_*, audio_sfx, skybox_gen, pbr_texture_gen,
+   mesh_builder, models_3d*, humanoid_*, rig_*, anim_tools, glb_material), then pipeline + job_queue (POST /api/generate,
+   /api/jobs/generate), then local_ai, ai_copilot, map_copilot (record with the AI offline; HTTP goes to the effects sink),
+   then blender_backend + ps2_blender (subprocess to Blender).
+3. Waive what is not worth a case (server.py handler/model exports covered by their routes) with
+   `rust-anything obligations waive ... --reason`, attest the 6 families, then `rust-anything app lift .`.
 4. Phase 2, the engine "PS3+ Upgrade Pack" (roadmap above), only after Phase 1.
 
 ## Next steps, in order
@@ -156,3 +163,4 @@ Next, in order:
 - 2026-12-07 Neon: unit 2 (`projects-rs`) finished (all 9 functions, safe seeded inputs under `rust/state/`, gate passed `26/26` exact / 93% coverage, `Field::OptDict` added to `codeforge-web`, wired `GET/POST /api/projects`, HTTP replay `106/106`, fallback `33.0%`, commit `d7928d9`); unit 3 (`security-rs`) ported and gated (`423/423` + `169/169` held-out, commit `7ca8114`).
 - 2026-12-07 Neon (cont.): unit 4 `asset-library-rs` gated (`15/15`, 93% cov) + 5 `/api/library/*` routes wired (`ca1a745`, fallback `30.2%`); unit 5a `luau-compat-rs` gated (`16/16`, `5e5f0ec`); unit 5b `level-audit-rs` gated (`63/63` + `115` held-out, `326b0e3`) + shared `level_audit` & `mt19937` added to `codeforge-web`; unit 5c `level-studio-rs` gated (`32/32`, 76% cov) + 13 `/api/levels/*` routes wired (`4ac3b96`, HTTP replay `125/125`, fallback `22.4%`); unit 6 `recipe-dsl-rs` gated (`8/8`, 100% cov) + `POST /api/recipe/validate` wired (`9076b5e`); unit 7 `engine-bridge-rs` ported + 16 `/api/engine/*` routes wired (`9d0308e`, fallback `16.0%`); units 8-9 `ai-lessons-rs` (`5/5`, 92% cov) + `ai-memory-rs` (`7/7`, 74% cov) gated + 3 `/api/ai/*` routes wired (`8860127`, fallback **`14.4%` (`18/125`)**); live Rust server stress test passed (`24/24` E2E + `200` concurrent reqs in `0.15s` = **`1,291.7 req/s`**, 0 errors).
 - 2026-12-09 Claude: finished Neon's web_static step (headers, CRLF, howto), normalizers fixed, replay 125/125, fallback 7.2% (ffd3dc6).
+- 2026-12-09 Claude: 9 fallbacks ported + Rust 404 (faff163); 25 more cases, real engine updater, bindings (7843ccd): replay 150/150, 0% fallback; lift blockers 1558.
