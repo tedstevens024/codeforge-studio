@@ -222,10 +222,15 @@ impl Img {
         out
     }
 
-    /// Read a PNG as Pillow opens it (palette and tRNS expanded, 16-bit cut to the high byte).
+    /// Read a PNG file as Pillow opens it.
     pub fn open_png(path: &Path) -> Result<Img, String> {
-        let file = std::fs::File::open(path).map_err(|e| format!("FileNotFoundError: {e}"))?;
-        let mut dec = png::Decoder::new(std::io::BufReader::new(file));
+        let bytes = std::fs::read(path).map_err(|e| format!("FileNotFoundError: {e}"))?;
+        Img::decode_png(&bytes)
+    }
+
+    /// Decode PNG bytes as Pillow opens them (palette and tRNS expanded, 16-bit cut to the high byte).
+    pub fn decode_png(bytes: &[u8]) -> Result<Img, String> {
+        let mut dec = png::Decoder::new(std::io::Cursor::new(bytes));
         dec.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
         let mut reader = dec
             .read_info()
