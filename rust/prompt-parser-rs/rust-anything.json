@@ -1,0 +1,132 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/prompt_parser.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "prompt-parser-rs",
+  "exports": [
+    {
+      "name": "main_color_words",
+      "file": "generators/prompt_parser.py",
+      "line": 291,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parse_prompt",
+      "file": "generators/prompt_parser.py",
+      "line": 400,
+      "params": [
+        {
+          "name": "prompt",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "mode_override",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "resolution_override",
+          "ts_type": "int | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "seed_override",
+          "ts_type": "int | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "positive_prompt",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        },
+        {
+          "name": "negative_prompt",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\""
+        }
+      ],
+      "returns": "AssetSpec",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "seed_varied_spec",
+      "file": "generators/prompt_parser.py",
+      "line": 531,
+      "params": [
+        {
+          "name": "spec",
+          "ts_type": "AssetSpec",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "AssetSpec",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "seed_scale_jitter",
+      "file": "generators/prompt_parser.py",
+      "line": 556,
+      "params": [
+        {
+          "name": "seed",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "archetype",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Tuple",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "AssetSpec",
+      "file": "generators/prompt_parser.py",
+      "line": 220,
+      "reason": "class: decorated with `@dataclass`, public class attribute `accent_color`, public class attribute `archetype`, public class attribute `category`, public class attribute `combo_zombo_target`, public class attribute `filename_slug`, public class attribute `modifiers`, public class attribute `negative_prompt`, public class attribute `pbr_maps`, public class attribute `pixel_art`, public class attribute `positive_prompt`, public class attribute `primary_color`, public class attribute `prompt`, public class attribute `resolution`, public class attribute `secondary_color`, public class attribute `seed`, public class attribute `surface_role`"
+    }
+  ]
+}

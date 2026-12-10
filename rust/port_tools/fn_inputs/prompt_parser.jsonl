@@ -1,0 +1,74 @@
+{"fn": "parse_prompt", "args": ["rusty bloody industrial metal floor plate PBR 1024", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["pixel art medkit icon 64x64", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["tactical suppressed shotgun 3d model", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["hunched toxic zombie brute 3d", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["m4 rifle with red dot sight", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["pump shotgun with wooden stock", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["desert eagle pistol gold", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["dark red brick wall texture 2k", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["seamless mossy cobblestone floor", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["neon cyberpunk sci-fi panel 512", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["glowing green potion sprite", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["crosshair reticle 32", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["Hellhound quadruped beast", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["white tiles bathroom wall", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["camo fabric tarp", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["old wooden crate prop", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["explosive red oil drum barrel", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["street light lamp", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["dead tree", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["icy crystal rock", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["skull icon 16-bit retro", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["blood splatter decal", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["gem pickup star", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["shield badge emblem", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["a sword", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["   ", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["seed: 1234 chrome robot drone", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["SEED=99 Golden Revolver magnum", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["car", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["gas station building", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["black widow sniper rifle with scope", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["fps knife combat knife", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["mystery box chest", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["hazard stripes caution floor", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["organic flesh vein wall", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["lava rock 128", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["frozen icy ground texture 256", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["ui button panel hud", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["fireball explosion muzzle flash", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["hero knight warrior character sprite", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["slime monster enemy", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["zombie icon headshot", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["red laser sight smg", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["green beret soldier", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["ivory bone white handle revolver", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["lowpoly tree", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["glb model of a barricade sandbag", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["concrete pavement 4096x4096", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["silver bullet ammo box 3d", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["\u00dcn\u00efc\u00f6d\u00e9 caf\u00e9 rifle", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["mp40 smg brown grip", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["copper bronze brass pipes", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["tombstone gravestone headstone", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["table workbench", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["bottle perk flask 3d", null, null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["rusty barrel", "model_3d", null, null, "", ""]}
+{"fn": "parse_prompt", "args": ["rusty barrel", "texture_2d", 256, 7, "", ""]}
+{"fn": "parse_prompt", "args": ["rusty barrel", "sprite_2d", 0, -5, "glowing toxic", "rust"]}
+{"fn": "parse_prompt", "args": ["metal floor", "bogus", null, 1099511627776, "pixel 8bit", "pixel"]}
+{"fn": "parse_prompt", "args": ["zombie", null, 4000, null, "  Bloody Cracked  ", "  clean "]}
+{"fn": "main_color_words", "args": ["m4 with red dot sight"]}
+{"fn": "main_color_words", "args": ["dark red rifle with wooden stock"]}
+{"fn": "main_color_words", "args": ["black and gold pistol"]}
+{"fn": "main_color_words", "args": ["green eyes zombie"]}
+{"fn": "main_color_words", "args": [""]}
+{"fn": "main_color_words", "args": ["blue blue red"]}
+{"fn": "main_color_words", "args": ["red-dot sight on a white rifle"]}
+{"fn": "seed_scale_jitter", "args": [0, "pistol"]}
+{"fn": "seed_scale_jitter", "args": [1, "zombie"]}
+{"fn": "seed_scale_jitter", "args": [123456, "crate"]}
+{"fn": "seed_scale_jitter", "args": [2147483647, "rifle"]}
+{"fn": "seed_scale_jitter", "args": [-7, "robot"]}
+{"fn": "seed_scale_jitter", "args": [99, ""]}

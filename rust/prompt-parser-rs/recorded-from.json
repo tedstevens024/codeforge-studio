@@ -1,0 +1,27 @@
+{
+  "unit": "generators/prompt_parser.py",
+  "files": 1,
+  "fingerprint": "1585b687b4db8bd0",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 1031,
+  "cases_hash": "c87b3c6279046b8f",
+  "coverage": {
+    "lines": 457,
+    "reached": 440,
+    "files": [
+      {
+        "file": "generators/prompt_parser.py",
+        "lines": 457,
+        "reached": 440,
+        "missed": "239, 250, 300, 316, 466, 468, 470, 476, 484, 544-548, 551-553"
+      }
+    ]
+  },
+  "generated": 1031,
+  "dropped": 0,
+  "inapplicable": 0
+}

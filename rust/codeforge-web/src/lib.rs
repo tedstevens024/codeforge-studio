@@ -10,6 +10,7 @@
 
 pub mod level_audit;
 pub mod mt19937;
+pub mod np_random;
 pub mod pyjson;
 
 use axum::body::Body;
