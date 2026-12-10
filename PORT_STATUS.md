@@ -113,9 +113,7 @@ compared by decoded content (pixels, GLB structure + accessor data, audio sample
 `D:\vault 1 game stuff\ADR\ADR-020-codeforge-port-compare-decoded-assets.md`. The user also said: keep porting until
 everything is in Rust.
 
-**IN PROGRESS NOW (Claude):** numpy normal/standard_normal in codeforge-web/np_random.rs (ziggurat), then the generator
-modules in the "Next" order below, starting with textures_2d (the most numpy-heavy 2D writer), each gated and committed
-one at a time. If you (Neon) pick this up: read the newest Log lines first, they say which module is done.
+**IN PROGRESS NOW (Claude, 2026-12-10):** the remaining generator modules, one gated unit at a time. Done so far this run: textures_2d (12), physics_ps3 (13), fps_weapon_anims (14), humanoid_anims (15). Next: glb_tools, style_enforcer, variants, asset_qa, then the other asset writers. If you (Neon) pick this up: read the newest Log lines first.
 
 (Claude, 2026-12-09.)
 - Every recorded request is answered by Rust: HTTP replay **150/150, fallback 0.0%** (commits faff163, 7843ccd).
@@ -186,3 +184,6 @@ Next, in order:
 - 2026-12-09 Claude: unit 11 prompt-parser-rs gated + numpy-exact RNG (2c57bfc).
 - 2026-12-09 Claude: decision = compare decoded assets; starting numpy normal + generator modules.
 - 2026-12-09 Claude: unit 12 textures-2d-rs gated (29/29, held-out off per RULES: it writes folders); all 12 archetypes x 9 modifiers pixel-identical at 64/128/200/512/1000 px (`python rust/port_tools/check_textures.py 64 200`). New shared layer codeforge-web/src/nd.rs = numpy work-alike (dtype/casting rules, numpy's own float32 sin/cos/exp, pairwise sum, scipy gaussian_filter), checked by rust/port_tools/check_nd.py.
+- 2026-12-09 Claude: unit 13 physics-ps3-rs gated (799/799, held-out off: it writes files; written JSON byte-identical) (760a874).
+- 2026-12-10 Claude: unit 14 fps-weapon-anims-rs gated with held-out (1697/1697; inputs from 4 real weapon rigs) (297d6e6). New codeforge-web/src/pyval.rs: Python float()/truthiness/iteration/round/int-float arithmetic for bridge values.
+- 2026-12-10 Claude: unit 15 humanoid-anims-rs gated with held-out (1814/1814; 3D rigs fitted to 4 real character GLBs + 2D presets) (54b6a1f). Contains a bit-exact scipy Rotation work-alike (from_rotvec, compose, inv, apply = einsum order (m0v0+m2v2)+m1v1, as_euler xyz). NOTE: both crates' src/lib.rs have hand-patched signature defaults (=None); redo after `rust-anything refresh`.
