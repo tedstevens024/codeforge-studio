@@ -268,3 +268,82 @@ pub fn py_float(v: &Value) -> Result<f64, String> {
         _ => Err(type_err()),
     }
 }
+
+/// Python `repr()` of a str.
+pub fn py_repr_str(s: &str) -> String {
+    let q = if s.contains('\'') && !s.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut o = String::from(q);
+    for c in s.chars() {
+        match c {
+            '\\' => o.push_str("\\\\"),
+            '\n' => o.push_str("\\n"),
+            '\r' => o.push_str("\\r"),
+            '\t' => o.push_str("\\t"),
+            c if c == q => {
+                o.push('\\');
+                o.push(c);
+            }
+            c if (c as u32) < 0x20 || c as u32 == 0x7f => {
+                o.push_str(&format!("\\x{:02x}", c as u32))
+            }
+            c => o.push(c),
+        }
+    }
+    o.push(q);
+    o
+}
+
+/// Python `str(v)` when `top`, else `repr(v)` as used for container items.
+pub fn py_str(v: &Value, top: bool) -> String {
+    match v {
+        Value::Null => "None".into(),
+        Value::Bool(b) => (if *b { "True" } else { "False" }).into(),
+        Value::String(s) if top => s.clone(),
+        Value::String(s) => py_repr_str(s),
+        Value::Number(n) => match n.as_i64() {
+            Some(i) => i.to_string(),
+            None if n.is_u64() => n.to_string(),
+            None => crate::pyjson::float_repr(n.as_f64().unwrap_or(0.0)),
+        },
+        Value::Array(a) => format!(
+            "[{}]",
+            a.iter()
+                .map(|x| py_str(x, false))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        Value::Object(o) => {
+            if let Some(n) = o.get("$num").and_then(Value::as_str) {
+                return match n {
+                    "NaN" => "nan".into(),
+                    "Infinity" => "inf".into(),
+                    "-Infinity" => "-inf".into(),
+                    _ => "-0.0".into(),
+                };
+            }
+            if let Some(i) = o.get("$int").and_then(Value::as_str) {
+                return i.to_string();
+            }
+            if let Some(Value::Array(t)) = o.get("$tuple") {
+                let items: Vec<String> = t.iter().map(|x| py_str(x, false)).collect();
+                return if items.len() == 1 {
+                    format!("({},)", items[0])
+                } else {
+                    format!("({})", items.join(", "))
+                };
+            }
+            if is_dict(v) {
+                let items: Vec<String> = o
+                    .iter()
+                    .map(|(k, x)| format!("{}: {}", py_repr_str(k), py_str(x, false)))
+                    .collect();
+                return format!("{{{}}}", items.join(", "));
+            }
+            "<object>".into()
+        }
+    }
+}

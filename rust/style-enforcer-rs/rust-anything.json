@@ -1,0 +1,63 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/style_enforcer.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "style-enforcer-rs",
+  "exports": [
+    {
+      "name": "apply_style_bible_to_spec",
+      "file": "generators/style_enforcer.py",
+      "line": 28,
+      "params": [
+        {
+          "name": "spec",
+          "ts_type": "AssetSpec",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "style_bible",
+          "ts_type": "Record<string, unknown> | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "spec"
+      ]
+    },
+    {
+      "name": "score_image_against_style_bible",
+      "file": "generators/style_enforcer.py",
+      "line": 52,
+      "params": [
+        {
+          "name": "image_path",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "style_bible",
+          "ts_type": "Record<string, unknown> | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

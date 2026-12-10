@@ -1,0 +1,27 @@
+{
+  "unit": "generators/style_enforcer.py",
+  "files": 2,
+  "fingerprint": "db5f8e2bd406474e",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 625,
+  "cases_hash": "dacb9c9e8a85d70c",
+  "coverage": {
+    "lines": 55,
+    "reached": 53,
+    "files": [
+      {
+        "file": "generators/style_enforcer.py",
+        "lines": 55,
+        "reached": 53,
+        "missed": "24-25"
+      }
+    ]
+  },
+  "generated": 625,
+  "dropped": 0,
+  "inapplicable": 0
+}

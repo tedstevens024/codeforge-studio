@@ -13,6 +13,7 @@ pub mod mt19937;
 pub mod nd;
 pub mod np_random;
 mod np_ziggurat;
+pub mod pil;
 pub mod pyjson;
 pub mod pyval;
 

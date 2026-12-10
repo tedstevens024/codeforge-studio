@@ -113,7 +113,7 @@ compared by decoded content (pixels, GLB structure + accessor data, audio sample
 `D:\vault 1 game stuff\ADR\ADR-020-codeforge-port-compare-decoded-assets.md`. The user also said: keep porting until
 everything is in Rust.
 
-**IN PROGRESS NOW (Claude, 2026-12-10):** the remaining generator modules, one gated unit at a time. Done so far this run: textures_2d (12), physics_ps3 (13), fps_weapon_anims (14), humanoid_anims (15). Next: glb_tools, style_enforcer, variants, asset_qa, then the other asset writers. If you (Neon) pick this up: read the newest Log lines first.
+**IN PROGRESS NOW (Claude, 2026-12-10):** the remaining generator modules, one gated unit at a time. Done this run: textures_2d (12), physics_ps3 (13), fps_weapon_anims (14), humanoid_anims (15), plus a shared Pillow work-alike (codeforge-web/src/pil.rs: convert L/LA/RGB/RGBA, resize with all 6 filters incl. RGBA premultiply, PNG read/write; 1440/1440 identical to Pillow 13, `python rust/port_tools/check_pil.py`). DONE: unit 16 style_enforcer. WORKING ON: variants, then asset_qa, glb_tools (needs a normalizer for bytes_after, since PNG/JPEG bytes differ under ADR-020), then the other asset writers. Still missing from pil.rs: ImageDraw (line/ellipse/rectangle/polygon/rounded_rectangle/pieslice/arc), GaussianBlur, alpha_composite, paste with mask, filters, quantize. If you (Neon) pick this up: read the newest Log lines first.
 
 (Claude, 2026-12-09.)
 - Every recorded request is answered by Rust: HTTP replay **150/150, fallback 0.0%** (commits faff163, 7843ccd).
@@ -187,3 +187,5 @@ Next, in order:
 - 2026-12-09 Claude: unit 13 physics-ps3-rs gated (799/799, held-out off: it writes files; written JSON byte-identical) (760a874).
 - 2026-12-10 Claude: unit 14 fps-weapon-anims-rs gated with held-out (1697/1697; inputs from 4 real weapon rigs) (297d6e6). New codeforge-web/src/pyval.rs: Python float()/truthiness/iteration/round/int-float arithmetic for bridge values.
 - 2026-12-10 Claude: unit 15 humanoid-anims-rs gated with held-out (1814/1814; 3D rigs fitted to 4 real character GLBs + 2D presets) (54b6a1f). Contains a bit-exact scipy Rotation work-alike (from_rotvec, compose, inv, apply = einsum order (m0v0+m2v2)+m1v1, as_euler xyz). NOTE: both crates' src/lib.rs have hand-patched signature defaults (=None); redo after `rust-anything refresh`.
+- 2026-12-10 Claude: codeforge-web/src/pil.rs = Pillow work-alike (Resample.c fixed-point passes, ImagingScaleAffine nearest, Convert.c rules); check_pil.py 1440/1440 identical. Next unit 16 style_enforcer.
+- 2026-12-10 Claude: unit 16 style_enforcer gated (625/625, held-out 67/67). lib.rs hand patches to redo after `refresh`: `style_bible=None` on both signatures, and ORIGINAL_PACKAGES += "PIL" (so PIL.UnidentifiedImageError resolves). Python str()/repr() helpers moved to pyval.rs (py_str, py_repr_str).
