@@ -17,3 +17,4 @@
 {"name": "l16-sources-missing", "method": "POST", "path": "/api/levels/sources", "headers": {"Content-Type": "application/json"}, "body": "{\"folder\": \"D:/codeforge engine rust version/rust/state/no_such_dir\"}"}
 {"name": "l17-sources-remove", "method": "POST", "path": "/api/levels/sources/remove", "headers": {"Content-Type": "application/json"}, "body": "{\"folder\": \"D:/codeforge engine rust version/rust/state/no_such_dir\"}"}
 {"name": "l18-list-after", "method": "GET", "path": "/api/levels"}
+{"name": "l19-export", "method": "POST", "path": "/api/levels/rust_test_map/export", "headers": {"Content-Type": "application/json"}, "body": "{\"dest_folder\": \"D:/codeforge engine rust version/rust/state/export_test\", \"kind\": \"standalone\"}"}

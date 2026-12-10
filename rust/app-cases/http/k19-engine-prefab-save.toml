@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/engine/prefab/save"
+body = '{"name": "rust_test_prefab", "entities": [{"name": "crate", "type": "box", "position": [0, 1, 0]}]}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

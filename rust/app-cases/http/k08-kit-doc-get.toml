@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/kit/doc/game-concept"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/kit/lua-rules"
+body = '{"name": "rules", "content": "local x = 1\nwhile true do end\n"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

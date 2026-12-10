@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/kit/provenance"
+body = '{"key": "rust_test_asset", "source": "hand-made", "license": "CC0", "author": "tester", "files": ["a.png"]}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

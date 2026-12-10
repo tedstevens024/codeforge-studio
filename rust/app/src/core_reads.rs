@@ -616,6 +616,27 @@ pub fn unknown_to_python(path: &str) -> bool {
     !(known(path) || known(&alt))
 }
 
+// ---------------------------------------------------------------- engine updater
+
+fn port_result(r: Result<Value, String>) -> Response {
+    match r {
+        Ok(v) => web::json(&v),
+        Err(_) => web::internal_error(),
+    }
+}
+
+/// GET /api/engine/updates?online=true
+async fn api_engine_updates(Query(q): Query<HashMap<String, String>>) -> Response {
+    let online = q.get("online").is_none_or(|v| !matches!(v.to_ascii_lowercase().as_str(), "false" | "0" | "no" | "off" | "f" | "n"));
+    port_result(tokio::task::spawn_blocking(move || engine_bridge_rs::port::check_engine_updates(online)).await.unwrap_or_else(|e| Err(e.to_string())))
+}
+
+/// POST /api/engine/update?rebuild=true
+async fn api_engine_update(Query(q): Query<HashMap<String, String>>) -> Response {
+    let rebuild = q.get("rebuild").is_none_or(|v| !matches!(v.to_ascii_lowercase().as_str(), "false" | "0" | "no" | "off" | "f" | "n"));
+    port_result(engine_bridge_rs::port::trigger_engine_update(rebuild))
+}
+
 pub fn routes() -> Router<Original> {
     Router::new()
         .route("/api/assets", get(api_assets).fallback(original::proxy))
@@ -625,4 +646,6 @@ pub fn routes() -> Router<Original> {
         .route("/api/ai/slot", get(api_ai_slot).fallback(original::proxy))
         .route("/api/health", get(api_health).fallback(original::proxy))
         .route("/api/levels/copilot/lessons", get(api_levels_lessons).fallback(original::proxy))
+        .route("/api/engine/updates", get(api_engine_updates).fallback(original::proxy))
+        .route("/api/engine/update", axum::routing::post(api_engine_update).fallback(original::proxy))
 }

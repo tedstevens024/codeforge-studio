@@ -1162,34 +1162,122 @@ pub fn parse_locked_versions(lock_path: Option<PathBuf>) -> Result<Value, String
     Ok(Value::Object(out))
 }
 
+/// Port of `_cargo_env` (`generators/engine_bridge.py:746`): the environment `cargo` runs with.
+fn cargo_command(args: &[&str]) -> Command {
+    let mut c = Command::new("cargo");
+    c.args(args);
+    if let Ok(cert) = std::env::var("SSL_CERT_FILE")
+        && !cert.is_empty()
+        && std::env::var("CARGO_HTTP_CAINFO").map_or(true, |v| v.is_empty())
+    {
+        c.env("CARGO_HTTP_CAINFO", cert);
+    }
+    if std::env::var_os("CARGO_HTTP_CHECK_REVOKE").is_none() {
+        c.env("CARGO_HTTP_CHECK_REVOKE", "false");
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    c
+}
+
+/// Runs a command with a time limit; `None` when it could not start or ran out of time (subprocess.run timeout).
+fn run_with_timeout(mut c: Command, secs: u64) -> Option<std::process::Output> {
+    use std::process::Stdio;
+    let child = c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().ok()?;
+    let id = child.id();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(child.wait_with_output());
+    });
+    match rx.recv_timeout(std::time::Duration::from_secs(secs)) {
+        Ok(Ok(out)) => Some(out),
+        _ => {
+            #[cfg(windows)]
+            let _ = Command::new("taskkill").args(["/PID", &id.to_string(), "/T", "/F"]).output();
+            #[cfg(not(windows))]
+            let _ = Command::new("kill").arg(id.to_string()).output();
+            None
+        }
+    }
+}
+
+/// `shutil.which("cargo")`.
+fn cargo_on_path() -> bool {
+    let exts = std::env::var("PATHEXT").unwrap_or_else(|_| ".EXE".into());
+    std::env::var_os("PATH").is_some_and(|path| {
+        std::env::split_paths(&path).any(|d| {
+            d.join("cargo").is_file() || exts.split(';').filter(|e| !e.is_empty()).any(|e| d.join(format!("cargo{e}")).is_file())
+        })
+    })
+}
+
+/// Port of `_query_crates_io_latest` (`generators/engine_bridge.py:799`): `cargo search <crate> --limit 1`.
+fn query_crates_io_latest(krate: &str) -> Option<String> {
+    if !cargo_on_path() {
+        return None;
+    }
+    let out = run_with_timeout(cargo_command(&["search", krate, "--limit", "1"]), 12)?;
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    for line in text.lines() {
+        let Some(rest) = line.strip_prefix(krate) else { continue };
+        let rest = rest.trim_start_matches([' ', '\t']);
+        let Some(rest) = rest.strip_prefix('=') else { continue };
+        let rest = rest.trim_start_matches([' ', '\t']);
+        let Some(rest) = rest.strip_prefix('"') else { continue };
+        if let Some(v) = rest.split('"').next()
+            && !v.is_empty()
+            && rest.len() > v.len()
+        {
+            return Some(v.to_string());
+        }
+    }
+    None
+}
+
+fn set_update_state(status: &str, message: &str) {
+    if let Ok(mut st) = update_state_lock().lock() {
+        st["status"] = json!(status);
+        st["message"] = json!(message);
+    }
+}
+
 /// Port of `check_engine_updates` (`generators/engine_bridge.py:816`).
-pub fn check_engine_updates(_online: bool) -> Result<Value, String> {
+pub fn check_engine_updates(online: bool) -> Result<Value, String> {
+    set_update_state("checking", "Checking crates.io for latest Bevy, Rapier3D, Lua, and WGSL versions...");
     let installed = parse_locked_versions(None)?;
     let mut packages = Vec::new();
+    let mut any_update = false;
     for name in TRACKED_CRATES {
         let inst = installed
             .get(name)
             .and_then(|v| v.as_str())
-            .unwrap_or("not installed");
+            .unwrap_or("not installed")
+            .to_string();
+        let latest = if online { query_crates_io_latest(name) } else { Some(inst.clone()) };
+        let latest_s = latest.clone().filter(|v| !v.is_empty()).unwrap_or_else(|| inst.clone());
+        let upd = latest.as_deref().is_some_and(|l| !l.is_empty() && inst != "not installed" && l != inst);
+        any_update |= upd;
         packages.push(json!({
             "name": name,
             "installed": inst,
-            "latest": inst,
-            "update_available": false,
+            "latest": latest_s,
+            "update_available": upd,
         }));
     }
     let now = Local::now().format("%Y-%m-%d %H:%M:%S").to_string();
     let mut state = update_state_lock()
         .lock()
         .map_err(|_| "RuntimeError: lock poisoned".to_string())?;
-    *state = json!({
-        "status": "idle",
-        "message": "All engine binaries are up to date!",
-        "last_check": now,
-        "up_to_date": true,
-        "packages": packages,
-    });
+    state["status"] = json!("idle");
+    state["message"] = json!(if any_update { "Updates available for engine crates." } else { "All engine binaries are up to date!" });
+    state["last_check"] = json!(now);
+    state["up_to_date"] = json!(!any_update);
+    state["packages"] = json!(packages);
     let mut out = state.clone();
+    drop(state);
     out["prefs"] = get_updater_prefs()?;
     Ok(out)
 }
@@ -1205,8 +1293,58 @@ pub fn get_update_status() -> Result<Value, String> {
     Ok(out)
 }
 
-/// Port of `trigger_engine_update` (`generators/engine_bridge.py:851`).
-pub fn trigger_engine_update(_rebuild: bool) -> Result<Value, String> {
+/// The last 300 characters of a failed cargo run (stderr, else stdout, else the fallback).
+fn cargo_failure(out: &std::process::Output, fallback: &str) -> String {
+    let err = String::from_utf8_lossy(&out.stderr).into_owned();
+    let txt = if !err.is_empty() {
+        err
+    } else {
+        let o = String::from_utf8_lossy(&out.stdout).into_owned();
+        if o.is_empty() { fallback.to_string() } else { o }
+    };
+    let n = txt.chars().count();
+    txt.chars().skip(n.saturating_sub(300)).collect()
+}
+
+/// Port of `trigger_engine_update` (`generators/engine_bridge.py:851`): `cargo update` (+ `cargo build --release`)
+/// in engine/ on a background thread; progress goes to the update state.
+pub fn trigger_engine_update(rebuild: bool) -> Result<Value, String> {
+    let busy = update_state_lock()
+        .lock()
+        .map(|st| matches!(st["status"].as_str(), Some("updating" | "rebuilding")))
+        .unwrap_or(false);
+    if busy {
+        return get_update_status();
+    }
+    let dir = engine_dir();
+    std::thread::Builder::new()
+        .name("codeforge-engine-updater".into())
+        .spawn(move || {
+            set_update_state("updating", "Running cargo update for Bevy, Rapier3D, mlua, and naga...");
+            let mut c1 = cargo_command(&["update"]);
+            c1.current_dir(&dir);
+            match run_with_timeout(c1, 180) {
+                Some(r1) if r1.status.success() => {}
+                Some(r1) => return set_update_state("error", &cargo_failure(&r1, "cargo update failed")),
+                None => return set_update_state("error", "cargo update did not finish"),
+            }
+            if rebuild {
+                set_update_state("rebuilding", "Rebuilding native codeforge_engine binary...");
+                let mut c2 = cargo_command(&["build", "--release"]);
+                c2.current_dir(&dir);
+                match run_with_timeout(c2, 1800) {
+                    Some(r2) if r2.status.success() => {}
+                    Some(r2) => return set_update_state("error", &cargo_failure(&r2, "cargo build failed")),
+                    None => return set_update_state("error", "cargo build did not finish"),
+                }
+            }
+            if let Err(e) = check_engine_updates(false) {
+                return set_update_state("error", &e);
+            }
+            set_update_state("done", "Engine binaries updated & rebuilt cleanly!");
+        })
+        .map_err(|e| e.to_string())?;
+    set_update_state("updating", "Started engine update...");
     get_update_status()
 }
 

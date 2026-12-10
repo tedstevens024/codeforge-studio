@@ -1,0 +1,57 @@
+# Cases the obligations checker cannot attach on its own (see `rust-anything obligations --evidence`).
+# server.py registers the fixed /api/levels/* paths before /api/levels/{name}, so these cases reach the named route.
+
+[[bind]]
+obligation = "route:server.py#GET /api/levels/schema"
+cases = ["http:l01-schema", "http:a13-get-api-levels-schema"]
+reason = "registered before /api/levels/{name}, so the request is answered by the schema route"
+
+[[bind]]
+obligation = "route:server.py#GET /api/levels/catalog"
+cases = ["http:l02-catalog", "http:a14-get-api-levels-catalog"]
+reason = "registered before /api/levels/{name}, so the request is answered by the catalog route"
+
+[[bind]]
+obligation = "route:server.py#GET /api/levels/sources"
+cases = ["http:l03-sources", "http:a15-get-api-levels-sources"]
+reason = "registered before /api/levels/{name}, so the request is answered by the sources route"
+
+[[bind]]
+obligation = "route:server.py#GET /api/levels/{name}"
+cases = ["http:l09-get-created"]
+reason = "GET /api/levels/rust_test_map: no fixed /api/levels/* route has that name"
+
+[[bind]]
+obligation = "route:server.py#PUT /api/levels/{name}"
+cases = ["http:l11-put-save"]
+reason = "PUT /api/levels/rust_test_map is the only PUT on that path"
+
+[[bind]]
+obligation = "route:server.py#DELETE /api/levels/{name}"
+cases = ["http:l14-delete-copy"]
+reason = "DELETE /api/levels/rust_test_copy is the only DELETE on that path"
+
+[[bind]]
+obligation = "route:server.py#POST /api/levels/{name}/duplicate"
+cases = ["http:l12-duplicate"]
+reason = "POST /api/levels/rust_test_map/duplicate matches only the duplicate route"
+
+[[bind]]
+obligation = "route:server.py#POST /api/levels/{name}/export"
+cases = ["http:l19-export"]
+reason = "POST /api/levels/rust_test_map/export matches only the export route"
+
+[[bind]]
+obligation = "route:server.py#GET /api/engine/lua/{name}"
+cases = ["http:a27-get-api-engine-lua-game-rules-lua", "http:k17-engine-lua-get"]
+reason = "GET /api/engine/lua/<file> matches only the lua route"
+
+[[bind]]
+obligation = "route:server.py#GET /api/engine/scene/{name}"
+cases = ["http:a25-get-api-engine-scene-default-scene-json", "http:k22-engine-scene-get"]
+reason = "GET /api/engine/scene/<file> matches only the scene route"
+
+[[bind]]
+obligation = "route:server.py#GET /api/engine/wgsl/{name}"
+cases = ["http:a28-get-api-engine-wgsl-energy-shield-wgsl"]
+reason = "GET /api/engine/wgsl/<file> matches only the wgsl route"

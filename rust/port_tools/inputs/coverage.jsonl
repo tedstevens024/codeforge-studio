@@ -1,0 +1,24 @@
+{"name": "k00-kit-overview", "method": "GET", "path": "/api/kit/overview"}
+{"name": "k01-kit-genre", "method": "GET", "path": "/api/kit/genre/first-person-shooter"}
+{"name": "k02-kit-genre-missing", "method": "GET", "path": "/api/kit/genre/no-such-genre"}
+{"name": "k03-kit-persona", "method": "GET", "path": "/api/kit/persona/ai-programmer"}
+{"name": "k04-kit-workflow", "method": "GET", "path": "/api/kit/workflow/balance-check"}
+{"name": "k05-kit-release-itch", "method": "GET", "path": "/api/kit/release-checklist/itch"}
+{"name": "k06-kit-settings", "method": "POST", "path": "/api/kit/settings", "headers": {"Content-Type": "application/json"}, "body": "{\"genre\": \"first-person-shooter\", \"persona\": \"auto\", \"review_gate\": true}"}
+{"name": "k07-kit-doc-save", "method": "POST", "path": "/api/kit/doc", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"game-concept\", \"content\": \"# Concept\\n\\nA rust port test doc.\\n\"}"}
+{"name": "k08-kit-doc-get", "method": "GET", "path": "/api/kit/doc/game-concept"}
+{"name": "k09-kit-doc-missing", "method": "GET", "path": "/api/kit/doc/no-such-doc"}
+{"name": "k10-kit-provenance-save", "method": "POST", "path": "/api/kit/provenance", "headers": {"Content-Type": "application/json"}, "body": "{\"key\": \"rust_test_asset\", \"source\": \"hand-made\", \"license\": \"CC0\", \"author\": \"tester\", \"files\": [\"a.png\"]}"}
+{"name": "k11-kit-provenance", "method": "GET", "path": "/api/kit/provenance"}
+{"name": "k12-kit-validate-assets", "method": "POST", "path": "/api/kit/validate-assets", "headers": {"Content-Type": "application/json"}, "body": "{}"}
+{"name": "k13-kit-lua-rules", "method": "POST", "path": "/api/kit/lua-rules", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"rules\", \"content\": \"local x = 1\\nwhile true do end\\n\"}"}
+{"name": "k14-engine-updates-offline", "method": "GET", "path": "/api/engine/updates?online=false"}
+{"name": "k15-engine-updater-prefs", "method": "POST", "path": "/api/engine/updater-prefs", "headers": {"Content-Type": "application/json"}, "body": "{\"auto_check\": false}"}
+{"name": "k16-engine-lua-save", "method": "POST", "path": "/api/engine/lua/save", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"rust_test.lua\", \"code\": \"-- test\\nprint('hi')\\n\"}"}
+{"name": "k17-engine-lua-get", "method": "GET", "path": "/api/engine/lua/rust_test.lua"}
+{"name": "k18-engine-wgsl-save", "method": "POST", "path": "/api/engine/wgsl/save", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"rust_test.wgsl\", \"code\": \"// test\\n@fragment fn main() -> @location(0) vec4<f32> { return vec4<f32>(1.0); }\\n\"}"}
+{"name": "k19-engine-prefab-save", "method": "POST", "path": "/api/engine/prefab/save", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"rust_test_prefab\", \"entities\": [{\"name\": \"crate\", \"type\": \"box\", \"position\": [0, 1, 0]}]}"}
+{"name": "k20-engine-prefab-get", "method": "GET", "path": "/api/engine/prefab/rust_test_prefab"}
+{"name": "k21-engine-scene-save", "method": "POST", "path": "/api/engine/scene/save", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"rust_test_scene.json\", \"data\": {\"entities\": [], \"skybox\": \"golden_sunset\"}}"}
+{"name": "k22-engine-scene-get", "method": "GET", "path": "/api/engine/scene/rust_test_scene.json"}
+{"name": "k23-jobs-missing", "method": "GET", "path": "/api/jobs/no_such_job"}

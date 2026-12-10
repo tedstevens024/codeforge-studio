@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/kit/doc"
+body = '{"name": "game-concept", "content": "# Concept\n\nA rust port test doc.\n"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

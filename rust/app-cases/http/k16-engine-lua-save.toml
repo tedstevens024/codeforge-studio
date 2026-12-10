@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/engine/lua/save"
+body = '''{"name": "rust_test.lua", "code": "-- test\nprint('hi')\n"}'''
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

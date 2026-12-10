@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/levels/rust_test_map/export"
+body = '{"dest_folder": "D:/codeforge engine rust version/rust/state/export_test", "kind": "standalone"}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

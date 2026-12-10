@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/engine/updater-prefs"
+body = '{"auto_check": false}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

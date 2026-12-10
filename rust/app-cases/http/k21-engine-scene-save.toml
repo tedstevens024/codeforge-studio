@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/api/engine/scene/save"
+body = '{"name": "rust_test_scene.json", "data": {"entities": [], "skybox": "golden_sunset"}}'
+
+[request.headers]
+Content-Type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

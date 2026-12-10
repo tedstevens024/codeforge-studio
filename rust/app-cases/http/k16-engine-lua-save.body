@@ -1,0 +1,1 @@
+{"ok":true,"file":"rust_test.lua","validation":{"file":"C:\\Users\\Krist\\AppData\\Local\\Temp\\[..].lua","ok":true},"saved":true,"backup":"","luau_changes":[],"luau_problems":[],"code":"-- test\nprint('hi')\n"}

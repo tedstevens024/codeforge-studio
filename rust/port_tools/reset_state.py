@@ -26,7 +26,8 @@ def copytree(src: Path, dst: Path) -> None:
 copytree(SEED / "state", STATE)
 copytree(SEED / "workspaces", REPO / "workspaces")
 shutil.copyfile(SEED / "workspaces.json", REPO / "workspaces.json")
-tracked = ["projects.json", "skills", "engine/scenes", "engine/scripts", "engine/prefabs", "engine/assets/shaders", "library"]
+tracked = ["projects.json", "skills", "engine/scenes", "engine/scripts", "engine/prefabs", "engine/assets/shaders", "library",
+           "engine/updater_prefs.json", "design", "engine/scripts/.backups"]
 # One path at a time: a single path git does not track (engine/prefabs has no tracked files) makes a combined
 # `git checkout` fail as a whole, which silently left projects.json dirty between recordings.
 for path in tracked:
