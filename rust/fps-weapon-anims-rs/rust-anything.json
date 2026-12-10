@@ -1,0 +1,86 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/fps_weapon_anims.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "fps-weapon-anims-rs",
+  "exports": [
+    {
+      "name": "is_weapon_rig",
+      "file": "generators/fps_weapon_anims.py",
+      "line": 44,
+      "params": [
+        {
+          "name": "bone_names",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "match_fps_clip",
+      "file": "generators/fps_weapon_anims.py",
+      "line": 48,
+      "params": [
+        {
+          "name": "prompt",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "build_fps_clip",
+      "file": "generators/fps_weapon_anims.py",
+      "line": 96,
+      "params": [
+        {
+          "name": "clip_id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "bones",
+          "ts_type": "Record<string, unknown>[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "duration",
+          "ts_type": "number | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "weapon_kind",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"pistol\""
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

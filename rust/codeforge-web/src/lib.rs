@@ -14,6 +14,7 @@ pub mod nd;
 pub mod np_random;
 mod np_ziggurat;
 pub mod pyjson;
+pub mod pyval;
 
 use axum::body::Body;
 use axum::extract::Request;

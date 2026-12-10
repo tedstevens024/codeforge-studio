@@ -1,0 +1,27 @@
+{
+  "unit": "generators/fps_weapon_anims.py",
+  "files": 1,
+  "fingerprint": "109252cc8f0600fa",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 1697,
+  "cases_hash": "463d6780c355d3c0",
+  "coverage": {
+    "lines": 153,
+    "reached": 152,
+    "files": [
+      {
+        "file": "generators/fps_weapon_anims.py",
+        "lines": 153,
+        "reached": 152,
+        "missed": "68"
+      }
+    ]
+  },
+  "generated": 1697,
+  "dropped": 0,
+  "inapplicable": 0
+}
