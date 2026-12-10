@@ -131,6 +131,11 @@ def main() -> int:
             ("ui studio index", "GET", "/", None, 200),
             ("ui 3d scene editor", "GET", "/engine-editor", None, 200),
             ("ui embedded map builder", "GET", "/levels", None, 200),
+            ("static three.js vendor", "GET", "/static/vendor/three/build/three.module.js", None, 200),
+            ("skybox presets", "GET", "/api/skybox/presets", None, 200),
+            ("texture presets", "GET", "/api/texture/presets", None, 200),
+            ("ai howto", "GET", "/api/ai/howto", None, 200),
+            ("jobs list", "GET", "/api/jobs", None, 200),
         ]
         for label, method, path, body, want in checks:
             st, data = req(port, method, path, body)

@@ -1,0 +1,5 @@
+{"fn": "distill_lessons", "args": [2, 400]}
+{"fn": "write_lessons", "args": [2]}
+{"fn": "lessons_for_task", "args": ["model_3d"]}
+{"fn": "lessons_for_task", "args": ["map"]}
+{"fn": "lessons_for_task", "args": ["nonexistent"]}

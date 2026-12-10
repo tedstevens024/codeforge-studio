@@ -1,0 +1,7 @@
+{"fn": "get_slot_queue_stats", "args": []}
+{"fn": "record_ai_win", "args": ["sprite_2d", "pixel sword", "too short", "ai", 1.0]}
+{"fn": "record_ai_win", "args": ["sprite_2d", "pixel sword", "from PIL import Image\nimg = Image.new('RGBA', (64, 64))\nout_image = img\n", "ai", 0.95]}
+{"fn": "retrieve_few_shot", "args": ["sprite_2d", "iron pixel sword", 1, 900]}
+{"fn": "list_ai_wins", "args": [10]}
+{"fn": "repair_2d_ai_code", "args": ["```python\nimg = Image.new('RGBA', (32, 32))\nx = ImageFilter.MinFilter(4, 4)\n```"]}
+{"fn": "list_ai_failures", "args": [10]}

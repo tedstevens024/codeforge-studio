@@ -1005,6 +1005,7 @@ dependencies = [
  "projects-rs",
  "recipe-dsl-rs",
  "reqwest",
+ "rusqlite",
  "serde_json",
  "studio-kit-rs",
  "tokio",

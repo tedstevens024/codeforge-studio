@@ -12,8 +12,9 @@
   ],
   "normalizers": {
     "delts": "_[0-9]{8}_[0-9]{6}\\.level\\.json",
-    "uid": "id:o[0-9a-f]{5,14}",
-    "vram": "(used_mb|free_mb|usage_pct):\\s*[0-9.]+"
+    "uid": "o[0-9a-f]{5,14}",
+    "vram": "\"(used_mb|free_mb|usage_pct|co_op_cpu_bake)\":\\s*[0-9a-z.]+",
+    "vram2": "usage_pct[^,}]+"
   },
   "timeout_secs": 30,
   "http": {

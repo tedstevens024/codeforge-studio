@@ -27,11 +27,11 @@
     <div class="header-right">
       <button class="btn btn-secondary btn-sm" id="global-undo-btn" onclick="globalUndo()" title="Undo last change (Ctrl+Z)">↶</button>
       <button class="btn btn-secondary btn-sm" id="global-redo-btn" onclick="globalRedo()" title="Redo (Ctrl+Y / Ctrl+Shift+Z)">↷</button>
-      <button class="btn btn-purple btn-sm" onclick="window.open('/engine-editor','_blank')" title="Open Full-Screen Fyrox+Bevy 3D Scene Editor (Terrain, Rapier3D, Luau, WGSL)">🚀 3D Editor</button>
-      <button class="btn btn-secondary btn-sm" onclick="window.open('/levels','_blank')" title="Map Maker: build and play levels and zombie maps with your assets">🗺 Map Maker</button>
       <details class="tools-menu" style="position:relative;display:inline-block;">
         <summary class="btn btn-secondary btn-sm" style="list-style:none;cursor:pointer;">🛠 Tools ▾</summary>
-        <div style="position:absolute;right:0;top:calc(100% + 4px);z-index:999;min-width:210px;background:#111827;border:1px solid #334155;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 30px rgba(0,0,0,0.6);">
+        <div style="position:absolute;right:0;top:calc(100% + 4px);z-index:999;min-width:220px;background:#111827;border:1px solid #334155;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 30px rgba(0,0,0,0.6);">
+          <button class="btn btn-purple btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;window.open('/engine-editor','_blank')" title="Unified 3D Scene Editor &amp; Map Builder (Bevy, Rapier3D, Luau, WGSL, Terrain, Levels)">🚀 3D Scene Editor</button>
+          <hr style="border:none;border-top:1px solid #263248;margin:2px 0;" />
           <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;openModal('forge-modal')">🧬 Character Forge</button>
           <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;openSkyboxCreator()">🌌 360° Skybox Creator</button>
           <button class="btn btn-secondary btn-sm" style="text-align:left;" onclick="this.closest('details').open=false;openTextureCreator()">🧱 HD PBR Texture Creator</button>
@@ -801,7 +801,7 @@
       <div id="wiz-dots" class="wiz-dots"></div>
       <div id="wiz-step-0">
         <div class="wiz-title">Welcome to CodeForge Studio</div>
-        <p class="aic-sub">CodeForge makes game assets (3D models, textures, sprites, sounds, animations) and builds playable levels with the Map Maker. Everything runs on your own PC.</p>
+        <p class="aic-sub">CodeForge makes game assets (3D models, textures, sprites, sounds, animations) and builds playable levels and scenes inside the unified 3D Scene Editor. Everything runs on your own PC.</p>
         <p class="aic-sub">It works on its own with built-in procedural generators. Connect a local AI and it can also write custom assets from your descriptions. This takes about a minute.</p>
       </div>
       <div id="wiz-step-1" style="display:none;">
@@ -830,7 +830,7 @@
         <div id="wiz-summary" class="aic-sub"></div>
         <ul class="aic-sub" style="padding-left:18px;">
           <li>Type what you want in the prompt box and press <b>Generate</b>.</li>
-          <li>Open <b>🗺 Map Maker</b> to place your assets and build a playable level.</li>
+          <li>Open <b>🛠 Tools ▾ → 🚀 3D Scene Editor</b> to place your assets, build maps, and run playable 3D scenes.</li>
           <li>Change the AI any time with <b>⚙ AI Model</b> in the top bar.</li>
         </ul>
         <label class="aic-sub" style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="wiz-tour" checked /> Show me a quick tour of the studio</label>

@@ -1,8 +1,12 @@
 mod original;
 mod units;
+mod web_static;
 
 /// server.py `_optional_auth_middleware`: the token check on `/api/` and `no-store` on the pages.
-async fn auth(req: axum::extract::Request, next: axum::middleware::Next) -> axum::response::Response {
+async fn auth(
+    req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
     let path = req.uri().path().to_string();
     let header_tok = req
         .headers()
@@ -33,7 +37,8 @@ use original::shutdown_signal;
 async fn main() {
     original::report_fallbacks();
     let original = original::Original::start().await;
-    let app = units::router()
+    let app = web_static::routes()
+        .merge(units::router())
         .with_state(original.clone())
         .layer(axum::middleware::from_fn(auth));
     // server.py: `--port` (PORT here, as rust-anything starts it) or CODEFORGE_PORT, default 8787;

@@ -1,0 +1,16 @@
+{"fn": "check", "args": ["local x = 1\nreturn x"]}
+{"fn": "convert", "args": ["local x = 1\nreturn x"]}
+{"fn": "check", "args": ["for i = 1, 10 do\n  if i == 3 then goto cont end\n  print(i)\n  ::cont::\nend\n"]}
+{"fn": "convert", "args": ["for i = 1, 10 do\n  if i == 3 then goto cont end\n  print(i)\n  ::cont::\nend\n"]}
+{"fn": "check", "args": ["local x <const> = 42\nlocal y = math.atan(dy, dx)\nlocal z = math.atan(1.0)\n"]}
+{"fn": "convert", "args": ["local x <const> = 42\nlocal y = math.atan(dy, dx)\nlocal z = math.atan(1.0)\n"]}
+{"fn": "check", "args": ["local a = 1 & 2\nlocal b = 3 | 4\nlocal c = ~5\nlocal d = 1 << 2\nlocal e = 8 >> 1\n"]}
+{"fn": "convert", "args": ["local a = 1 & 2\nlocal b = 3 | 4\nlocal c = ~5\nlocal d = 1 << 2\nlocal e = 8 >> 1\n"]}
+{"fn": "check", "args": ["local f <close> = io.open('x')\nlocal n = math.tointeger(1.5)\nlocal fn = load('return 1')\n"]}
+{"fn": "convert", "args": ["local f <close> = io.open('x')\nlocal n = math.tointeger(1.5)\nlocal fn = load('return 1')\n"]}
+{"fn": "check", "args": ["local s = 'goto fake ::fake:: math.atan(1, 2) 1 & 2'\n-- comment: goto bad\nreturn s\n"]}
+{"fn": "convert", "args": ["local s = 'goto fake ::fake:: math.atan(1, 2) 1 & 2'\n-- comment: goto bad\nreturn s\n"]}
+{"fn": "check", "args": ["goto outside\n::outside::\nprint(1)\n"]}
+{"fn": "convert", "args": ["goto outside\n::outside::\nprint(1)\n"]}
+{"fn": "convert_file", "args": [{"$path": "D:\\codeforge engine rust version\\rust\\state\\luau_test\\sample.lua"}, false]}
+{"fn": "convert_file", "args": [{"$path": "D:\\codeforge engine rust version\\rust\\state\\luau_test\\sample.lua"}, true]}

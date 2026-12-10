@@ -1,0 +1,8 @@
+{"fn": "migrate_recipe", "args": [{"format": "codeforge-recipe-v1", "spec": {"prompt": "crate"}}]}
+{"fn": "migrate_recipe", "args": [{"format": "codeforge-recipe-v2", "version": 2, "spec": {"prompt": "rusted metal barrel", "category": "model_3d", "resolution": 512, "seed": 42}, "animations": []}]}
+{"fn": "validate_recipe", "args": [{"format": "codeforge-recipe-v2", "version": 2, "spec": {"prompt": "rusted metal barrel", "category": "model_3d", "resolution": 512, "seed": 42}, "animations": []}]}
+{"fn": "validate_recipe", "args": ["not_a_dict"]}
+{"fn": "validate_recipe", "args": [{"format": "bad", "spec": {"prompt": "  ", "category": "nope", "resolution": 16, "seed": "abc"}, "animations": "bad"}]}
+{"fn": "validate_recipe", "args": [{"format": "codeforge-recipe-v1", "spec": "bad"}]}
+{"fn": "validate_recipe_file", "args": [{"$path": "D:\\codeforge engine rust version\\rust\\state\\recipe_dsl_unit\\good_recipe.json"}]}
+{"fn": "validate_recipe_file", "args": [{"$path": "D:\\codeforge engine rust version\\rust\\state\\recipe_dsl_unit\\missing.json"}]}
