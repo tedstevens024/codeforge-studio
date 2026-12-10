@@ -10,6 +10,7 @@
 
 pub mod level_audit;
 pub mod mt19937;
+pub mod nd;
 pub mod np_random;
 mod np_ziggurat;
 pub mod pyjson;

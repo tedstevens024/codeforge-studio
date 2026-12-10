@@ -229,6 +229,11 @@ impl Generator {
         }
     }
 
+    /// `rng.random(dtype=np.float32)`: next_uint32 >> 8 scaled by 2^-24.
+    pub fn random_f32(&mut self) -> f32 {
+        (self.next_u32() >> 8) as f32 * (1.0 / 16_777_216.0)
+    }
+
     /// `rng.standard_normal()`: numpy's 256-box ziggurat (tables in np_ziggurat.rs).
     pub fn standard_normal(&mut self) -> f64 {
         use crate::np_ziggurat::{FI_DOUBLE, KI_DOUBLE, WI_DOUBLE};
