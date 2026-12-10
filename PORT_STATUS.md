@@ -108,6 +108,15 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 
 ## Now
 
+**DECIDED 2026-12-09 (user: "whatever is best for PS3-level game development"):** generated PNG/GLB/WAV files are
+compared by decoded content (pixels, GLB structure + accessor data, audio samples), not by file bytes. ADR:
+`D:\vault 1 game stuff\ADR\ADR-014-codeforge-port-compare-decoded-assets.md`. The user also said: keep porting until
+everything is in Rust.
+
+**IN PROGRESS NOW (Claude):** numpy normal/standard_normal in codeforge-web/np_random.rs (ziggurat), then the generator
+modules in the "Next" order below, starting with textures_2d (the most numpy-heavy 2D writer), each gated and committed
+one at a time. If you (Neon) pick this up: read the newest Log lines first, they say which module is done.
+
 (Claude, 2026-12-09.)
 - Every recorded request is answered by Rust: HTTP replay **150/150, fallback 0.0%** (commits faff163, 7843ccd).
   Rust now also serves /api/assets, /api/scene/list, /api/clips, /api/ai/settings (GET), /api/ai/slot, /api/health,
@@ -175,3 +184,4 @@ Next, in order:
 - 2026-12-09 Claude: finished Neon's web_static step (headers, CRLF, howto), normalizers fixed, replay 125/125, fallback 7.2% (ffd3dc6).
 - 2026-12-09 Claude: 9 fallbacks ported + Rust 404 (faff163); 25 more cases, real engine updater, bindings (7843ccd): replay 150/150, 0% fallback; lift blockers 1558.
 - 2026-12-09 Claude: unit 11 prompt-parser-rs gated + numpy-exact RNG (2c57bfc).
+- 2026-12-09 Claude: decision = compare decoded assets; starting numpy normal + generator modules.
