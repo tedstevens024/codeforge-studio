@@ -30,6 +30,55 @@ impl N {
     }
 }
 
+macro_rules! n_op {
+    ($tr:ident, $m:ident, $op:tt) => {
+        impl<T: Into<N>> std::ops::$tr<T> for N {
+            type Output = N;
+            fn $m(self, o: T) -> N {
+                match (self, o.into()) {
+                    (N::I(a), N::I(b)) => N::I(a $op b),
+                    (a, b) => N::F(a.f() $op b.f()),
+                }
+            }
+        }
+    };
+}
+n_op!(Add, add, +);
+n_op!(Sub, sub, -);
+n_op!(Mul, mul, *);
+impl std::ops::Neg for N {
+    type Output = N;
+    fn neg(self) -> N {
+        match self {
+            N::I(i) => N::I(-i),
+            N::F(f) => N::F(-f),
+        }
+    }
+}
+impl N {
+    /// A number that crossed the bridge (`bool` is an int, `$num`/`$int` markers included).
+    pub fn from_value(v: &Value) -> Option<N> {
+        match v {
+            Value::Bool(b) => Some(N::I(*b as i64)),
+            Value::Number(n) => Some(
+                n.as_i64()
+                    .map(N::I)
+                    .unwrap_or_else(|| N::F(n.as_f64().unwrap_or(0.0))),
+            ),
+            Value::Object(o) if o.contains_key("$num") => py_float(v).ok().map(N::F),
+            Value::Object(o) => o.get("$int")?.as_str()?.parse().ok().map(N::I),
+            _ => None,
+        }
+    }
+    /// The bridge value (ints stay ints).
+    pub fn value(self) -> Value {
+        match self {
+            N::I(i) => json!(i),
+            N::F(f) => bridge_float(f),
+        }
+    }
+}
+
 /// Python `round(n, d)`.
 pub fn rnd(n: N, d: i32) -> Value {
     match n {
