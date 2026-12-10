@@ -110,7 +110,7 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 
 **DECIDED 2026-12-09 (user: "whatever is best for PS3-level game development"):** generated PNG/GLB/WAV files are
 compared by decoded content (pixels, GLB structure + accessor data, audio samples), not by file bytes. ADR:
-`D:\vault 1 game stuff\ADR\ADR-014-codeforge-port-compare-decoded-assets.md`. The user also said: keep porting until
+`D:\vault 1 game stuff\ADR\ADR-020-codeforge-port-compare-decoded-assets.md`. The user also said: keep porting until
 everything is in Rust.
 
 **IN PROGRESS NOW (Claude):** numpy normal/standard_normal in codeforge-web/np_random.rs (ziggurat), then the generator
