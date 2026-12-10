@@ -122,6 +122,16 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
   ai_copilot 1747, pipeline 1654, map_copilot 1299, local_ai 1168, rig_3d 1022, advanced_edit 841, mesh_builder 728).
   Many write PNG/GLB/WAV with numpy/PIL: their Rust ports must produce the same bytes, which is the hard part.
 - Known gap: /api/ai/slot and /api/health report the copilot as idle while the copilot itself still runs in Python.
+- Unit 11 `prompt-parser-rs` DONE (2c57bfc): parse_prompt etc., 1031/1031 cases, gate passed. Not wired to a route:
+  it is the library pipeline.py's port will call.
+- `codeforge-web/src/np_random.rs` = numpy's default_rng (SeedSequence + PCG64: random, uniform, integers, choice,
+  shuffle), identical to numpy (`python rust/port_tools/check_np_random.py`). Still missing: normal/standard_normal
+  (numpy ziggurat tables; 5 uses) and the legacy RandomState (3 uses; MT19937 already in codeforge-web/mt19937.rs).
+- Two decisions before the image generators: (a) most remaining modules write PNG/GLB through PIL; matching the
+  recorded files byte for byte needs PIL's exact resampling + zlib's exact deflate. Proposal: compare decoded pixels /
+  parsed GLB instead of file bytes (normalizer or effects comparison). (b) sandbox + /api/custom-code + the copilots
+  run AI-written PYTHON; they cannot reach 0% Python until that code moves to Luau (the user-approved step after the
+  port), so lift needs either that switch first or those routes waived/kept with a reason.
 
 Next, in order:
 1. Pure-logic generator modules first (gate each with `rust-anything bridge/record/gate`, `--held-out-cases 0` when
@@ -164,3 +174,4 @@ Next, in order:
 - 2026-12-07 Neon (cont.): unit 4 `asset-library-rs` gated (`15/15`, 93% cov) + 5 `/api/library/*` routes wired (`ca1a745`, fallback `30.2%`); unit 5a `luau-compat-rs` gated (`16/16`, `5e5f0ec`); unit 5b `level-audit-rs` gated (`63/63` + `115` held-out, `326b0e3`) + shared `level_audit` & `mt19937` added to `codeforge-web`; unit 5c `level-studio-rs` gated (`32/32`, 76% cov) + 13 `/api/levels/*` routes wired (`4ac3b96`, HTTP replay `125/125`, fallback `22.4%`); unit 6 `recipe-dsl-rs` gated (`8/8`, 100% cov) + `POST /api/recipe/validate` wired (`9076b5e`); unit 7 `engine-bridge-rs` ported + 16 `/api/engine/*` routes wired (`9d0308e`, fallback `16.0%`); units 8-9 `ai-lessons-rs` (`5/5`, 92% cov) + `ai-memory-rs` (`7/7`, 74% cov) gated + 3 `/api/ai/*` routes wired (`8860127`, fallback **`14.4%` (`18/125`)**); live Rust server stress test passed (`24/24` E2E + `200` concurrent reqs in `0.15s` = **`1,291.7 req/s`**, 0 errors).
 - 2026-12-09 Claude: finished Neon's web_static step (headers, CRLF, howto), normalizers fixed, replay 125/125, fallback 7.2% (ffd3dc6).
 - 2026-12-09 Claude: 9 fallbacks ported + Rust 404 (faff163); 25 more cases, real engine updater, bindings (7843ccd): replay 150/150, 0% fallback; lift blockers 1558.
+- 2026-12-09 Claude: unit 11 prompt-parser-rs gated + numpy-exact RNG (2c57bfc).
