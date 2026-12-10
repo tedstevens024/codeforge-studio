@@ -1,5 +1,7 @@
 mod original;
 mod units;
+mod core_reads;
+mod py_routes;
 mod web_static;
 
 /// server.py `_optional_auth_middleware`: the token check on `/api/` and `no-store` on the pages.
@@ -17,6 +19,10 @@ async fn auth(
         codeforge_web::auth_rejects(&path, header_tok.as_deref(), req.uri().query())
     {
         return denied;
+    }
+    // FastAPI answers 404 itself for any path server.py does not serve (after the auth check above).
+    if core_reads::unknown_to_python(&path) {
+        return codeforge_web::detail(404, "Not Found");
     }
     let mut resp = next.run(req).await;
     if matches!(path.as_str(), "/" | "/levels" | "/engine-editor") || path.starts_with("/static/") {
@@ -38,6 +44,7 @@ async fn main() {
     original::report_fallbacks();
     let original = original::Original::start().await;
     let app = web_static::routes()
+        .merge(core_reads::routes())
         .merge(units::router())
         .with_state(original.clone())
         .layer(axum::middleware::from_fn(auth));
