@@ -16,6 +16,8 @@ for s, line in zip(seeds, rust):
     out.append(str(int(g.choice(3, p=[0.1, 0.6, 0.3]))))
     v = list(range(10)); g.shuffle(v); out.append(str(v).replace(" ", ""))
     out.append(repr(float(g.random())))
+    out += [repr(float(g.standard_normal())) for _ in range(400)]
+    out += [repr(float(g.normal(2.5, 0.75))) for _ in range(5)]
     want = f"{s} " + " ".join(out)
     if want != line:
         bad += 1

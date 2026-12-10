@@ -6,8 +6,8 @@ fn main() {
     for s in seeds {
         let mut g = Generator::default_rng(s);
         let mut out: Vec<String> = Vec::new();
-        for _ in 0..5 { out.push(format!("{:?}", g.random())); }
-        for _ in 0..5 { out.push(format!("{:?}", g.uniform(-0.25, 3.5))); }
+        for _ in 0..5 { out.push(codeforge_web::pyjson::float_repr(g.random())); }
+        for _ in 0..5 { out.push(codeforge_web::pyjson::float_repr(g.uniform(-0.25, 3.5))); }
         for (lo, hi) in [(0i64, 10i64), (-5, 5), (0, 1), (0, 1_000_000), (0, 6_000_000_000), (3, 4)] {
             out.push(g.integers(lo, hi).to_string());
         }
@@ -16,7 +16,9 @@ fn main() {
         let mut v: Vec<i32> = (0..10).collect();
         g.shuffle(&mut v);
         out.push(format!("{v:?}").replace(' ', ""));
-        out.push(format!("{:?}", g.random()));
+        out.push(codeforge_web::pyjson::float_repr(g.random()));
+        for _ in 0..400 { out.push(codeforge_web::pyjson::float_repr(g.standard_normal())); }
+        for _ in 0..5 { out.push(codeforge_web::pyjson::float_repr(g.normal(2.5, 0.75))); }
         println!("{s} {}", out.join(" "));
     }
 }

@@ -229,6 +229,44 @@ impl Generator {
         }
     }
 
+    /// `rng.standard_normal()`: numpy's 256-box ziggurat (tables in np_ziggurat.rs).
+    pub fn standard_normal(&mut self) -> f64 {
+        use crate::np_ziggurat::{FI_DOUBLE, KI_DOUBLE, WI_DOUBLE};
+        const R: f64 = 3.654_152_885_361_008_8;
+        const INV_R: f64 = 0.273_661_237_329_758_27;
+        loop {
+            let mut r = self.next_u64();
+            let idx = (r & 0xff) as usize;
+            r >>= 8;
+            let sign = r & 1;
+            let rabs = (r >> 1) & 0x000f_ffff_ffff_ffff;
+            let mut x = rabs as f64 * WI_DOUBLE[idx];
+            if sign == 1 {
+                x = -x;
+            }
+            if rabs < KI_DOUBLE[idx] {
+                return x;
+            }
+            if idx == 0 {
+                loop {
+                    let xx = -INV_R * (-self.random()).ln_1p();
+                    let yy = -(-self.random()).ln_1p();
+                    if yy + yy > xx * xx {
+                        return if (rabs >> 8) & 1 == 1 { -(R + xx) } else { R + xx };
+                    }
+                }
+            }
+            if (FI_DOUBLE[idx - 1] - FI_DOUBLE[idx]) * self.random() + FI_DOUBLE[idx] < (-0.5 * x * x).exp() {
+                return x;
+            }
+        }
+    }
+
+    /// `rng.normal(loc, scale)`
+    pub fn normal(&mut self, loc: f64, scale: f64) -> f64 {
+        loc + scale * self.standard_normal()
+    }
+
     /// `rng.shuffle(list)` (1-d).
     pub fn shuffle<T>(&mut self, xs: &mut [T]) {
         for i in (1..xs.len()).rev() {
