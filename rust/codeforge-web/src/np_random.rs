@@ -19,7 +19,9 @@ fn hashmix(value: u32, hash_const: &mut u32) -> u32 {
 }
 
 fn mix(x: u32, y: u32) -> u32 {
-    let r = MIX_MULT_L.wrapping_mul(x).wrapping_sub(MIX_MULT_R.wrapping_mul(y));
+    let r = MIX_MULT_L
+        .wrapping_mul(x)
+        .wrapping_sub(MIX_MULT_R.wrapping_mul(y));
     r ^ (r >> XSHIFT)
 }
 
@@ -100,7 +102,12 @@ impl Generator {
         let v = SeedSequence::new(seed).generate_state_u64(4);
         let initstate = (u128::from(v[0]) << 64) | u128::from(v[1]);
         let initseq = (u128::from(v[2]) << 64) | u128::from(v[3]);
-        let mut g = Self { state: 0, inc: (initseq << 1) | 1, has_u32: false, u32_buf: 0 };
+        let mut g = Self {
+            state: 0,
+            inc: (initseq << 1) | 1,
+            has_u32: false,
+            u32_buf: 0,
+        };
         g.step();
         g.state = g.state.wrapping_add(initstate);
         g.step();
@@ -257,11 +264,17 @@ impl Generator {
                     let xx = -INV_R * (-self.random()).ln_1p();
                     let yy = -(-self.random()).ln_1p();
                     if yy + yy > xx * xx {
-                        return if (rabs >> 8) & 1 == 1 { -(R + xx) } else { R + xx };
+                        return if (rabs >> 8) & 1 == 1 {
+                            -(R + xx)
+                        } else {
+                            R + xx
+                        };
                     }
                 }
             }
-            if (FI_DOUBLE[idx - 1] - FI_DOUBLE[idx]) * self.random() + FI_DOUBLE[idx] < (-0.5 * x * x).exp() {
+            if (FI_DOUBLE[idx - 1] - FI_DOUBLE[idx]) * self.random() + FI_DOUBLE[idx]
+                < (-0.5 * x * x).exp()
+            {
                 return x;
             }
         }

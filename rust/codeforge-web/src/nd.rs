@@ -12,6 +12,8 @@
 //! - `np.sum` (pairwise), `scipy.ndimage.gaussian_filter`, `np.linspace`, `np.meshgrid`.
 
 #![allow(clippy::needless_range_loop)]
+// numpy's constants are kept digit for digit.
+#![allow(clippy::excessive_precision)]
 
 use crate::np_random::Generator;
 
@@ -230,8 +232,16 @@ fn broadcast_shape(a: &[usize], b: &[usize]) -> Vec<usize> {
     let n = a.len().max(b.len());
     let mut out = vec![0; n];
     for i in 0..n {
-        let da = if i + a.len() >= n { a[i + a.len() - n] } else { 1 };
-        let db = if i + b.len() >= n { b[i + b.len() - n] } else { 1 };
+        let da = if i + a.len() >= n {
+            a[i + a.len() - n]
+        } else {
+            1
+        };
+        let db = if i + b.len() >= n {
+            b[i + b.len() - n]
+        } else {
+            1
+        };
         out[i] = if da == db {
             da
         } else if da == 1 {
@@ -288,18 +298,34 @@ fn zip2(a: &Arr, b: &Arr, dt_in: DType, dt_out: DType, f: impl Fn(f64, f64) -> f
     let ca = |v: f64| if a.dt == dt_in { v } else { cast(v, dt_in) };
     let cb = |v: f64| if b.dt == dt_in { v } else { cast(v, dt_in) };
     if a.shape == b.shape {
-        let d = a.d.iter().zip(&b.d).map(|(&x, &y)| f(ca(x), cb(y))).collect();
-        return Arr { shape: a.shape.clone(), dt: dt_out, d };
+        let d =
+            a.d.iter()
+                .zip(&b.d)
+                .map(|(&x, &y)| f(ca(x), cb(y)))
+                .collect();
+        return Arr {
+            shape: a.shape.clone(),
+            dt: dt_out,
+            d,
+        };
     }
     if b.d.len() == 1 && b.shape.len() <= a.shape.len() {
         let y = cb(b.d[0]);
         let d = a.d.iter().map(|&x| f(ca(x), y)).collect();
-        return Arr { shape: a.shape.clone(), dt: dt_out, d };
+        return Arr {
+            shape: a.shape.clone(),
+            dt: dt_out,
+            d,
+        };
     }
     if a.d.len() == 1 && a.shape.len() <= b.shape.len() {
         let x = ca(a.d[0]);
         let d = b.d.iter().map(|&y| f(x, cb(y))).collect();
-        return Arr { shape: b.shape.clone(), dt: dt_out, d };
+        return Arr {
+            shape: b.shape.clone(),
+            dt: dt_out,
+            d,
+        };
     }
     let out = broadcast_shape(&a.shape, &b.shape);
     let sa = bstrides(&a.shape, &out);
@@ -309,7 +335,11 @@ fn zip2(a: &Arr, b: &Arr, dt_in: DType, dt_out: DType, f: impl Fn(f64, f64) -> f
     for_each_index(&out, &[&sa, &sb], |flat, o| {
         d[flat] = f(ca(a.d[o[0]]), cb(b.d[o[1]]));
     });
-    Arr { shape: out, dt: dt_out, d }
+    Arr {
+        shape: out,
+        dt: dt_out,
+        d,
+    }
 }
 
 fn binop(a: &Arr, b: &Arr, op: Op) -> Arr {
@@ -335,19 +365,22 @@ fn binop_s(a: &Arr, s: Sc, op: Op, scalar_left: bool) -> Arr {
     );
     let out = if is_cmp(op) { DType::Bool } else { dt };
     let conv = a.dt != dt;
-    let d = a
-        .d
-        .iter()
-        .map(|&x| {
-            let x = if conv { cast(x, dt) } else { x };
-            if scalar_left {
-                apply(op, sv, x, dt)
-            } else {
-                apply(op, x, sv, dt)
-            }
-        })
-        .collect();
-    Arr { shape: a.shape.clone(), dt: out, d }
+    let d =
+        a.d.iter()
+            .map(|&x| {
+                let x = if conv { cast(x, dt) } else { x };
+                if scalar_left {
+                    apply(op, sv, x, dt)
+                } else {
+                    apply(op, x, sv, dt)
+                }
+            })
+            .collect();
+    Arr {
+        shape: a.shape.clone(),
+        dt: out,
+        d,
+    }
 }
 
 // ------------------------------------------------------------------------------------------
@@ -361,18 +394,30 @@ impl Arr {
     }
     pub fn full(shape: &[usize], v: f64, dt: DType) -> Self {
         let n = shape.iter().product();
-        Arr { shape: shape.to_vec(), dt, d: vec![cast(v, dt); n] }
+        Arr {
+            shape: shape.to_vec(),
+            dt,
+            d: vec![cast(v, dt); n],
+        }
     }
     pub fn zeros(shape: &[usize], dt: DType) -> Self {
         Self::full(shape, 0.0, dt)
     }
     /// `np.array([..], dtype)`
     pub fn from_vec(v: &[f64], dt: DType) -> Self {
-        Arr { shape: vec![v.len()], dt, d: v.iter().map(|&x| cast(x, dt)).collect() }
+        Arr {
+            shape: vec![v.len()],
+            dt,
+            d: v.iter().map(|&x| cast(x, dt)).collect(),
+        }
     }
     /// `np.arange(n)` (int64)
     pub fn arange(n: usize) -> Self {
-        Arr { shape: vec![n], dt: DType::I64, d: (0..n).map(|i| i as f64).collect() }
+        Arr {
+            shape: vec![n],
+            dt: DType::I64,
+            d: (0..n).map(|i| i as f64).collect(),
+        }
     }
     /// `np.linspace(start, stop, num, endpoint=..., dtype=dt)`
     pub fn linspace(start: f64, stop: f64, num: usize, endpoint: bool, dt: DType) -> Self {
@@ -381,17 +426,29 @@ impl Arr {
         let step = delta / div;
         let mut d: Vec<f64> = (0..num)
             .map(|i| {
-                let y = if step == 0.0 { (i as f64 / div) * delta } else { i as f64 * step };
+                let y = if step == 0.0 {
+                    (i as f64 / div) * delta
+                } else {
+                    i as f64 * step
+                };
                 y + start
             })
             .collect();
         if endpoint && num > 1 {
             d[num - 1] = stop;
         }
-        Arr { shape: vec![num], dt, d: d.into_iter().map(|v| cast(v, dt)).collect() }
+        Arr {
+            shape: vec![num],
+            dt,
+            d: d.into_iter().map(|v| cast(v, dt)).collect(),
+        }
     }
     pub fn scalar(v: f64, dt: DType) -> Self {
-        Arr { shape: vec![], dt, d: vec![cast(v, dt)] }
+        Arr {
+            shape: vec![],
+            dt,
+            d: vec![cast(v, dt)],
+        }
     }
     pub fn len(&self) -> usize {
         self.d.len()
@@ -421,7 +478,10 @@ pub fn meshgrid_ij(y: &Arr, x: &Arr) -> (Arr, Arr) {
             xx.push(x.d[j]);
         }
     }
-    (Arr::new(vec![h, w], y.dt, yy), Arr::new(vec![h, w], x.dt, xx))
+    (
+        Arr::new(vec![h, w], y.dt, yy),
+        Arr::new(vec![h, w], x.dt, xx),
+    )
 }
 
 // ------------------------------------------------------------------------------------------
@@ -438,7 +498,11 @@ fn float_dt(dt: DType) -> DType {
 
 impl Arr {
     fn map_dt(&self, dt: DType, f: impl Fn(f64) -> f64) -> Arr {
-        Arr { shape: self.shape.clone(), dt, d: self.d.iter().map(|&v| f(v)).collect() }
+        Arr {
+            shape: self.shape.clone(),
+            dt,
+            d: self.d.iter().map(|&v| f(v)).collect(),
+        }
     }
     pub fn astype(&self, dt: DType) -> Arr {
         self.map_dt(dt, |v| cast(v, dt))
@@ -447,11 +511,19 @@ impl Arr {
     pub fn e(&self) -> Arr {
         let mut s = self.shape.clone();
         s.push(1);
-        Arr { shape: s, dt: self.dt, d: self.d.clone() }
+        Arr {
+            shape: s,
+            dt: self.dt,
+            d: self.d.clone(),
+        }
     }
     pub fn reshape(&self, shape: &[usize]) -> Arr {
         assert_eq!(shape.iter().product::<usize>(), self.d.len());
-        Arr { shape: shape.to_vec(), dt: self.dt, d: self.d.clone() }
+        Arr {
+            shape: shape.to_vec(),
+            dt: self.dt,
+            d: self.d.clone(),
+        }
     }
     pub fn floor(&self) -> Arr {
         if !self.dt.is_float() {
@@ -586,7 +658,11 @@ impl Arr {
                 d[dst..dst + rest].copy_from_slice(&self.d[src..src + rest]);
             }
         }
-        Arr { shape: self.shape.clone(), dt: self.dt, d }
+        Arr {
+            shape: self.shape.clone(),
+            dt: self.dt,
+            d,
+        }
     }
     /// `grid[iy, ix]` for a 2-D (or 1-D when `ix` is None) grid and integer index arrays
     pub fn take2(&self, iy: &Arr, ix: Option<&Arr>) -> Arr {
@@ -608,17 +684,29 @@ impl Arr {
                     let c = n(xx.d[o[1]], w);
                     d[flat] = self.d[r * w + c];
                 });
-                Arr { shape: out, dt: self.dt, d }
+                Arr {
+                    shape: out,
+                    dt: self.dt,
+                    d,
+                }
             }
             None => {
                 let d = iy.d.iter().map(|&v| self.d[n(v, self.d.len())]).collect();
-                Arr { shape: iy.shape.clone(), dt: self.dt, d }
+                Arr {
+                    shape: iy.shape.clone(),
+                    dt: self.dt,
+                    d,
+                }
             }
         }
     }
     /// `np.sum(a)` over the whole (contiguous) array, numpy's pairwise order.
     pub fn sum(&self) -> f64 {
-        let dt = if self.dt.is_float() { self.dt } else { DType::I64 };
+        let dt = if self.dt.is_float() {
+            self.dt
+        } else {
+            DType::I64
+        };
         if self.d.is_empty() {
             return 0.0;
         }
@@ -646,14 +734,21 @@ pub fn where_(c: &Arr, a: &Arr, b: &Arr) -> Arr {
     let total: usize = out.iter().product();
     let mut d = vec![0.0; total];
     for_each_index(&out, &[&sc, &sa, &sb], |flat, o| {
-        d[flat] = if c.d[o[0]] != 0.0 { cast(a.d[o[1]], dt) } else { cast(b.d[o[2]], dt) };
+        d[flat] = if c.d[o[0]] != 0.0 {
+            cast(a.d[o[1]], dt)
+        } else {
+            cast(b.d[o[2]], dt)
+        };
     });
     Arr { shape: out, dt, d }
 }
 
 /// `np.stack(arrs, axis=-1)`
 pub fn stack_last(arrs: &[&Arr]) -> Arr {
-    let dt = arrs.iter().skip(1).fold(arrs[0].dt, |acc, a| promote(acc, a.dt));
+    let dt = arrs
+        .iter()
+        .skip(1)
+        .fold(arrs[0].dt, |acc, a| promote(acc, a.dt));
     let n = arrs[0].d.len();
     let k = arrs.len();
     let mut d = vec![0.0; n * k];
@@ -860,10 +955,14 @@ pub fn np_expf(x: f32) -> f32 {
         let diff = -(q - -125.0);
         let two_pow = 1i32.wrapping_shl(diff.round_ties_even() as u32);
         let qq = q.max(-125.0);
-        let p = f32::from_bits((poly.to_bits() as i32).wrapping_add((qq.round_ties_even() as i32) << 23) as u32);
+        let p = f32::from_bits(
+            (poly.to_bits() as i32).wrapping_add((qq.round_ties_even() as i32) << 23) as u32,
+        );
         p / two_pow as f32
     } else {
-        f32::from_bits((poly.to_bits() as i32).wrapping_add((q.round_ties_even() as i32) << 23) as u32)
+        f32::from_bits(
+            (poly.to_bits() as i32).wrapping_add((q.round_ties_even() as i32) << 23) as u32,
+        )
     }
 }
 
@@ -985,13 +1084,21 @@ pub fn rng_random(rng: &mut Generator, shape: &[usize], dt: DType) -> Arr {
 /// `rng.uniform(low, high, size=shape)` (float64)
 pub fn rng_uniform(rng: &mut Generator, low: f64, high: f64, shape: &[usize]) -> Arr {
     let n = shape.iter().product();
-    Arr::new(shape.to_vec(), DType::F64, (0..n).map(|_| rng.uniform(low, high)).collect())
+    Arr::new(
+        shape.to_vec(),
+        DType::F64,
+        (0..n).map(|_| rng.uniform(low, high)).collect(),
+    )
 }
 
 /// `rng.normal(loc, scale, size=shape)` (float64)
 pub fn rng_normal(rng: &mut Generator, loc: f64, scale: f64, shape: &[usize]) -> Arr {
     let n = shape.iter().product();
-    Arr::new(shape.to_vec(), DType::F64, (0..n).map(|_| rng.normal(loc, scale)).collect())
+    Arr::new(
+        shape.to_vec(),
+        DType::F64,
+        (0..n).map(|_| rng.normal(loc, scale)).collect(),
+    )
 }
 
 /// Python's `round(x)` for a float (ties to even), as an int.

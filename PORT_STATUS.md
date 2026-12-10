@@ -185,3 +185,4 @@ Next, in order:
 - 2026-12-09 Claude: 9 fallbacks ported + Rust 404 (faff163); 25 more cases, real engine updater, bindings (7843ccd): replay 150/150, 0% fallback; lift blockers 1558.
 - 2026-12-09 Claude: unit 11 prompt-parser-rs gated + numpy-exact RNG (2c57bfc).
 - 2026-12-09 Claude: decision = compare decoded assets; starting numpy normal + generator modules.
+- 2026-12-09 Claude: unit 12 textures-2d-rs gated (29/29, held-out off per RULES: it writes folders); all 12 archetypes x 9 modifiers pixel-identical at 64/128/200/512/1000 px (`python rust/port_tools/check_textures.py 64 200`). New shared layer codeforge-web/src/nd.rs = numpy work-alike (dtype/casting rules, numpy's own float32 sin/cos/exp, pairwise sum, scipy gaussian_filter), checked by rust/port_tools/check_nd.py.

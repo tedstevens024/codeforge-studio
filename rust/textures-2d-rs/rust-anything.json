@@ -1,0 +1,55 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/textures_2d.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "textures-2d-rs",
+  "exports": [
+    {
+      "name": "generate_texture_pbr",
+      "file": "generators/textures_2d.py",
+      "line": 561,
+      "params": [
+        {
+          "name": "spec",
+          "ts_type": "AssetSpec",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "out_dir",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, string>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "tileable_value_noise",
+      "file": "generators/textures_2d.py",
+      "line": 31,
+      "reason": "uses `Generator`, a lazy iterator"
+    },
+    {
+      "name": "tileable_fbm",
+      "file": "generators/textures_2d.py",
+      "line": 59,
+      "reason": "takes `**kwargs`"
+    },
+    {
+      "name": "tileable_voronoi",
+      "file": "generators/textures_2d.py",
+      "line": 90,
+      "reason": "takes `**kwargs`"
+    }
+  ]
+}

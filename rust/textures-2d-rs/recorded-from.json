@@ -1,0 +1,27 @@
+{
+  "unit": "generators/textures_2d.py",
+  "files": 2,
+  "fingerprint": "4dda785e02eea2b0",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 29,
+  "cases_hash": "f7eeacaf11e3b06e",
+  "coverage": {
+    "lines": 431,
+    "reached": 427,
+    "files": [
+      {
+        "file": "generators/textures_2d.py",
+        "lines": 431,
+        "reached": 427,
+        "missed": "71, 73, 100, 102"
+      }
+    ]
+  },
+  "generated": 29,
+  "dropped": 0,
+  "inapplicable": 0
+}
