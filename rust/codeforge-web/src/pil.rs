@@ -277,7 +277,8 @@ impl Img {
         });
         enc.set_depth(png::BitDepth::Eight);
         let mut wr = enc.write_header().map_err(|e| format!("OSError: {e}"))?;
-        wr.write_image_data(&self.bands_flat()).map_err(|e| format!("OSError: {e}"))?;
+        wr.write_image_data(&self.bands_flat())
+            .map_err(|e| format!("OSError: {e}"))?;
         wr.finish().map_err(|e| format!("OSError: {e}"))?;
         Ok(buf)
     }

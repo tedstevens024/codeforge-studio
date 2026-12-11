@@ -1135,3 +1135,81 @@ pub fn bridge_float(f: f64) -> serde_json::Value {
         serde_json::json!(f)
     }
 }
+
+/// A numpy array as the rust-anything bridge carries it: `{"$numpy": {dtype, shape, values}}` with
+/// the values nested by shape. Float values are written as `bridge_float`, int dtypes as ints.
+pub fn np_encode(dtype: &str, shape: &[usize], vals: &[f64]) -> serde_json::Value {
+    fn nest(dtype: &str, shape: &[usize], vals: &[f64]) -> serde_json::Value {
+        if shape.len() <= 1 {
+            let is_int = dtype.starts_with("int") || dtype.starts_with("uint") || dtype == "bool";
+            return serde_json::Value::Array(
+                vals.iter()
+                    .map(|&v| {
+                        if dtype == "bool" {
+                            serde_json::json!(v != 0.0)
+                        } else if is_int {
+                            serde_json::json!(v as i64)
+                        } else {
+                            bridge_float(v)
+                        }
+                    })
+                    .collect(),
+            );
+        }
+        let step: usize = shape[1..].iter().product();
+        serde_json::Value::Array(
+            (0..shape[0])
+                .map(|i| nest(dtype, &shape[1..], &vals[i * step..(i + 1) * step]))
+                .collect(),
+        )
+    }
+    serde_json::json!({"$numpy": {"dtype": dtype, "shape": shape, "values": nest(dtype, shape, vals)}})
+}
+
+/// The dtype, shape and flat values of a bridged `$numpy` value.
+pub fn np_decode(v: &serde_json::Value) -> Option<(String, Vec<usize>, Vec<f64>)> {
+    fn flat(v: &serde_json::Value, out: &mut Vec<f64>) -> Option<()> {
+        match v {
+            serde_json::Value::Array(a) => a.iter().try_for_each(|x| flat(x, out)),
+            serde_json::Value::Bool(b) => {
+                out.push(f64::from(u8::from(*b)));
+                Some(())
+            }
+            x => {
+                out.push(bridged_number(x)?);
+                Some(())
+            }
+        }
+    }
+    let o = v.get("$numpy")?;
+    let dtype = o.get("dtype")?.as_str()?.to_string();
+    let shape = o
+        .get("shape")?
+        .as_array()?
+        .iter()
+        .map(|s| s.as_u64().map(|u| u as usize))
+        .collect::<Option<Vec<_>>>()?;
+    let mut vals = vec![];
+    flat(o.get("values")?, &mut vals)?;
+    Some((dtype, shape, vals))
+}
+
+/// A JSON number, or the bridge's `{"$float": ".."}` / `{"$num": ..}` / `{"$int": ..}` forms.
+pub fn bridged_number(v: &serde_json::Value) -> Option<f64> {
+    if let Some(f) = v.as_f64() {
+        return Some(f);
+    }
+    let o = v.as_object()?;
+    if let Some(s) = o.get("$float").and_then(|s| s.as_str()) {
+        return s.parse().ok();
+    }
+    if let Some(s) = o.get("$int").and_then(|s| s.as_str()) {
+        return s.parse::<f64>().ok();
+    }
+    match o.get("$num")?.as_str()? {
+        "NaN" => Some(f64::NAN),
+        "Infinity" => Some(f64::INFINITY),
+        "-Infinity" => Some(f64::NEG_INFINITY),
+        _ => Some(-0.0),
+    }
+}

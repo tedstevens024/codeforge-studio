@@ -1,0 +1,190 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/humanoid_body.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "humanoid-body-rs",
+  "exports": [
+    {
+      "name": "tube_mesh",
+      "file": "generators/humanoid_body.py",
+      "line": 31,
+      "params": [
+        {
+          "name": "a",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "b",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "profile",
+          "ts_type": "Tuple[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "segments",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "12"
+        },
+        {
+          "name": "rings",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "10"
+        },
+        {
+          "name": "flat",
+          "ts_type": "number[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "thin",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false,
+          "default": "1.0"
+        },
+        {
+          "name": "cap_a",
+          "ts_type": "boolean",
+          "optional": true,
+          "rest": false,
+          "default": "True"
+        },
+        {
+          "name": "cap_b",
+          "ts_type": "boolean",
+          "optional": true,
+          "rest": false,
+          "default": "True"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "humanoid_joints",
+      "file": "generators/humanoid_body.py",
+      "line": 109,
+      "params": [
+        {
+          "name": "height",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false,
+          "default": "1.78"
+        },
+        {
+          "name": "style",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"soldier\""
+        },
+        {
+          "name": "build",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false,
+          "default": "1.0"
+        }
+      ],
+      "returns": "Record<string, np.ndarray>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "finger_points",
+      "file": "generators/humanoid_body.py",
+      "line": 158,
+      "params": [
+        {
+          "name": "J",
+          "ts_type": "Record<string, np.ndarray>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "side",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "H",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, Tuple>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "skeleton_from_joints",
+      "file": "generators/humanoid_body.py",
+      "line": 181,
+      "params": [
+        {
+          "name": "J",
+          "ts_type": "Record<string, np.ndarray>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "H",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Dict[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "add_tube",
+      "file": "generators/humanoid_body.py",
+      "line": 99,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "build_humanoid_body",
+      "file": "generators/humanoid_body.py",
+      "line": 215,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "ground_body",
+      "file": "generators/humanoid_body.py",
+      "line": 262,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    }
+  ]
+}
