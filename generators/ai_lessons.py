@@ -14,8 +14,12 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 from .ai_memory import STATE_DIR, list_ai_failures
+import os
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# CODEFORGE_BASE_DIR wins when set (packaged launcher / rust-anything env.sh point it at the
+# repo root in dev - identical to __file__ - and at the install folder in the distributable).
+_CF_BASE_ENV = os.environ.get("CODEFORGE_BASE_DIR", "").strip()
+BASE_DIR = Path(_CF_BASE_ENV) if _CF_BASE_ENV else Path(__file__).resolve().parent.parent
 LESSONS_FILE = STATE_DIR / "auto_lessons.md"
 MAX_CHARS_PER_TASK = 520
 

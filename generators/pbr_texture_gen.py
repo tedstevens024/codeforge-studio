@@ -17,8 +17,12 @@ from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 from PIL import Image
+import os
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# CODEFORGE_BASE_DIR wins when set (packaged launcher / rust-anything env.sh point it at the
+# repo root in dev - identical to __file__ - and at the install folder in the distributable).
+_CF_BASE_ENV = os.environ.get("CODEFORGE_BASE_DIR", "").strip()
+BASE_DIR = Path(_CF_BASE_ENV) if _CF_BASE_ENV else Path(__file__).resolve().parent.parent
 from .security import get_output_dir  # honours CODEFORGE_OUTPUT_DIR
 OUTPUT_DIR = get_output_dir()
 

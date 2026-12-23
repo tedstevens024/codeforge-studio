@@ -21,7 +21,34 @@ It works on its own with built-in procedural generators. Connect **any local AI*
 from your descriptions. The same studio ships a native **Rust + Bevy** game engine, a Map Maker converter, an MCP server
 for AI coding agents, and a Rust server front door.
 
-## Quick start (Windows)
+## Download & install (Windows — no Python needed)
+
+Grab the newest **`CodeForgeStudio-<version>-win-x64.zip`** from the
+[GitHub Releases](https://github.com/tedstevens024/codeforge-studio/releases) page:
+
+1. Extract the zip to any folder your user account can write to (for example `C:\Users\you\CodeForgeStudio`).
+2. Double-click **`CodeForgeStudio.exe`**.
+3. Your browser opens at `http://127.0.0.1:8787` — the studio is ready.
+
+The package is fully self-contained: the **Rust** server front door (70 natively ported API routes),
+an embedded Python backend runtime, and the native **Bevy** game engine. Nothing else is installed —
+no Python, no pip, no Rust toolchain. Your generated assets, levels and AI settings stay inside the
+extracted folder (`output\`, `levels\`, `ai_settings.json`); delete the folder to uninstall.
+
+The launcher picks a free port automatically, so several copies can run side by side. Close the
+console window (or press Ctrl+C in it) to stop the studio.
+
+**Build the package yourself** (Windows, needs cargo + Python):
+
+```
+python -m pip install pyinstaller
+cargo build --release --manifest-path rust/app/Cargo.toml
+cargo build --release                      # inside engine/ — or drop a Releases engine exe into engine/
+python packaging/build_studio_release.py 1.0.0
+python packaging/smoke_test_dist.py        # verifies the zip end to end
+```
+
+## Quick start (Windows, from source)
 
 1. Install **Python 3.10 or newer** from python.org. During setup, tick **"Add python.exe to PATH"**.
 2. Double-click **`START_GENERATOR.bat`**.

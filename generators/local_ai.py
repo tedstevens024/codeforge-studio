@@ -19,9 +19,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .gpu_queue import gpu_slot
+import os
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# CODEFORGE_BASE_DIR wins when set (packaged launcher / rust-anything env.sh point it at the
+# repo root in dev - identical to __file__ - and at the install folder in the distributable).
+_CF_BASE_ENV = os.environ.get("CODEFORGE_BASE_DIR", "").strip()
+BASE_DIR = Path(_CF_BASE_ENV) if _CF_BASE_ENV else Path(__file__).resolve().parent.parent
 # CODEFORGE_AI_SETTINGS lets a test server use its own settings file instead of the real one.
 SETTINGS_PATH = Path(__import__("os").environ.get("CODEFORGE_AI_SETTINGS") or (BASE_DIR / "ai_settings.json"))
 ERROR_LOG_PATH = BASE_DIR / "codeforge_errors.log"

@@ -410,6 +410,45 @@ generator port stays tracked in `docs/dev/PORT_STATUS.md`).
 - No recorded HTTP case covers the three new endpoints (`rust/app-cases/http` = 150 cases, none matching), so the
   replay suite is unaffected by the Python-side changes.
 
+## Distribution - install-anywhere Windows package (2026-12-23, user request)
+
+**Status:** complete. `dist/CodeForgeStudio-1.0.0-win-x64.zip` (118.9 MB) - extract anywhere,
+double-click `CodeForgeStudio.exe`, browser opens the studio. No Python/pip/Rust needed on the target.
+
+### What was built
+- `rust/app/src/bin/studio_launcher.rs` (new `studio_launcher` bin -> `CodeForgeStudio.exe`): finds the
+  install folder, picks a free port (CODEFORGE_PORT/8787 scan), creates install-local `output/`+`levels/`,
+  sets `CODEFORGE_BASE_DIR`/`CODEFORGE_REPO_ROOT`/`CODEFORGE_BACKEND_EXE`/`CODEFORGE_OUTPUT_DIR`/
+  `CODEFORGE_LEVELS_DIR`/`CODEFORGE_AI_SETTINGS`, starts the Rust front door, raw-socket health poll
+  (180 s budget), opens the browser, passes the child's exit code through. Std-only, 0.3 MB.
+- `rust/app/src/original.rs`: the front door no longer depends on the compile-time checkout -
+  `CODEFORGE_REPO_ROOT` overrides the baked ROOT (current_dir + resolve), and `CODEFORGE_BACKEND_EXE`
+  starts a packaged backend exe directly instead of `python rust/port_tools/run_original.py`.
+  Dev/replay behavior is unchanged when the env vars are absent.
+- **One BASE_DIR for the whole install**: all 16 `generators/*` modules that derived
+  `BASE_DIR = Path(__file__).resolve().parent.parent` now honour `CODEFORGE_BASE_DIR` when set
+  (dev/replay set it to the repo root - identical value, zero behavior change; the packaged launcher
+  sets it to the install folder, so the frozen backend and the Rust front door share `web/`, `skills/`,
+  `engine/`, `workspaces.json`, `asset_library.db`). Verified: 42 pytest green after the patch.
+- `packaging/build_studio_release.py` (new): cargo release build -> PyInstaller onedir of `server.py`
+  (excludes torch/cv2/pygame/matplotlib/Qt - 2.5 GB of build-machine-only DLLs; bundles
+  `generators/templates` for the Phase 7 Luau generator) -> assembles web/, skills/, docs/dev,
+  engine/ (exe + assets), server/, fresh output/ + levels/, README.txt, LICENSE, TUTORIAL_GUIDE.md,
+  build-info.json -> zips. User data is never bundled (fresh staging, ai_failures.jsonl excluded).
+- `packaging/smoke_test_dist.py` (new): extracts the zip, runs the real launcher, and verifies
+  18 checks: binaries present, health, web UI, levels API, `/api/engine/status` finds the bundled
+  engine, PUT level -> POST to-native -> scene + Luau script + gameplay data land in the install,
+  data stays install-local, and the BUNDLED engine runs the converted scene (`--lua-smoke 240`,
+  zero errors). **18/18 passed.**
+
+### Verification
+- `python packaging/build_studio_release.py 1.0.0` -> 118.9 MB zip (first attempt was 2.6 GB before
+  the torch/cv2/pygame excludes - fixed).
+- `python packaging/smoke_test_dist.py` -> 18/18 (twice, including the engine smoke of the converted scene).
+- BASE_DIR patch regression: `pytest tests/test_level_studio.py tests/test_codeforge_engine.py
+  tests/test_level_to_bevy.py tests/test_gpu_queue.py tests/test_engine_prebuilt.py` -> 42 passed, 1 skipped.
+- `cargo build --release` (rust/app): both bins, 0 warnings.
+
 ### Final Verification Checklist (run 2026-12-23)
 - Python: `py_compile` on every edited file OK; `pytest tests/test_level_to_bevy.py` 9/9; Phase 1-6 suites
   (docs/media, engine_prebuilt, seed_recipe, gpu_queue, all_6_upgrades, codeforge_engine, mcp_server, level_studio,

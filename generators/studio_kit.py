@@ -20,8 +20,12 @@ import time
 import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+import os
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# CODEFORGE_BASE_DIR wins when set (packaged launcher / rust-anything env.sh point it at the
+# repo root in dev - identical to __file__ - and at the install folder in the distributable).
+_CF_BASE_ENV = os.environ.get("CODEFORGE_BASE_DIR", "").strip()
+BASE_DIR = Path(_CF_BASE_ENV) if _CF_BASE_ENV else Path(__file__).resolve().parent.parent
 KIT_DIR = BASE_DIR / "skills" / "studio_kit"
 TEMPLATES_DIR = KIT_DIR / "templates"
 

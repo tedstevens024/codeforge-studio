@@ -17,8 +17,12 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import level_studio as L
 from . import level_audit as A
+import os
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# CODEFORGE_BASE_DIR wins when set (packaged launcher / rust-anything env.sh point it at the
+# repo root in dev - identical to __file__ - and at the install folder in the distributable).
+_CF_BASE_ENV = os.environ.get("CODEFORGE_BASE_DIR", "").strip()
+BASE_DIR = Path(_CF_BASE_ENV) if _CF_BASE_ENV else Path(__file__).resolve().parent.parent
 LESSONS_FILE = BASE_DIR / "skills" / "map_maker_lessons.md"
 
 SIDES = ("north", "south", "east", "west")

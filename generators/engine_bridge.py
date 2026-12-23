@@ -19,7 +19,10 @@ from typing import Any, Dict, List, Optional, Tuple
 from .gpu_queue import gpu_slot
 from .security import get_output_dir, safe_asset_id, safe_resolve_under
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# CODEFORGE_BASE_DIR wins when set (packaged launcher / rust-anything env.sh point it at the
+# repo root in dev - identical to __file__ - and at the install folder in the distributable).
+_CF_BASE_ENV = os.environ.get("CODEFORGE_BASE_DIR", "").strip()
+BASE_DIR = Path(_CF_BASE_ENV) if _CF_BASE_ENV else Path(__file__).resolve().parent.parent
 ENGINE_DIR = BASE_DIR / "engine"
 SCENES_DIR = ENGINE_DIR / "scenes"
 SCRIPTS_DIR = ENGINE_DIR / "scripts"

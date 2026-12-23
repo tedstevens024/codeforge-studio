@@ -21,8 +21,12 @@ from .mesh_builder import _rot_matrix
 from .rig_2d import _compute_2d_skin_weights
 from .rig_3d import read_glb_geometry
 from .sprites_2d import _pixelate_with_outline
+import os
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# CODEFORGE_BASE_DIR wins when set (packaged launcher / rust-anything env.sh point it at the
+# repo root in dev - identical to __file__ - and at the install folder in the distributable).
+_CF_BASE_ENV = os.environ.get("CODEFORGE_BASE_DIR", "").strip()
+BASE_DIR = Path(_CF_BASE_ENV) if _CF_BASE_ENV else Path(__file__).resolve().parent.parent
 CLIP_LIB_DIR = BASE_DIR / "library" / "clips"
 
 

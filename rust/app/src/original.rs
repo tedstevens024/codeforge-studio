@@ -1,7 +1,6 @@
 use std::ffi::OsString;
 use std::io::Write;
 use std::net::{Ipv6Addr, SocketAddr, TcpListener};
-use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -24,12 +23,46 @@ const RUN: &[&str] = &[
 const FALLBACK_LOG: &str = "RUST_ANYTHING_FALLBACK_LOG";
 const READY: Option<&str> = Some("GET /api/health");
 
+/// The repo root: the compile-time checkout by default, but a packaged install points
+/// `CODEFORGE_REPO_ROOT` at its own folder (the baked-in build-machine path does not
+/// exist there, and the child process needs a real current directory).
+fn repo_root() -> std::path::PathBuf {
+    if let Some(v) = std::env::var_os("CODEFORGE_REPO_ROOT") {
+        let p = std::path::PathBuf::from(v);
+        if p.is_dir() {
+            return p;
+        }
+    }
+    std::path::PathBuf::from(ROOT)
+}
+
+/// What to start: the packaged backend exe (`CODEFORGE_BACKEND_EXE`, e.g. the PyInstaller
+/// server bundled with the distributable) when it exists, else the python harness used in
+/// development and by the rust-anything record/replay tooling.
+fn run_command() -> Vec<String> {
+    if let Some(backend) = std::env::var_os("CODEFORGE_BACKEND_EXE") {
+        let path = std::path::PathBuf::from(&backend);
+        if path.is_file() {
+            return vec![
+                backend.to_string_lossy().into_owned(),
+                "--port".to_string(),
+                "{port}".to_string(),
+            ];
+        }
+        eprintln!(
+            "[CodeForge] CODEFORGE_BACKEND_EXE ({}) is not a file - falling back to the python harness.",
+            backend.to_string_lossy()
+        );
+    }
+    RUN.iter().map(|w| w.to_string()).collect()
+}
+
 fn resolve(word: &str, port: u16) -> OsString {
     let word = word.replace("{port}", &port.to_string());
     if word.starts_with('-') {
         return word.into();
     }
-    let path = Path::new(ROOT).join(&word);
+    let path = repo_root().join(&word);
     let looks_like_path = word.contains('/') || word.contains('\\') || path.is_file();
     if looks_like_path && path.exists() {
         return std::path::absolute(&path).unwrap_or(path).into_os_string();
@@ -132,7 +165,8 @@ impl Original {
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("an HTTP client");
-        let (program, rest) = RUN.split_first().expect("the original's command");
+        let cmd_words = run_command();
+        let (program, rest) = cmd_words.split_first().expect("the original's command");
         let mut attempt = 0;
         'start: loop {
             attempt += 1;
@@ -141,7 +175,7 @@ impl Original {
             command
                 .args(rest.iter().map(|w| resolve(w, port)))
                 .args(std::env::args_os().skip(1))
-                .current_dir(ROOT)
+                .current_dir(repo_root())
                 .env("PORT", port.to_string())
                 .env_remove(FALLBACK_LOG)
                 .env_remove(journal::ENV)

@@ -31,8 +31,12 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import level_studio as _lvl
 from .security import get_output_dir
 from .workspaces import get_workspace_paths
+import os
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# CODEFORGE_BASE_DIR wins when set (packaged launcher / rust-anything env.sh point it at the
+# repo root in dev - identical to __file__ - and at the install folder in the distributable).
+_CF_BASE_ENV = os.environ.get("CODEFORGE_BASE_DIR", "").strip()
+BASE_DIR = Path(_CF_BASE_ENV) if _CF_BASE_ENV else Path(__file__).resolve().parent.parent
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "survival_gamemode.luau"
 
 # The gameplay entity types the Luau script owns (visuals + logic spawned at on_start).
