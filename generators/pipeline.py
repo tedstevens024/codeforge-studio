@@ -73,7 +73,7 @@ from .local_ai import (
 
 from .asset_library import upsert_asset_index
 from .claymation import build_state_machine_json, fill_claymation_inbetweens, suggest_next_claymation_pose
-from .recipe_dsl import migrate_recipe, validate_recipe
+from .recipe_dsl import manifest_recipe_version, migrate_recipe, normalize_manifest_versioning, validate_recipe
 from .security import BASE_DIR, get_default_export_dir, get_output_dir, safe_asset_id, safe_resolve_under
 from .style_enforcer import apply_style_bible_to_spec, score_image_against_style_bible
 from .tileset_studio import generate_blob47_tileset_and_tmx
@@ -92,6 +92,8 @@ def _load_manifest(asset_id: str, output_root: Path = OUTPUT_DIR) -> Tuple[Path,
 
 
 def _save_manifest(asset_dir: Path, manifest: Dict[str, Any]) -> None:
+    # Every recipe.json carries seed / version / parent_recipe (legacy files without them read as v1).
+    normalize_manifest_versioning(manifest)
     (asset_dir / "recipe.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     try:
         upsert_asset_index(manifest, output_root=asset_dir.parent)
@@ -382,6 +384,8 @@ def generate_from_prompt(
     project_id: Optional[str] = None,
     audio_duration: Optional[float] = None,
     audio_loop: bool = False,
+    parent_recipe_id: Optional[str] = None,
+    parent_version: int = 0,
 ) -> Dict[str, Any]:
     t0 = time.perf_counter()
     proj_data = load_projects()
@@ -649,6 +653,9 @@ def generate_from_prompt(
         "animations": [],
         "tags": [spec.category, spec.archetype],
         "favorite": False,
+        "seed": int(spec.seed),
+        "version": (int(parent_version or 0) + 1) if parent_recipe_id else 1,
+        "parent_recipe": parent_recipe_id or None,
     }
     if generated_code:
         manifest["generated_code"] = generated_code
@@ -705,6 +712,8 @@ def refine_asset_via_ai(asset_id: str, instruction: str, output_root: Path = OUT
     manifest["preview_file"] = res["preview_name"]
     manifest["stats"] = res.get("stats", manifest.get("stats", {}))
     manifest["generated_code"] = new_code
+    manifest["version"] = manifest_recipe_version(manifest) + 1
+    manifest["parent_recipe"] = manifest.get("id")
     _save_manifest(asset_dir, manifest)
     return manifest
 
@@ -765,6 +774,8 @@ def vision_critique_asset(
     manifest["stats"] = res.get("stats", manifest.get("stats", {}))
     manifest["generated_code"] = vc["code"]
     manifest["last_vision_critique"] = vc["critique"]
+    manifest["version"] = manifest_recipe_version(manifest) + 1
+    manifest["parent_recipe"] = manifest.get("id")
     _save_manifest(asset_dir, manifest)
     return manifest
 

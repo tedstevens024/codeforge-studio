@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import random
 import time
 from pathlib import Path
@@ -61,6 +63,14 @@ def build_character_forge_bpy(params: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _deterministic_forge_seed(params: Dict[str, Any]) -> int:
+    """Stable seed derived from the forge parameters so unseeded forges are reproducible."""
+    payload = {k: v for k, v in params.items() if k not in ("seed", "randomize", "name")}
+    blob = json.dumps(payload, sort_keys=True, default=str) + "|character_forge"
+    digest = hashlib.sha256(blob.encode("utf-8")).digest()
+    return (int.from_bytes(digest[:4], "big") % 999999) + 1
+
+
 def forge_character(
     params: Dict[str, Any],
     output_root: Path,
@@ -70,7 +80,12 @@ def forge_character(
     """Build a complete rigged 3D character from parametric Character Forge controls."""
     from .pipeline import _save_manifest, generate_from_prompt
 
-    seed = int(params.get("seed") or random.randint(1, 999999))
+    raw_seed = params.get("seed")
+    if raw_seed is None or raw_seed == "" or isinstance(raw_seed, bool):
+        raw_seed = random.randint(1, 999999) if params.get("randomize") else _deterministic_forge_seed(params)
+    seed = int(raw_seed)
+    params = dict(params)
+    params["seed"] = seed
     rng = random.Random(seed)
     if params.get("randomize"):
         params = dict(params)

@@ -188,11 +188,12 @@
         const div = document.createElement('div');
         div.className = 'gallery-item' + (currentAsset && currentAsset.id === a.id ? ' active' : '');
         const tag = a.spec.category === 'model_3d' ? '3D' : (a.spec.category === 'texture_2d' ? 'PBR' : (a.spec.category === 'audio_sfx' ? 'SFX' : '2D'));
+        const cardSeed = getSeedFromAsset(a);
         div.innerHTML = `
           <img src="/output/${esc(a.id)}/${esc(a.preview_file)}" alt="" />
           <div class="gallery-meta" style="min-width:0;flex:1;">
             <div class="gallery-name">${a.favorite ? '★ ' : ''}${esc(a.spec.filename_slug)}</div>
-            <div class="gallery-sub">${tag}${a.rig ? ' 🦴' : ''}${(a.animations && a.animations.length) ? ' 🎬' + a.animations.length : ''}${a.physics ? ' ⚙' : ''} · ${esc(a.spec.archetype)}</div>
+            <div class="gallery-sub">${tag}${a.rig ? ' 🦴' : ''}${(a.animations && a.animations.length) ? ' 🎬' + a.animations.length : ''}${a.physics ? ' ⚙' : ''} · ${esc(a.spec.archetype)}${cardSeed !== null ? ` <span class="seed-badge" title="Click to copy seed" onclick="event.stopPropagation();copySeed(${cardSeed})">🎯 ${cardSeed}</span>` : ''}</div>
           </div>
           <button class="btn btn-danger btn-sm" type="button" title="Delete Asset" onclick="deleteAssetFromSidebar(event, '${esc(a.id)}', '${esc(a.spec.filename_slug)}')" style="padding:2px 6px;font-size:11px;flex-shrink:0;">🗑</button>`;
         div.onclick = () => selectAsset(a);
@@ -227,6 +228,8 @@
       if (vt) vt.textContent = 'Viewport — Ready';
       const vc = document.getElementById('viewport-controls');
       if (vc) vc.innerHTML = '';
+      const vb = document.getElementById('viewport-seed-badge');
+      if (vb) { vb.style.display = 'none'; vb.textContent = ''; vb.dataset.seed = ''; }
     }
 
     function selectAsset(asset) {
@@ -243,6 +246,20 @@
       ['export-btn', 'delete-btn', 'fav-btn', 'share-recipe-btn', 'gen-lods-btn', 'gen-physics-btn', 'dup-btn'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = false; });
       document.getElementById('fav-btn').textContent = asset.favorite ? '★ Fav' : '☆ Fav';
       document.getElementById('export-status').style.display = 'none';
+      if (isSeedLocked()) {
+        const lockedSeed = getSeedFromAsset(asset);
+        const seedEl = document.getElementById('seed-input');
+        if (lockedSeed !== null && seedEl) seedEl.value = lockedSeed;
+      }
+      const vSeedBadge = document.getElementById('viewport-seed-badge');
+      if (vSeedBadge) {
+        const sVal = getSeedFromAsset(asset);
+        if (sVal !== null) {
+          vSeedBadge.style.display = 'inline-flex';
+          vSeedBadge.dataset.seed = String(sVal);
+          vSeedBadge.textContent = `🎯 Seed ${sVal} · 📋 copy`;
+        } else { vSeedBadge.style.display = 'none'; vSeedBadge.dataset.seed = ''; }
+      }
 
       renderGallery(); renderViewport(asset); renderInspector(asset); renderPackedClipsBar(asset); loadVersions(asset.id);
     }
@@ -1511,8 +1528,8 @@
       const btn = document.getElementById('gen-btn'); btn.disabled = true; btn.textContent = 'Generating...';
       try {
         const pid = document.getElementById('project-select').value === 'all' ? 'default' : document.getElementById('project-select').value;
-        const seedVal = document.getElementById('seed-input').value;
-        const seedNum = seedVal ? parseInt(seedVal, 10) : null;
+        const seedNum = getSeedValue();
+        const tweakOf = (isSeedLocked() && currentAsset) ? currentAsset.id : null;
 
         if (genCategory === 'tileset') {
           const biome = document.getElementById('gen-tile-biome')?.value || 'auto';
@@ -1524,6 +1541,7 @@
           const full = [prompt, BIOME_WORDS[biome] || '', VIEW_WORDS[view] || ''].filter(Boolean).join(' ');
           const d = await runAsyncGenerate({
             prompt: full, mode: 'tileset_2d', resolution: tileSize * 4, seed: seedNum, engine: 'procedural', project_id: pid,
+            ...(tweakOf ? { tweak_of: tweakOf } : {}),
           });
           assets.unshift(d); selectAsset(d);
           return;
@@ -1535,7 +1553,7 @@
           const eng = document.getElementById('gen-engine').value;
           const r = await fetch('/api/generate', {
             method: 'POST', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ prompt, mode: 'audio_sfx', engine: eng, audio_duration: dur, audio_loop: loop, project_id: pid }),
+            body: JSON.stringify({ prompt, mode: 'audio_sfx', engine: eng, audio_duration: dur, audio_loop: loop, project_id: pid, seed: seedNum, ...(tweakOf ? { tweak_of: tweakOf } : {}) }),
           });
           const d = await r.json(); if (!r.ok) throw new Error(d.detail || 'Audio generation failed');
           assets.unshift(d); selectAsset(d);
@@ -1548,6 +1566,7 @@
           prompt, positive_prompt: document.getElementById('pos-prompt-input').value.trim(), negative_prompt: document.getElementById('neg-prompt-input').value.trim(),
           mode: modeVal, resolution: resVal ? parseInt(resVal, 10) : null, seed: seedNum,
           engine: document.getElementById('gen-engine').value, bake_pbr: document.getElementById('bake-pbr-chk').checked, ps2_retro: document.getElementById('ps2-retro-chk').checked, generate_lods: document.getElementById('lods-chk').checked, project_id: pid,
+          ...(tweakOf ? { tweak_of: tweakOf } : {}),
         });
         assets.unshift(d); selectAsset(d);
       } catch (e) { alert('Error: ' + e.message); } finally { btn.disabled = false; btn.textContent = '✨ Generate'; }
@@ -1561,9 +1580,11 @@
         const dur = parseFloat(document.getElementById('sfx-duration').value) || 1.2;
         const loop = document.getElementById('sfx-loop').checked;
         const eng = document.getElementById('sfx-engine').value;
+        const seedNum = getSeedValue();
+        const tweakOf = (isSeedLocked() && currentAsset) ? currentAsset.id : null;
         const r = await fetch('/api/generate', {
           method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ prompt, mode: 'audio_sfx', engine: eng, audio_duration: dur, audio_loop: loop, project_id: pid }),
+          body: JSON.stringify({ prompt, mode: 'audio_sfx', engine: eng, audio_duration: dur, audio_loop: loop, project_id: pid, seed: seedNum, ...(tweakOf ? { tweak_of: tweakOf } : {}) }),
         });
         const d = await r.json(); if (!r.ok) throw new Error(d.detail);
         assets.unshift(d); selectAsset(d);
@@ -1640,12 +1661,17 @@
 
     function renderInspector(asset) {
       const s = asset.spec, st = asset.stats || {};
+      const seedVal = getSeedFromAsset(asset);
+      const recVer = Number.isFinite(asset.version) ? asset.version : 1;
+      const recParent = asset.parent_recipe || null;
       let html = `
         <div class="kv"><span>Prompt</span><span style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(s.prompt)}">${esc(s.prompt)}</span></div>
         ${s.positive_prompt ? `<div class="kv"><span style="color:#4ade80;">+ Pos</span><span style="max-width:170px;overflow:hidden;text-overflow:ellipsis;">${esc(s.positive_prompt)}</span></div>` : ''}
         ${s.negative_prompt ? `<div class="kv"><span style="color:#f87171;">− Neg</span><span style="max-width:170px;overflow:hidden;text-overflow:ellipsis;">${esc(s.negative_prompt)}</span></div>` : ''}
         <div class="kv"><span>Engine</span><span>${esc(asset.engine || 'procedural')}</span></div>
         <div class="kv"><span>Skeleton</span><span>${asset.rig ? asset.rig.bones.length + ' bones' : 'None'}</span></div>
+        <div class="kv"><span>Seed</span><span>${seedVal !== null ? `<span class="seed-badge" title="Click to copy seed" onclick="copySeed(${seedVal})">🎯 ${seedVal} 📋</span>` : '—'}</span></div>
+        <div class="kv"><span>Recipe</span><span title="${esc(recParent ? 'Derived from ' + recParent : 'Root recipe')}">v${recVer}${recParent ? ' ← ' + esc(String(recParent).slice(0, 16)) + (String(recParent).length > 16 ? '…' : '') : ' · root'}</span></div>
       `;
       if (st.triangles) html += `<div class="kv"><span>Geometry</span><span>${st.vertices}v / ${st.triangles}t</span></div>`;
       if (asset.physics) html += `<div class="kv"><span>Physics</span><span>${asset.physics.physics_type} · ${(asset.physics.rigid_body && asset.physics.rigid_body.mass_kg) || 0} kg</span></div>`;
@@ -1757,6 +1783,57 @@
       if (dEl) dEl.value = dur;
       if (lEl) lEl.checked = !!loop;
       generatePrompt();
+    }
+    function getSeedValue() {
+      const el = document.getElementById('seed-input');
+      if (!el) return null;
+      const raw = String(el.value ?? '').trim();
+      if (!raw) return null;
+      const n = parseInt(raw, 10);
+      return Number.isFinite(n) ? n : null;
+    }
+    function getSeedFromAsset(asset) {
+      if (!asset) return null;
+      const s = asset.spec ? asset.spec.seed : null;
+      if (typeof s === 'number' && Number.isFinite(s)) return s;
+      if (typeof asset.seed === 'number' && Number.isFinite(asset.seed)) return asset.seed;
+      return null;
+    }
+    function isSeedLocked() {
+      const el = document.getElementById('lock-seed-chk');
+      return !!(el && el.checked);
+    }
+    function onLockSeedChange() {
+      const hint = document.getElementById('seed-lock-hint');
+      const locked = isSeedLocked();
+      if (locked) {
+        if (getSeedValue() === null && currentAsset) {
+          const s = getSeedFromAsset(currentAsset);
+          if (s !== null) document.getElementById('seed-input').value = s;
+        }
+        if (getSeedValue() === null) randomizeSeed();
+      }
+      if (hint) hint.textContent = locked
+        ? '🔒 Locked: tweaks, refine & variants reuse this base seed.'
+        : 'Same seed → same asset. Lock keeps the seed across tweaks.';
+      try { localStorage.setItem('codeforge_lock_seed', locked ? '1' : '0'); } catch (_) {}
+    }
+    function copySeed(seed, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      let val = (seed !== undefined && seed !== null && seed !== '') ? seed : getSeedValue();
+      if (val === null || val === undefined || val === '') val = getSeedFromAsset(currentAsset);
+      if (val === null || val === undefined || val === '') { showToast('No seed yet — generate an asset or type a seed first.', 'warn'); return; }
+      const txt = String(val);
+      const done = () => {
+        const h = document.getElementById('seed-lock-hint');
+        if (h) { h.textContent = `📋 Copied seed ${txt}`; setTimeout(() => { onLockSeedChange(); }, 1500); }
+        if (typeof showToast === 'function') showToast(`Copied seed ${txt}`);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => { try { prompt('Copy seed:', txt); } catch (_) {} });
+      } else {
+        try { prompt('Copy seed:', txt); } catch (_) {}
+      }
     }
     function randomizeSeed() { document.getElementById('seed-input').value = Math.floor(Math.random()*999999); }
 
@@ -2200,9 +2277,13 @@ async function runVariantsBatch() {
   const btn = document.getElementById('variants-btn'); btn.disabled = true; btn.textContent = 'Generating 6...';
   try {
     const pid = document.getElementById('project-select').value === 'all' ? 'default' : document.getElementById('project-select').value;
+    const seedNum = getSeedValue();
+    const payload = { prompt, count: 6, mode: document.getElementById('mode-select').value, project_id: pid };
+    if (seedNum !== null) payload.base_seed = seedNum;
+    if (isSeedLocked() && currentAsset) payload.parent_recipe = currentAsset.id;
     const r = await fetch('/api/variants', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ prompt, count: 6, mode: document.getElementById('mode-select').value, project_id: pid }),
+      body: JSON.stringify(payload),
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.detail);
@@ -2530,4 +2611,14 @@ async function removeWorkspacePrompt(wid, name) {
   if (typeof loadAssets === 'function') await loadAssets();
 }
 
+(function restoreSeedLock() {
+  try {
+    const chk = document.getElementById('lock-seed-chk');
+    if (chk && localStorage.getItem('codeforge_lock_seed') === '1') {
+      chk.checked = true;
+      const hint = document.getElementById('seed-lock-hint');
+      if (hint) hint.textContent = '🔒 Locked: tweaks, refine & variants reuse this base seed.';
+    }
+  } catch (_) {}
+})();
 refreshWorkspaceHeader();

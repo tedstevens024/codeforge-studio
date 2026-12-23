@@ -63,6 +63,7 @@ from generators.asset_library import (
 )
 from generators.character_forge import forge_character
 from generators.job_queue import GLOBAL_JOB_QUEUE
+from generators.recipe_dsl import manifest_recipe_version, manifest_seed
 from generators.security import safe_asset_id, safe_resolve_under, verify_auth_token
 from generators.variants import generate_variants_batch
 from generators.anim_tools import (
@@ -160,6 +161,31 @@ class GenerateRequest(BaseModel):
     audio_duration: Optional[float] = None
     audio_loop: bool = False
     auto_vision_fix: bool = False
+    tweak_of: Optional[str] = None
+
+
+def _resolve_tweak_parent(tweak_of: Optional[str]):
+    """Load the parent manifest referenced by a Lock-Seed tweak (invalid ids are ignored)."""
+    if not tweak_of or not isinstance(tweak_of, str):
+        return None
+    try:
+        _, parent = _load_manifest(tweak_of, OUTPUT_DIR)
+        if isinstance(parent, dict):
+            return parent
+    except Exception:
+        pass
+    return None
+
+
+def _tweak_lineage(tweak_of: Optional[str], seed: Optional[int]):
+    """Return (seed, parent_recipe_id, parent_version) for /api/generate & async jobs."""
+    parent = _resolve_tweak_parent(tweak_of)
+    if parent is None:
+        return seed, None, 0
+    parent_id = str(parent.get("id") or tweak_of)
+    if seed is None:
+        seed = manifest_seed(parent)
+    return seed, parent_id, manifest_recipe_version(parent)
 
 
 class RefineRequest(BaseModel):
@@ -570,11 +596,12 @@ def api_generate(req: GenerateRequest):
     if not req.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt cannot be empty.")
     try:
+        seed_val, parent_id, parent_ver = _tweak_lineage(req.tweak_of, req.seed)
         res = generate_from_prompt(
             prompt=req.prompt,
             mode=req.mode,
             resolution=req.resolution,
-            seed=req.seed,
+            seed=seed_val,
             engine=req.engine,
             positive_prompt=req.positive_prompt,
             negative_prompt=req.negative_prompt,
@@ -585,6 +612,8 @@ def api_generate(req: GenerateRequest):
             audio_duration=req.audio_duration,
             audio_loop=req.audio_loop,
             output_root=OUTPUT_DIR,
+            parent_recipe_id=parent_id,
+            parent_version=parent_ver,
         )
         # Optional Vision Auto-Inspect & Fix Loop (needs a model that accepts images; inspects the preview & refines once)
         if req.auto_vision_fix and res.get("id") and req.engine in ("tiel", "blender_ai") and res.get("category") in ("model_3d", "sprite_2d"):
@@ -1668,10 +1697,11 @@ class VariantsRequest(BaseModel):
     prompt: str
     count: int = 6
     mode: str = "auto"
-    base_seed: int = 1000
+    base_seed: Optional[int] = None
     resolution: int = 256
     engine: str = "procedural"
     project_id: str = "default"
+    parent_recipe: Optional[str] = None
 
 
 @app.post("/api/character-forge")
@@ -1688,9 +1718,21 @@ def api_generate_variants(req: VariantsRequest):
     if not req.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt cannot be empty.")
     try:
+        parent_id = None
+        parent_ver = 0
+        base_seed = req.base_seed
+        parent = _resolve_tweak_parent(req.parent_recipe)
+        if parent is not None:
+            parent_id = str(parent.get("id") or req.parent_recipe)
+            parent_ver = manifest_recipe_version(parent)
+            if base_seed is None:
+                base_seed = manifest_seed(parent)
+        if base_seed is None:
+            base_seed = 1000
         return generate_variants_batch(
-            prompt=req.prompt, count=req.count, mode=req.mode, base_seed=req.base_seed,
+            prompt=req.prompt, count=req.count, mode=req.mode, base_seed=int(base_seed),
             resolution=req.resolution, engine=req.engine, project_id=req.project_id, output_root=OUTPUT_DIR,
+            parent_recipe_id=parent_id, parent_version=parent_ver,
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
@@ -1718,6 +1760,7 @@ def api_cancel_job(job_id: str):
 def api_job_generate(req: GenerateRequest):
     if not req.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt cannot be empty.")
+    seed_val, parent_id, parent_ver = _tweak_lineage(req.tweak_of, req.seed)
 
     def _worker(report, is_cancelled):
         import threading, time as _time
@@ -1745,7 +1788,7 @@ def api_job_generate(req: GenerateRequest):
                 prompt=req.prompt,
                 mode=req.mode,
                 resolution=req.resolution,
-                seed=req.seed,
+                seed=seed_val,
                 engine=req.engine,
                 positive_prompt=req.positive_prompt,
                 negative_prompt=req.negative_prompt,
@@ -1755,6 +1798,8 @@ def api_job_generate(req: GenerateRequest):
                 project_id=req.project_id,
                 audio_duration=req.audio_duration,
                 audio_loop=req.audio_loop,
+                parent_recipe_id=parent_id,
+                parent_version=parent_ver,
             )
         finally:
             stop_hb.set()

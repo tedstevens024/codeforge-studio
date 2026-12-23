@@ -155,7 +155,64 @@ Phases are committed separately on `master`.
 
 ## Phase 5 - Deterministic seed locking + recipe versioning
 
-**Status:** pending.
+**Status:** complete.
+
+### What changed
+- `generators/recipe_dsl.py`:
+  - Portable `.codeforge` recipe format stays `CURRENT_RECIPE_VERSION = 2`; added `CURRENT_MANIFEST_VERSION = 1`,
+    `VALID_SPEC_CATEGORIES` (now includes `layered_2d`, `tileset_2d`, `vfx_2d`), `manifest_recipe_version()`,
+    `manifest_parent_recipe()`, `manifest_seed()`, `next_recipe_version()`, `normalize_manifest_versioning()`.
+  - `validate_recipe()` now validates optional top-level `version` (int >= 1, rejects bool/strings), `seed`
+    (int, rejects bool), `parent_recipe` (non-empty string or null), rejects boolean `spec.seed`, and accepts the
+    extra 2D spec categories.
+  - `migrate_recipe()` v1->v2 also fills top-level `seed` / `parent_recipe: None`.
+- `generators/pipeline.py`: `_save_manifest()` normalizes `version`/`seed`/`parent_recipe` on every write;
+  `generate_from_prompt(..., parent_recipe_id=None, parent_version=0)` writes `seed` (spec + top level),
+  `version` (`parent_version + 1` for tweaks, else `1`) and `parent_recipe`; `refine_asset_via_ai()` and
+  `vision_critique_asset()` bump `version = manifest_recipe_version + 1` and set `parent_recipe` to the edited asset.
+- `generators/variants.py`: `generate_variants_batch(..., parent_recipe_id=None, parent_version=0)` - without a
+  parent, variant 0 is a root recipe (v1) and later variants derive from it (v2, `parent_recipe = variant 0`);
+  with a parent, every variant is `parent_version + 1` and records `parent_recipe`; batch manifest stores it too.
+- `generators/advanced_edit.py`: `_bump_manifest_version()` applied to 2D paint edits, 3D edit ops, GLB saves, PBR
+  atlas bakes and base-mesh loads; in-place edits become children of the previous recipe version and
+  `save_as_new` children point at the source recipe with `version = source + 1`.
+- `generators/projects.py` (`export_codeforge_recipe`): exports top-level `seed` (manifest -> spec fallback) and
+  `parent_recipe` while keeping `format: codeforge-recipe-v2` / `version: 2`; legacy recipes without those fields
+  load as version 1 with no parent.
+- Determinism fixes for unseeded runs (same prompt/params -> same seed & bytes):
+  - `generators/character_forge.py`: `_deterministic_forge_seed(params)` hashes forge params (excluding seed /
+    randomize / name); explicit `randomize=True` still picks a random seed; `params["seed"]` is recorded.
+  - `generators/pbr_texture_gen.py`: seed hash of `prompt|preset|size|pbr_hd`.
+  - `generators/skybox_gen.py`: seed hash of `prompt|preset|width|skybox`.
+  - `generators/level_studio.py`: `build_auto_map` seed hash of `name|rooms|theme|auto_map`; auto-built object
+    ids are assigned deterministically from that seed + index.
+- `server.py`: `GenerateRequest.tweak_of`; `_resolve_tweak_parent()` / `_tweak_lineage()` inherit the parent seed
+  when the request has no seed, bump the parent version and ignore unknown ids (used by `/api/generate` and
+  `/api/jobs/generate`). `VariantsRequest.base_seed` is now optional and `parent_recipe` added; `/api/variants`
+  resolves the parent recipe for seed inheritance and lineage, defaulting `base_seed` to 1000.
+- Web UI (`web/index.html`, `web/js/app.js`, `web/css/studio.css`):
+  - New visible seed row under the example chips: `#seed-input`, Random, Copy Seed, `#lock-seed-chk`
+    "Lock Seed & Tweak" (persisted in `localStorage` as `codeforge_lock_seed`) and hint text; old seed controls
+    removed from the advanced drawer.
+  - Gallery cards show a clickable `.seed-badge`; the viewport toolbar shows `#viewport-seed-badge`; the inspector
+    shows Seed with copy action plus `Recipe vN` and parent recipe lineage.
+  - Locking sends `tweak_of` on generate/SFX generation, `base_seed` + `parent_recipe` on variants, and syncs the
+    seed input from the selected asset.
+- `tests/test_seed_recipe_version.py` (new): 7 tests - same-seed byte determinism + manifest fields, unseeded
+  determinism across sprite/PBR/skybox/Character Forge/auto-map, validation + legacy manifest + v1 migration,
+  refine/vision/paint-edit version bumps, variant lineage + contact sheet, live FastAPI `/api/generate` tweak_of /
+  `/api/variants` parent_recipe / `/api/recipe/{id}` export, static UI wiring.
+
+### Why
+- Creators need reproducible assets and recipes: the same prompt + seed must rebuild the same asset, and every
+  tweak/refine/variant must keep a version + parent chain instead of silently overwriting provenance.
+
+### Verification
+- `python -m py_compile server.py generators/recipe_dsl.py generators/pipeline.py generators/variants.py generators/projects.py generators/character_forge.py generators/pbr_texture_gen.py generators/skybox_gen.py generators/level_studio.py generators/advanced_edit.py` -> OK.
+- `node --check web/js/app.js` -> OK.
+- `python -m pytest tests/test_seed_recipe_version.py tests/test_docs_media.py tests/test_mcp_server.py tests/test_phase_a.py -q` -> 20 passed.
+- `python -m pytest tests/test_generator.py tests/test_phase_a.py tests/test_phase_b.py tests/test_level_studio.py tests/test_docs_media.py tests/test_mcp_server.py tests/test_engine_prebuilt.py tests/test_all_6_upgrades.py -q` -> 24 passed.
+- `python tests/test_web_export.py` -> all passed; `python tests/test_phase_c.py` -> passed 100%.
 
 ## Phase 6 - Serialized GPU task queue + Low-VRAM mode
 

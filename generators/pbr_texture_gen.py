@@ -7,6 +7,7 @@ brushed diamond-plate steel, cobblestone, and dark wood planks), optionally dire
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import random
@@ -291,7 +292,11 @@ def generate_pbr_texture_asset(
     from .pipeline import _save_manifest
 
     t0 = time.monotonic()
-    sd = int(seed if seed is not None else random.randint(1000, 99999))
+    if seed is not None:
+        sd = int(seed)
+    else:
+        _digest = hashlib.sha256(f"{prompt.strip().lower()}|{preset}|{size}|pbr_hd".encode("utf-8")).digest()
+        sd = (int.from_bytes(_digest[:4], "big") % 99000) + 1000
     base_spec = dict(PBR_PRESETS.get(preset, PBR_PRESETS["wet_asphalt"]))
     used_engine = "procedural_pbr_hd"
     if engine == "tiel" and prompt.strip():

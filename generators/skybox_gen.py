@@ -6,6 +6,7 @@ Generates seamless 2:1 equirectangular panoramas (1024x512 or 2048x1024) using p
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import random
@@ -341,7 +342,11 @@ def generate_skybox_asset(
     from .pipeline import _save_manifest
 
     t0 = time.monotonic()
-    sd = int(seed if seed is not None else random.randint(1000, 99999))
+    if seed is not None:
+        sd = int(seed)
+    else:
+        _digest = hashlib.sha256(f"{prompt.strip().lower()}|{preset}|{width}|skybox".encode("utf-8")).digest()
+        sd = (int.from_bytes(_digest[:4], "big") % 99000) + 1000
     base_spec = dict(SKYBOX_PRESETS.get(preset, SKYBOX_PRESETS["stormy_apocalypse_city"]))
     used_engine = "procedural_skybox"
     if engine == "tiel" and prompt.strip():

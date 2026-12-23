@@ -25,7 +25,14 @@ from .pipeline import (
     render_2d_animation,
 )
 from .projects import snapshot_asset_version
+from .recipe_dsl import manifest_recipe_version
 from .rig_3d import export_rigged_animated_glb, read_glb_full
+
+
+def _bump_manifest_version(manifest: Dict[str, Any], parent_id: Optional[str] = None) -> None:
+    """Increment the recipe revision and record lineage (in-place edits parent themselves)."""
+    manifest["version"] = manifest_recipe_version(manifest) + 1
+    manifest["parent_recipe"] = parent_id or manifest.get("id")
 
 
 # ---------------------------------------------------------------------------
@@ -133,10 +140,12 @@ def save_2d_paint_edit(
         manifest["spec"]["category"] = "sprite_2d"
         manifest["animations"] = []
         manifest["files"] = {}
+        _bump_manifest_version(manifest, parent_id=src_manifest["id"])
     else:
         asset_dir = src_dir
         manifest = src_manifest
         snapshot_asset_version(asset_dir, label="advanced_2d_paint")
+        _bump_manifest_version(manifest)
         slug = manifest["spec"].get("filename_slug", "sprite")
 
     target_file = manifest["files"].get("sprite") or manifest["files"].get("diff") or f"{slug}.png"
@@ -439,10 +448,12 @@ def apply_3d_edit_ops(
         manifest["created_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
         manifest["spec"]["filename_slug"] = slug
         manifest["files"] = {}
+        _bump_manifest_version(manifest, parent_id=src_manifest["id"])
     else:
         asset_dir = src_dir
         manifest = src_manifest
         snapshot_asset_version(asset_dir, label="advanced_3d_edit")
+        _bump_manifest_version(manifest)
         slug = manifest["spec"]["filename_slug"]
 
     mb = MeshBuilder()
@@ -509,10 +520,12 @@ def save_3d_glb_bytes(
         manifest["spec"]["filename_slug"] = slug
         manifest["spec"]["category"] = "model_3d"
         manifest["files"] = {}
+        _bump_manifest_version(manifest, parent_id=src_manifest["id"])
     else:
         asset_dir = src_dir
         manifest = src_manifest
         snapshot_asset_version(asset_dir, label="advanced_3d_sculpt")
+        _bump_manifest_version(manifest)
         slug = manifest["spec"].get("filename_slug", "model")
 
     glb_out = asset_dir / f"{slug}.glb"
@@ -724,6 +737,7 @@ def bake_3d_pbr_atlas(
     glb_path = src_dir / manifest["files"]["glb"]
     parts, mats = _glb_to_editable_parts(glb_path)
     snapshot_asset_version(src_dir, label="bake_pbr_atlas")
+    _bump_manifest_version(manifest)
 
     # Deduplicate similar flat materials so draw calls drop from 30-50 down to ~4-10 clean PBR materials
     mb = MeshBuilder()
@@ -804,6 +818,7 @@ def load_3d_base_mesh(
     if manifest["spec"]["category"] != "model_3d":
         raise ValueError("3D base mesh requires a 3D asset.")
     snapshot_asset_version(src_dir, label=f"load_base_{kind}")
+    _bump_manifest_version(manifest)
 
     prompts = {
         "soldier": "tactical military soldier in olive plate carrier vest helmet boots and armor",

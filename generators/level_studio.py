@@ -591,7 +591,11 @@ def build_auto_map(name: str, rooms: int = 4, theme: str = "abandoned town", see
                    catalog: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """A playable zombies map: a chain of rooms joined by buyable doors, windows on outer walls,
     wall weapons, perks behind power, a mystery crate, an Overcharger, and props from the library."""
-    rng = random.Random(seed if seed is not None else time.time())
+    if seed is None:
+        import hashlib
+        _digest = hashlib.sha256(f"{name.strip().lower()}|{int(rooms)}|{theme.strip().lower()}|auto_map".encode("utf-8")).digest()
+        seed = int.from_bytes(_digest[:4], "big") & 0x7FFFFFFF
+    rng = random.Random(seed)
     rooms = max(1, min(int(rooms), 9))
     lv = blank_level(name)
     lv["description"] = f"Auto-built {rooms}-room map ({theme})"
@@ -696,7 +700,12 @@ def build_auto_map(name: str, rooms: int = 4, theme: str = "abandoned town", see
         if mdl and w["id"] in (mdl["name"] + mdl["prompt"]).lower():
             w["model_glb"] = mdl.get("animated_glb") or mdl["glb"]
     lv["settings"]["ground_size"] = max(60.0, size * 3 + 30)
-    return normalize_level(lv)
+    lv = normalize_level(lv)
+    # Deterministic object ids so the same name/rooms/theme/seed rebuilds the exact same map
+    for idx, obj in enumerate(lv.get("objects", [])):
+        if isinstance(obj, dict):
+            obj["id"] = f"oa{seed & 0xFFFFFFFF:08x}{idx:04x}"
+    return lv
 
 
 TEMPLATES = {

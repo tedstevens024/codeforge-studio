@@ -288,11 +288,17 @@ def create_batch_zip(asset_ids: List[str], out_zip: Path, output_root: Path = OU
 
 def export_codeforge_recipe(asset_dir: Path, manifest: Dict[str, Any]) -> Dict[str, Any]:
     """Create a tiny portable v2 .codeforge recipe JSON anyone can share, validate, and regenerate."""
+    spec = manifest.get("spec", {})
+    seed = manifest.get("seed")
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        seed = spec.get("seed", 0) if isinstance(spec.get("seed"), int) and not isinstance(spec.get("seed"), bool) else 0
     return {
         "format": "codeforge-recipe-v2",
         "version": 2,
+        "seed": seed,
+        "parent_recipe": manifest.get("parent_recipe"),
         "exported_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time())),
-        "spec": manifest.get("spec", {}),
+        "spec": spec,
         "engine": manifest.get("engine", "procedural"),
         "generated_code": manifest.get("generated_code"),
         "rig": manifest.get("rig"),

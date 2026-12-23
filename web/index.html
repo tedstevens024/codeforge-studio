@@ -105,6 +105,17 @@
             <button class="btn" id="gen-btn" onclick="generatePrompt()">✨ Generate</button>
           </div>
           <div class="chips" id="gen-example-chips"></div>
+          <div class="controls-row seed-row" id="gen-seed-row">
+            <label title="Deterministic seed — same prompt + same seed = same asset. Leave empty for an automatic seed.">🎯 Seed:
+              <input id="seed-input" type="number" placeholder="Auto" style="width:96px;" />
+            </label>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="randomizeSeed()" title="Randomize Seed">🎲 Random</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="copy-seed-btn" onclick="copySeed()" title="Copy the current seed to the clipboard">📋 Copy Seed</button>
+            <label title="Keep the base seed when tweaking prompts, refining or generating variants" style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;">
+              <input type="checkbox" id="lock-seed-chk" onchange="onLockSeedChange()" /> 🔒 Lock Seed &amp; Tweak
+            </label>
+            <span id="seed-lock-hint" style="font-size:11px;color:var(--muted);">Same seed → same asset. Lock keeps the seed across tweaks.</span>
+          </div>
           <div class="controls-row" id="gen-row-main">
             <label>Engine:
               <select id="gen-engine">
@@ -191,7 +202,7 @@
             </div>
           </div>
           <details class="adv-drawer">
-            <summary><span>🔧 Refine Selected Asset, Vision Critique, Batch Packs &amp; Seed</span><span>▾</span></summary>
+            <summary><span>🔧 Refine Selected Asset, Vision Critique &amp; Batch Packs</span><span>▾</span></summary>
             <div class="adv-body">
               <div class="controls-row">
                 <input id="refine-input" type="text" placeholder="✨ Edit selected AI asset... e.g. 'make barrel longer and add red dot sight'" style="flex:1;min-width:200px;" />
@@ -202,8 +213,6 @@
                 <label>Batch Pack: <select id="batch-pack-select"></select></label>
                 <button class="btn btn-secondary btn-sm" id="batch-btn" onclick="runBatchPack()">📦 Generate Pack</button>
                 <button class="btn btn-secondary btn-sm" id="variants-btn" onclick="runVariantsBatch()">🎲 6 Variants</button>
-                <label style="margin-left:auto;">Seed: <input id="seed-input" type="number" placeholder="Auto" style="width:74px;" /></label>
-                <button class="btn btn-secondary btn-sm" onclick="randomizeSeed()" title="Randomize Seed">🎲 Random</button>
               </div>
             </div>
           </details>
@@ -510,6 +519,7 @@
         <div class="viewport-toolbar">
           <div id="viewport-title" style="font-size:12px;font-weight:600;color:var(--muted);">Viewport — Ready</div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="viewport-seed-badge" class="seed-badge" style="display:none;" onclick="copySeed(parseInt(this.dataset.seed, 10), event)" title="Click to copy this asset's seed"></span>
             <div id="ref-overlay-controls" style="display:flex;align-items:center;gap:4px;">
               <input id="ref-overlay-input" type="file" accept="image/*" style="display:none;" onchange="handleRefOverlayFile(event)" />
               <button class="btn btn-secondary btn-sm" id="ref-overlay-btn" type="button" onclick="toggleRefOverlay()" title="Toggle Reference Photo Onion-Skin Overlay over 3D Viewport">🖼️ Ref Overlay</button>
