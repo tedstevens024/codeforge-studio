@@ -121,7 +121,37 @@ Phases are committed separately on `master`.
 
 ## Phase 4 - Stdlib MCP server
 
-**Status:** pending.
+**Status:** complete.
+
+### What changed
+- `tools/mcp_server.py` (new): dependency-free Model Context Protocol server speaking newline-delimited
+  JSON-RPC 2.0 over stdin/stdout (stdlib only: `json`, `sys`, `traceback`, `contextlib`, `pathlib`, `typing`).
+  - Lifecycle: `initialize` (negotiates `protocolVersion` from `2025-06-18` / `2025-03-26` / `2024-11-05`, reports
+    `capabilities.tools`, `serverInfo`, instructions), `notifications/initialized` / other notifications ignored,
+    `ping`, `tools/list`, `tools/call`; unknown methods return `-32601`, unknown tools `-32602`, malformed
+    JSON `-32700`, malformed envelopes `-32600`; single-item/array batches answered; UTF-8 streams reconfigured.
+  - Tool execution errors are returned in-band (`isError: true`) while protocol errors stay JSON-RPC errors; any
+    `print()` from generators is redirected to stderr during tool calls so stdout carries only MCP messages.
+  - Tools exposed (matching the README table and JSON Schemas):
+    `generate_game_asset` (`prompt`, optional `asset_type`, `seed`, `resolution`, `engine`) -> manifest with
+    `asset_dir` + `recipe_path`; `list_generated_assets` (optional `category`, `limit` 1-500) -> summaries;
+    `convert_level_to_bevy` (`level_name`, optional `scene_name`, `write_script`) -> delegates to
+    `generators.level_to_bevy.convert_level_to_bevy` (implemented in Phase 7);
+    `export_asset_to_game` (`asset_id`, optional `game_dir`, `subfolder`, `engine_preset` raw/godot/unity/unreal/threejs)
+    -> calls `export_asset_to_folder` with path-traversal guards.
+- `tests/test_mcp_server.py` (new): 4 tests that spawn `python tools/mcp_server.py` as a subprocess with
+  `CODEFORGE_OUTPUT_DIR`/`CODEFORGE_EXPORT_DIR` pointed at `tmp_path`: handshake/notification/tools-list/ping and
+  error codes; a real round trip `generate_game_asset` (procedural 64px sprite, seed 42) -> `list_generated_assets`
+  (category filter) -> `export_asset_to_game` (unity preset helper files); malformed envelopes/batches/UTF-8 args;
+  AST guard that the server imports only the standard library plus internal `generators.*` modules.
+
+### Why
+- Lets coding agents (Claude Desktop, Cursor, etc.) drive the same generation, listing, conversion and export
+  pipeline over the standard MCP stdio transport without installing any packages.
+
+### Verification
+- `python -m py_compile tools/mcp_server.py tests/test_mcp_server.py` -> OK.
+- `python -m pytest tests/test_mcp_server.py -q` -> 4 passed (2.94s; generation isolated to pytest tmp dir).
 
 ## Phase 5 - Deterministic seed locking + recipe versioning
 
