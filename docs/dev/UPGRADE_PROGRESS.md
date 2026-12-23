@@ -68,7 +68,56 @@ Phases are committed separately on `master`.
 
 ## Phase 3 - GitHub Actions engine releases + prebuilt binary export fallback
 
-**Status:** pending.
+**Status:** complete.
+
+### What changed
+- `.github/workflows/release-engine.yml` (new): `v*` tag pushes and manual `workflow_dispatch` (with a required
+  `tag` input) build the engine in a two-OS matrix - `windows-latest` (`x86_64-pc-windows-msvc`) and `ubuntu-22.04`
+  (`x86_64-unknown-linux-gnu`) - using `dtolnay/rust-toolchain@stable`, `Swatinem/rust-cache@v2`
+  (`workspaces: engine -> target`), then `cargo build --release --locked --manifest-path engine/Cargo.toml`.
+  Linux installs `libasound2-dev libudev-dev pkg-config libx11-dev libxkbcommon-dev libwayland-dev` for Bevy linking.
+  Each runner checks out to the matching host triple, runs the built binary with `--validate-wgsl` (naga validation
+  before any window/GPU init, so it works headless) and packages `codeforge_engine[.exe]` + `assets/` + README:
+  `codeforge-engine-windows-x86_64.zip` and `codeforge-engine-linux-x86_64.tar.gz`. The `release` job downloads both
+  artifacts and publishes them with `softprops/action-gh-release@v2` (`contents: write`, `target_commitish: github.sha`,
+  `fail_on_unmatched_files: true`, generated release notes, prerelease for hyphenated tags).
+- `engine/PREBUILT_README.txt` (new): archive README bundled by the workflow; explains extracting into `engine/`,
+  the `CODEFORGE_ENGINE_BIN` override, `--scene`/`--quality`/`--validate-wgsl`, and that export needs no Rust toolchain.
+- `generators/engine_bridge.py`:
+  - `ENGINE_BIN_ENV = "CODEFORGE_ENGINE_BIN"`, `engine_binary_name()`, `_engine_bin_override()`,
+    `_prebuilt_engine_candidates()` (override file or folder -> `engine/<binary>` -> `engine/bin/<binary>` ->
+    `engine/prebuilt/<binary>`), `_engine_binary_missing_message()` (mentions GitHub Releases, the env var and
+    `cargo build --release`), and `get_engine_binary()` now checks prebuilt binaries first and only then falls back to
+    `engine/target/{release,debug}` with the existing newer-debug preference.
+  - `launch_native_engine()` and `export_standalone_game()` raise the actionable missing-binary message; export copies the
+    binary under its canonical name and writes `PLAY_GAME.bat` with that name, so an exported standalone game works
+    even when the binary came from `engine/bin/` or `CODEFORGE_ENGINE_BIN` under a different filename.
+  - `trigger_engine_update()` checks `shutil.which("cargo")` synchronously before spawning its thread and returns
+    `status: "error"` pointing at rustup.rs or the GitHub Releases prebuilt when Rust is absent.
+  - No changes to `engine_status()`'s response shape (replay case `a24` preserved).
+- `rust/engine-bridge-rs/src/port.rs`: parity port of the same lookup (`ENGINE_BIN_ENV`, `engine_binary_name`,
+  `engine_bin_override`, `prebuilt_engine_candidates`, `find_engine_binary`, `engine_binary_missing_message_for`,
+  `engine_binary_missing_message`, `get_engine_binary`), export uses the canonical name, plus unit test
+  `prebuilt_binaries_win_and_no_toolchain_is_needed`.
+- `rust/engine-bridge-rs/tests/export_prebuilt.rs` (new): integration test that exports a game with only a prebuilt
+  binary (no `engine/target/`, no Cargo) and checks the copied binary, scenes/scripts/shaders, launcher, and the
+  missing-binary error.
+- `tests/test_engine_prebuilt.py` (new): 11 tests covering lookup priority, target fallback, env override forms,
+  no-toolchain export, launch args, update-without-cargo error, YAML contract of the workflow, and the archive README.
+
+### Why
+- Contributors without Rust installed (or CI without a compiled target) can download a release binary, drop it into
+  `engine/`, launch it and export standalone games. Tagging a release builds both platforms and attaches archives that
+  extract straight into `engine/`.
+
+### Verification
+- `python -m py_compile generators/engine_bridge.py tests/test_engine_prebuilt.py` -> OK.
+- `python -m pytest tests/test_engine_prebuilt.py tests/test_docs_media.py -q` -> 15 passed.
+- `cargo test --manifest-path rust/engine-bridge-rs/Cargo.toml --no-default-features --lib` -> 3 passed.
+- `cargo test --manifest-path rust/engine-bridge-rs/Cargo.toml --no-default-features --test export_prebuilt` -> 1 passed.
+- `cargo check --manifest-path rust/app/Cargo.toml` -> OK (1 pre-existing unused-import warning in `units/mod.rs`).
+- `engine/` unchanged this phase (no engine `cargo check` needed); workflow YAML validated by `yaml.safe_load` in the
+  new test.
 
 ## Phase 4 - Stdlib MCP server
 

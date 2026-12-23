@@ -1,0 +1,156 @@
+name: Engine Release
+
+# Builds the native CodeForge engine (Rust + Bevy) for Windows and Linux and attaches both archives to
+# a GitHub Release. Push a version tag such as `v0.3.0`, or start this workflow from the Actions tab
+# and enter the tag to publish. Archives extract into the Studio's `engine/` folder:
+#   codeforge-engine-windows-x86_64.zip  -> codeforge_engine.exe + assets/
+#   codeforge-engine-linux-x86_64.tar.gz -> codeforge_engine + assets/
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (for example v0.3.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: codeforge-engine-windows-x86_64.zip
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            archive: codeforge-engine-linux-x86_64.tar.gz
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine -> target
+          key: ${{ matrix.target }}
+
+      # Bevy on Linux needs ALSA, udev, X11, xkbcommon and Wayland development files to link.
+      - name: Install Linux audio, input and windowing libraries
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libudev-dev pkg-config libx11-dev libxkbcommon-dev libwayland-dev
+
+      - name: Verify the runner matches the target triple
+        shell: bash
+        run: |
+          host="$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')"
+          echo "rustc host: $host"
+          test "$host" = "${{ matrix.target }}"
+
+      - name: Build release engine
+        shell: bash
+        env:
+          CARGO_PROFILE_RELEASE_DEBUG: "0"
+        run: cargo build --release --locked --manifest-path engine/Cargo.toml
+
+      # Runs before any window or GPU init, so it proves the binary starts on a headless runner.
+      - name: Smoke test the built engine (WGSL validator, Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $out = & "engine/target/release/codeforge_engine.exe" --validate-wgsl "engine/assets/shaders/energy_shield.wgsl"
+          if ($LASTEXITCODE -ne 0) { Write-Error "Engine smoke test failed ($LASTEXITCODE): $out"; exit 1 }
+          Write-Output $out
+          if (-not (($out -join "`n") -match '"ok":\s*true')) { Write-Error "Unexpected validator output: $out"; exit 1 }
+
+      - name: Smoke test the built engine (WGSL validator, Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          out="$(./engine/target/release/codeforge_engine --validate-wgsl engine/assets/shaders/energy_shield.wgsl)"
+          echo "$out"
+          echo "$out" | grep -Eq '"ok":[[:space:]]*true'
+
+      - name: Package Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force stage, dist -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "stage/assets", "dist" | Out-Null
+          Copy-Item "engine/target/release/codeforge_engine.exe" "stage/codeforge_engine.exe"
+          Copy-Item "engine/assets/*" "stage/assets" -Recurse -Force
+          Copy-Item "engine/PREBUILT_README.txt" "stage/README.txt"
+          Compress-Archive -Path "stage/*" -DestinationPath "dist/${{ matrix.archive }}" -CompressionLevel Optimal
+          Get-Item "dist/${{ matrix.archive }}" | Select-Object Name, Length
+
+      - name: Package Linux archive
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          rm -rf stage dist
+          mkdir -p stage/assets dist
+          install -m 0755 engine/target/release/codeforge_engine stage/codeforge_engine
+          cp -R engine/assets/. stage/assets/
+          install -m 0644 engine/PREBUILT_README.txt stage/README.txt
+          tar --owner=0 --group=0 -C stage -czf "dist/${{ matrix.archive }}" .
+          ls -lh "dist/${{ matrix.archive }}"
+
+      - name: Upload engine archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archive }}
+          path: dist/${{ matrix.archive }}
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: github.event_name == 'push' || inputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download engine archives
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Show release assets
+        shell: bash
+        run: ls -lh dist
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: CodeForge Engine ${{ inputs.tag || github.ref_name }}
+          prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/codeforge-engine-windows-x86_64.zip
+            dist/codeforge-engine-linux-x86_64.tar.gz

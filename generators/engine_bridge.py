@@ -46,10 +46,58 @@ def _ensure_dirs() -> None:
         d.mkdir(parents=True, exist_ok=True)
 
 
+ENGINE_BIN_ENV = "CODEFORGE_ENGINE_BIN"
+
+
+def engine_binary_name() -> str:
+    """File name of the native engine binary on this platform."""
+    return "codeforge_engine.exe" if os.name == "nt" else "codeforge_engine"
+
+
+def _engine_bin_override() -> str:
+    return (os.environ.get(ENGINE_BIN_ENV) or "").strip().strip('"').strip("'")
+
+
+def _prebuilt_engine_candidates() -> List[Path]:
+    """Prebuilt binaries that need no Rust toolchain, in priority order.
+
+    `CODEFORGE_ENGINE_BIN` (a file, or the folder holding the binary) wins, then binaries dropped
+    straight into `engine/` (where a GitHub Release archive is extracted), `engine/bin/` and
+    `engine/prebuilt/`.
+    """
+    name = engine_binary_name()
+    out: List[Path] = []
+    override = _engine_bin_override()
+    if override:
+        p = Path(override).expanduser()
+        out.append(p / name if p.is_dir() else p)
+    out.extend([ENGINE_DIR / name, ENGINE_DIR / "bin" / name, ENGINE_DIR / "prebuilt" / name])
+    return out
+
+
+def _engine_binary_missing_message() -> str:
+    """Actionable error shown when no prebuilt or compiled engine binary exists."""
+    name = engine_binary_name()
+    override = _engine_bin_override()
+    hint = f" ({ENGINE_BIN_ENV}={override} does not point to a file)" if override else ""
+    return (
+        f"Native engine binary not found{hint}. Download a prebuilt {name} from the GitHub Releases page "
+        "and place it in engine/, set CODEFORGE_ENGINE_BIN to its path, or install Rust and run "
+        "`cargo build --release` in engine/."
+    )
+
+
 def get_engine_binary() -> Optional[Path]:
-    """The engine to run: the release build (optimised, much faster), unless a newer debug build exists
-    (so a fresh `cargo build` is never hidden behind a stale release binary)."""
-    name = "codeforge_engine.exe" if os.name == "nt" else "codeforge_engine"
+    """Locate the native engine binary without requiring Rust to be installed.
+
+    Prebuilt binaries win over local Cargo output, so exporting or launching a game works on machines
+    that never had rustup/cargo. When only `engine/target/` exists, the release build is used unless a
+    newer debug build exists (so a fresh `cargo build` is never hidden behind a stale release binary).
+    """
+    for p in _prebuilt_engine_candidates():
+        if p.is_file():
+            return p
+    name = engine_binary_name()
     found = [ENGINE_DIR / "target" / prof / name for prof in ("release", "debug")]
     found = [p for p in found if p.exists()]
     if not found:
@@ -706,7 +754,7 @@ def launch_native_engine(scene_name: str = "default_scene.json") -> Dict[str, An
     global _RUNNING_PROC
     exe = get_engine_binary()
     if not exe:
-        raise FileNotFoundError("Engine binary not built yet. Click Build Engine first.")
+        raise FileNotFoundError(_engine_binary_missing_message())
     stop_native_engine()
     sp = safe_resolve_under(_active_paths()["scenes"], _safe_name(scene_name, "default_scene.json"))
     _RUNNING_PROC = subprocess.Popen([str(exe), "--scene", str(sp)], cwd=str(ENGINE_DIR))
@@ -852,6 +900,13 @@ def trigger_engine_update(rebuild: bool = True) -> Dict[str, Any]:
     """Run `cargo update` + optional `cargo build` in a background thread so Studio stays responsive."""
     if _UPDATE_STATE.get("status") in ("updating", "rebuilding"):
         return get_update_status()
+    if not shutil.which("cargo"):
+        _UPDATE_STATE["status"] = "error"
+        _UPDATE_STATE["message"] = (
+            "Cargo (Rust) is not installed. Install Rust from https://rustup.rs and restart CodeForge, "
+            "or use a prebuilt engine binary from the GitHub Releases page."
+        )
+        return get_update_status()
 
     def _worker():
         try:
@@ -974,10 +1029,15 @@ def export_standalone_game(
     dest_dir: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Package the active workspace scene, Luau scripts, WGSL shaders, 3D models,
-    and native Rust/Bevy/Rapier3D runtime into a standalone playable folder."""
+    and native Rust/Bevy/Rapier3D runtime into a standalone playable folder.
+
+    A prebuilt binary (`CODEFORGE_ENGINE_BIN`, `engine/<binary>`, `engine/bin/<binary>`) is copied
+    straight into the export, so no Cargo, rustup or network access is needed at export time.
+    """
     exe = get_engine_binary()
     if not exe:
-        raise FileNotFoundError("Native engine binary not built yet.")
+        raise FileNotFoundError(_engine_binary_missing_message())
+    exe_name = engine_binary_name()
     paths = _active_paths()
     safe_game = _safe_name(game_name or Path(scene_name).stem, "codeforge_game")
     exp_dir = Path(dest_dir).resolve() if (dest_dir and str(dest_dir).strip()) else (BASE_DIR / "exports" / f"{safe_game}_standalone")
@@ -986,7 +1046,7 @@ def export_standalone_game(
         (exp_dir / sub).mkdir(parents=True, exist_ok=True)
 
     copied = 0
-    shutil.copy2(exe, exp_dir / exe.name)
+    shutil.copy2(exe, exp_dir / exe_name)
     copied += 1
 
     # Copy active workspace scenes, Lua scripts, WGSL shaders, and shared engine models/shaders
@@ -1029,7 +1089,7 @@ def export_standalone_game(
         fn += ".json"
     bat = exp_dir / "PLAY_GAME.bat"
     bat.write_text(
-        f'@echo off\r\ncd /d "%~dp0"\r\n"{exe.name}" --scene "scenes\\{fn}"\r\n',
+        f'@echo off\r\ncd /d "%~dp0"\r\n"{exe_name}" --scene "scenes\\{fn}"\r\n',
         encoding="utf-8",
     )
     return {"ok": True, "export_dir": str(exp_dir), "launcher": str(bat), "files_copied": copied}

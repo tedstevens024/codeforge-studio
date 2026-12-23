@@ -300,26 +300,84 @@ fn mtime_secs(p: &Path) -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
-/// Port of `get_engine_binary` (`generators/engine_bridge.py:49`).
-pub fn get_engine_binary() -> Result<Option<PathBuf>, String> {
-    let name = if cfg!(windows) {
+const ENGINE_BIN_ENV: &str = "CODEFORGE_ENGINE_BIN";
+
+fn engine_binary_name() -> &'static str {
+    if cfg!(windows) {
         "codeforge_engine.exe"
     } else {
         "codeforge_engine"
-    };
-    let eng = engine_dir();
+    }
+}
+
+fn engine_bin_override() -> Option<String> {
+    std::env::var(ENGINE_BIN_ENV)
+        .ok()
+        .map(|v| v.trim().trim_matches('"').trim_matches('\'').to_string())
+        .filter(|v| !v.is_empty())
+}
+
+/// Prebuilt binaries that need no Rust toolchain, in priority order (see Python
+/// `_prebuilt_engine_candidates`): `CODEFORGE_ENGINE_BIN` (file or folder), `engine/<binary>`,
+/// `engine/bin/<binary>`, `engine/prebuilt/<binary>`.
+fn prebuilt_engine_candidates(eng: &Path, override_bin: Option<&str>) -> Vec<PathBuf> {
+    let name = engine_binary_name();
+    let mut out = Vec::new();
+    if let Some(v) = override_bin {
+        let p = PathBuf::from(v);
+        out.push(if p.is_dir() { p.join(name) } else { p });
+    }
+    out.push(eng.join(name));
+    out.push(eng.join("bin").join(name));
+    out.push(eng.join("prebuilt").join(name));
+    out
+}
+
+/// The binary lookup shared by `get_engine_binary` and tests. Prebuilt binaries win over local
+/// Cargo output; when only `target/` exists, release is preferred unless a newer debug build exists.
+fn find_engine_binary(eng: &Path, override_bin: Option<&str>) -> Option<PathBuf> {
+    for p in prebuilt_engine_candidates(eng, override_bin) {
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    let name = engine_binary_name();
     let found: Vec<PathBuf> = ["release", "debug"]
         .into_iter()
         .map(|prof| eng.join("target").join(prof).join(name))
         .filter(|p| p.exists())
         .collect();
     if found.is_empty() {
-        return Ok(None);
+        return None;
     }
     if found.len() == 2 && mtime_secs(&found[1]) > mtime_secs(&found[0]) + 60.0 {
-        return Ok(Some(found[1].clone()));
+        return Some(found[1].clone());
     }
-    Ok(Some(found[0].clone()))
+    Some(found[0].clone())
+}
+
+fn engine_binary_missing_message_for(override_bin: Option<&str>) -> String {
+    let name = engine_binary_name();
+    let hint = match override_bin {
+        Some(v) => format!(" ({ENGINE_BIN_ENV}={v} does not point to a file)"),
+        None => String::new(),
+    };
+    format!(
+        "Native engine binary not found{hint}. Download a prebuilt {name} from the GitHub Releases page \
+         and place it in engine/, set CODEFORGE_ENGINE_BIN to its path, or install Rust and run \
+         `cargo build --release` in engine/."
+    )
+}
+
+/// Actionable error shown when no prebuilt or compiled engine binary exists (mirrors Python
+/// `_engine_binary_missing_message`).
+pub fn engine_binary_missing_message() -> String {
+    engine_binary_missing_message_for(engine_bin_override().as_deref())
+}
+
+/// Port of `get_engine_binary` (`generators/engine_bridge.py:90`).
+pub fn get_engine_binary() -> Result<Option<PathBuf>, String> {
+    Ok(find_engine_binary(&engine_dir(), engine_bin_override().as_deref()))
 }
 
 /// Port of `engine_status` (`generators/engine_bridge.py:62`).
@@ -1508,14 +1566,17 @@ pub fn list_spawnable_3d_assets(
     Ok(items)
 }
 
-/// Port of `export_standalone_game` (`generators/engine_bridge.py:971`).
+/// Port of `export_standalone_game` (`generators/engine_bridge.py:1026`).
 pub fn export_standalone_game(
     scene_name: String,
     game_name: String,
     dest_dir: Option<String>,
 ) -> Result<Value, String> {
     let Some(exe) = get_engine_binary()? else {
-        return Err("FileNotFoundError: Native engine binary not built yet.".to_string());
+        return Err(format!(
+            "FileNotFoundError: {}",
+            engine_binary_missing_message()
+        ));
     };
     let ap = active_paths();
     let stem = Path::new(&scene_name)
@@ -1546,10 +1607,7 @@ pub fn export_standalone_game(
         fs::create_dir_all(exp_dir.join(sub)).map_err(|e| format!("OSError: {e}"))?;
     }
     let mut copied = 0usize;
-    let exe_name = exe
-        .file_name()
-        .and_then(|s| s.to_str())
-        .unwrap_or("codeforge_engine.exe");
+    let exe_name = engine_binary_name();
     fs::copy(&exe, exp_dir.join(exe_name)).map_err(|e| format!("OSError: {e}"))?;
     copied += 1;
     for (src_dir, dst_sub) in [
@@ -1803,4 +1861,98 @@ pub fn export_web_game(
         "scripts": scripts.len(),
         "warnings": warnings,
     }))
+}
+
+#[cfg(test)]
+mod engine_binary_tests {
+    use super::*;
+
+    fn scratch_dir(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "codeforge-engine-binary-{tag}-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn touch(path: &Path, bytes: &[u8]) {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).unwrap();
+        }
+        fs::write(path, bytes).unwrap();
+    }
+
+    #[test]
+    fn prebuilt_binaries_win_and_no_toolchain_is_needed() {
+        let base = scratch_dir("lookup");
+        let eng = base.join("engine");
+        let name = engine_binary_name();
+
+        // Nothing installed yet: no binary, but an error message that says what to do.
+        assert_eq!(find_engine_binary(&eng, None), None);
+        let missing = engine_binary_missing_message_for(None);
+        assert!(missing.contains("Native engine binary not found"), "{missing}");
+        assert!(missing.contains("GitHub Releases"), "{missing}");
+        assert!(missing.contains("CODEFORGE_ENGINE_BIN"), "{missing}");
+        assert!(missing.contains("cargo build --release"), "{missing}");
+        assert!(missing.contains(name), "{missing}");
+
+        // Cargo output fallback: release wins unless debug is clearly newer.
+        let rel = eng.join("target").join("release").join(name);
+        let dbg = eng.join("target").join("debug").join(name);
+        touch(&rel, b"release");
+        assert_eq!(find_engine_binary(&eng, None), Some(rel.clone()));
+        touch(&dbg, b"debug");
+        let old = SystemTime::now() - std::time::Duration::from_secs(600);
+        fs::File::options()
+            .write(true)
+            .open(&rel)
+            .unwrap()
+            .set_modified(old)
+            .unwrap();
+        assert_eq!(find_engine_binary(&eng, None), Some(dbg));
+
+        // A prebuilt binary in engine/ beats every Cargo build.
+        let prebuilt = eng.join(name);
+        touch(&prebuilt, b"prebuilt");
+        assert_eq!(find_engine_binary(&eng, None), Some(prebuilt.clone()));
+
+        // engine/bin/<binary> and engine/prebuilt/<binary> are checked too.
+        fs::remove_file(&prebuilt).unwrap();
+        let in_bin = eng.join("bin").join(name);
+        touch(&in_bin, b"bin");
+        assert_eq!(find_engine_binary(&eng, None), Some(in_bin.clone()));
+        fs::remove_file(&in_bin).unwrap();
+        let in_prebuilt = eng.join("prebuilt").join(name);
+        touch(&in_prebuilt, b"prebuilt-dir");
+        assert_eq!(find_engine_binary(&eng, None), Some(in_prebuilt.clone()));
+
+        // CODEFORGE_ENGINE_BIN: a file path, then a folder holding the binary.
+        let custom = base.join("downloads").join("my_engine.exe");
+        touch(&custom, b"custom");
+        assert_eq!(
+            find_engine_binary(&eng, Some(custom.to_str().unwrap())),
+            Some(custom.clone())
+        );
+        let folder = base.join("release-folder");
+        let folder_bin = folder.join(name);
+        touch(&folder_bin, b"folder");
+        assert_eq!(
+            find_engine_binary(&eng, Some(folder.to_str().unwrap())),
+            Some(folder_bin)
+        );
+
+        // A stale override still falls through to the installed binary and explains itself.
+        let stale = base.join("missing-engine.exe");
+        let msg = engine_binary_missing_message_for(Some(stale.to_str().unwrap()));
+        assert!(msg.contains("does not point to a file"), "{msg}");
+        assert_eq!(
+            find_engine_binary(&eng, Some(stale.to_str().unwrap())),
+            Some(in_prebuilt)
+        );
+
+        let _ = fs::remove_dir_all(&base);
+    }
 }
