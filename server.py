@@ -1509,6 +1509,29 @@ def api_levels_export(name: str, req: LevelExportRequest):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
+class LevelToNativeRequest(BaseModel):
+    scene_name: Optional[str] = None   # default: <level>.json in the active workspace
+    write_script: bool = True          # false = scene geometry only, no Luau survival script
+
+
+@app.post("/api/levels/{name}/to-native")
+def api_levels_to_native(name: str, req: Optional[LevelToNativeRequest] = None):
+    """Phase 7: convert a Map Maker level into a native Bevy scene + Luau survival gameplay.
+
+    Writes scenes/<level>.json, scripts/<level>_survival.lua, assets/data/<level>_gameplay.json
+    and copies every referenced library asset into the active workspace's assets/ folder.
+    """
+    from generators.level_to_bevy import convert_level_to_bevy
+    body = req or LevelToNativeRequest()
+    try:
+        return convert_level_to_bevy(name, scene_name=body.scene_name, write_script=body.write_script,
+                                     output_dir=OUTPUT_DIR)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/api/animate/claymation/new")
 def api_claymation_new(req: ClaymationNewRequest):
     try:

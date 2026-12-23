@@ -788,6 +788,25 @@ $('btn-exp-go').onclick = async () => {
       `<br>Run <b>PLAY.bat</b> in that folder to play.`;
   } catch (e) { $('exp-result').textContent = 'Export failed: ' + e.message; }
 };
+// Phase 7: convert this map into a native Bevy scene + Luau survival gameplay script.
+$('btn-native').onclick = async () => {
+  if (!level) return;
+  if (dirty) { try { await save(); } catch (e) { toast('Save failed: ' + esc(e.message)); return; } }
+  const btn = $('btn-native');
+  btn.disabled = true;
+  toast('Converting to the native 3D engine…', 30000);
+  try {
+    const r = await api(`/api/levels/${encodeURIComponent(levelName)}/to-native`, { method: 'POST', body: JSON.stringify({}) });
+    let html = `🚀 <b>${esc(r.scene_file)}</b> written to the engine workspace — ${r.entity_count} entities` +
+      (r.script_file ? ` + <b>${esc(r.script_file)}</b> survival gameplay.` : '.');
+    if (r.copied_assets.length) html += `<br>${r.copied_assets.length} library file(s) copied into the workspace assets/ folder.`;
+    if (r.missing_assets.length) html += `<br><span style="color:var(--bad)">Missing library files: ${r.missing_assets.map(esc).join(', ')}</span>`;
+    if (r.warnings.length) html += `<br><span style="color:var(--acc)">Map problems: ${r.warnings.slice(0, 4).map(esc).join(' · ')}${r.warnings.length > 4 ? ` (+${r.warnings.length - 4} more)` : ''}</span>`;
+    html += `<br>Open it in the 3D Scene Editor, or run <code>codeforge_engine --scene scenes/${esc(r.scene_file)}</code>.`;
+    toast(html, 12000);
+  } catch (e) { toast('Native conversion failed: ' + esc(e.message), 6000); }
+  finally { btn.disabled = false; }
+};
 $('issues').onclick = () => {
   $('issue-list').innerHTML = issues.length ? issues.map((i, n) => `<div class="issue ${i.level}" data-n="${n}">${i.level === 'error' ? '⛔' : '⚠'} ${esc(i.message)}</div>`).join('') : '<div class="hint">No problems found. ▶ Play it!</div>';
   $('issue-list').querySelectorAll('.issue').forEach((d) => d.onclick = () => { const it = issues[+d.dataset.n]; if (it.object) { $('m-issues').style.display = 'none'; select(it.object); focusSelected(); } });

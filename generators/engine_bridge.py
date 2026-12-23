@@ -216,104 +216,35 @@ def add_asset_to_scene(
 
 
 def import_map_maker_level(level_name: str) -> Dict[str, Any]:
-    """Convert a CodeForge Map Maker level JSON into a playable Rust/Bevy/Rapier3D scene."""
-    _ensure_dirs()
-    levels_dir = Path(os.environ.get("CODEFORGE_LEVELS_DIR") or (BASE_DIR / "levels"))
-    fn = _safe_name(level_name)
-    if not fn.endswith(".json"):
-        fn += ".json"
-    lv_path = safe_resolve_under(levels_dir, fn)
-    if not lv_path.exists():
-        raise FileNotFoundError(f"Map Maker level not found: {fn}")
-    lv = json.loads(lv_path.read_text(encoding="utf-8"))
+    """Convert a CodeForge Map Maker level into a playable Rust/Bevy/Rapier3D scene.
 
-    entities: List[Dict[str, Any]] = []
-    settings = lv.get("settings") or {}
-    gsize = float(settings.get("ground_size") or 40.0)
-    entities.append({
-        "name": "map_ground",
-        "kind": "box",
-        "position": [0.0, -0.5, 0.0],
-        "rotation": [0.0, 0.0, 0.0],
-        "scale": [gsize, 1.0, gsize],
-        "color": [0.18, 0.2, 0.22, 1.0],
-        "physics": "static",
-        "shader": "standard",
-    })
+    Delegates to `generators.level_to_bevy.convert_level_to_bevy` (Phase 7): the current
+    `codeforge-level` format (objects[] with brush/asset/gameplay-entity types) is translated
+    into a SceneManifest plus a generated Luau survival script and gameplay metadata. Accepts
+    a bare level name or a file name ("my_map", "my_map.level.json", "my_map.json").
+    """
+    from .level_to_bevy import convert_level_to_bevy
 
-    for idx, b in enumerate(lv.get("brushes") or []):
-        pos = b.get("pos") or [0.0, 0.0, 0.0]
-        sz = b.get("size") or [1.0, 1.0, 1.0]
-        col = _hex_to_rgba(b.get("color") or "#5a6068")
-        entities.append({
-            "name": b.get("id") or f"brush_{idx}",
-            "kind": "box",
-            "position": [float(pos[0]), float(pos[1]) + float(sz[1]) * 0.5, float(pos[2])],
-            "rotation": [0.0, float(b.get("rot") or 0.0), 0.0],
-            "scale": [max(0.1, float(sz[0])), max(0.1, float(sz[1])), max(0.1, float(sz[2]))],
-            "color": col,
-            "physics": "static",
-            "shader": "standard",
-        })
-
-    for idx, it in enumerate(lv.get("items") or []):
-        pos = it.get("pos") or [0.0, 1.0, 0.0]
-        t = str(it.get("type") or "")
-        if t == "player_spawn":
-            entities.append({
-                "name": "player_spawn",
-                "kind": "player",
-                "position": [float(pos[0]), float(pos[1]) + 1.6, float(pos[2])],
-                "rotation": [0.0, float(it.get("rot") or 0.0), 0.0],
-                "scale": [1.0, 1.0, 1.0],
-                "physics": "character",
-            })
-        elif t == "lamp":
-            entities.append({
-                "name": it.get("id") or f"lamp_{idx}",
-                "kind": "point_light",
-                "position": [float(pos[0]), float(pos[1]) + 2.4, float(pos[2])],
-                "rotation": [0.0, 0.0, 0.0],
-                "scale": [1.0, 1.0, 1.0],
-                "color": _hex_to_rgba(it.get("color") or "#ffdca8"),
-                "physics": "none",
-            })
-
-    if not any(e["kind"] == "player" for e in entities):
-        entities.append({
-            "name": "player_spawn",
-            "kind": "player",
-            "position": [0.0, 1.8, 6.0],
-            "rotation": [0.0, 0.0, 0.0],
-            "scale": [1.0, 1.0, 1.0],
-            "physics": "character",
-        })
-
-    out_name = f"map_{lv_path.stem}.json"
-    scene_data = {
-        "name": f"Map: {lv.get('name') or lv_path.stem}",
-        "version": 1,
-        "gravity": [0.0, -9.81, 0.0],
-        "ambient_light": float(settings.get("ambient") or 0.45),
-        "sky_color": _hex_to_rgba(settings.get("sky_top") or "#101828")[:3],
-        "lua_scripts": ["scripts/game_rules.lua"],
-        "wgsl_shader": "shaders/codeforge_custom.wgsl",
-        "entities": entities,
+    name = str(level_name or "").strip()
+    lowered = name.lower()
+    if lowered.endswith(".level.json"):
+        name = name[: -len(".level.json")]
+    elif lowered.endswith(".json"):
+        name = name[: -len(".json")]
+    if name.lower().endswith(".level"):
+        name = name[: -len(".level")]
+    res = convert_level_to_bevy(name)
+    return {
+        "ok": True,
+        "scene_file": res["scene_file"],
+        "entity_count": res["entity_count"],
+        "scene": res["scene"],
+        "script_file": res.get("script_file"),
+        "gameplay_data": res.get("gameplay_data"),
+        "copied_assets": res.get("copied_assets", []),
+        "missing_assets": res.get("missing_assets", []),
+        "warnings": res.get("warnings", []),
     }
-    save_scene(out_name, scene_data)
-    return {"ok": True, "scene_file": out_name, "entity_count": len(entities), "scene": scene_data}
-
-
-def _hex_to_rgba(h: str) -> List[float]:
-    s = (h or "#808080").strip().lstrip("#")
-    if len(s) == 3:
-        s = "".join(c * 2 for c in s)
-    if len(s) != 6:
-        return [0.5, 0.5, 0.5, 1.0]
-    try:
-        return [int(s[0:2], 16) / 255.0, int(s[2:4], 16) / 255.0, int(s[4:6], 16) / 255.0, 1.0]
-    except ValueError:
-        return [0.5, 0.5, 0.5, 1.0]
 
 
 # ---------- Luau Scripts (The Rules & Mechanics) ----------

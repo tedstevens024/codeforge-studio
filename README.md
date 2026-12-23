@@ -143,17 +143,25 @@ The **🚀 Send to Native 3D Engine** button in Map Maker translates the open le
 companion Luau survival script:
 
 - **Input:** `levels/<name>.level.json` (the Map Maker `codeforge-level` format).
-- **Scene:** `scenes/<name>.json` matching the Rust engine's serde schema — brushes, assets/models, lights, PBR
-  textures, waves and gameplay entities such as spawn points, zombie windows, doors, wall buys, perks, the mystery box,
-  power, traps, ammo crates, exits and sounds.
+- **Scene:** `scenes/<name>.json` matching the Rust engine's serde schema — sun/sky/fog, ground, every brush shape
+  (walls, floors, ramps, stairs, cylinders, pillars), library `.glb` props with PBR textures, lamps (with flicker),
+  ambient sounds, closed buyable doors, and invisible markers for every gameplay entity.
+- **Gameplay data:** `assets/data/<name>_gameplay.json` — rules, zones, weapons, enemies and per-entity metadata the
+  script reads with `cf.load_json`. Every referenced library file is copied into the workspace `assets/` folder and
+  its paths rewritten for the engine.
 - **Script:** `scripts/<name>_survival.lua` using the real `cf.*` API documented in
-  [`skills/unified_engine.md`](skills/unified_engine.md) (wave spawning, door/zone unlocking, purchases, power, perks,
-  HUD and round flow).
+  [`skills/unified_engine.md`](skills/unified_engine.md): rounds with scaling zombie health, boarded zombie windows
+  with runner chance, chase pathfinding, hitscan shooting with spread/pellets/headshots, points and power-up drops,
+  buyable doors + zone unlocking, wall weapons, perks, mystery crate, power switch, overcharger, shock traps, ammo
+  crates, extraction win, health regen, second wind, HUD, game-over/victory and restart.
 - **Same converter from code:**
   - Python: `from generators.level_to_bevy import convert_level_to_bevy`
-  - CLI: `python cli.py convert-level blackwater_mill` (optional `--scene-name NAME`, `--no-script`)
-  - HTTP: `POST /api/levels/{name}/convert-to-bevy`
+  - CLI: `python cli.py to-bevy blackwater_mill` (optional `--scene NAME`, `--no-script`)
+  - HTTP: `POST /api/levels/{name}/to-native` (body `{}` or `{"write_script": false}`)
+  - Copilot: the `engine_import_map {level_name}` action
   - MCP: the `convert_level_to_bevy` tool (below)
+- Verified by `tests/test_level_to_bevy.py`, including a real engine `--headless-test` + `--lua-smoke` run of the
+  converted scene on a built starter map.
 
 ## MCP server (connect AI coding agents)
 
