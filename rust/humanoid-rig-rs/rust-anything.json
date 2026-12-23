@@ -1,0 +1,97 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "generators/humanoid_rig.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "humanoid-rig-rs",
+  "exports": [
+    {
+      "name": "load_sidecar_skeleton",
+      "file": "generators/humanoid_rig.py",
+      "line": 20,
+      "params": [
+        {
+          "name": "glb_path",
+          "ts_type": "pypath",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown> | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "fit_humanoid_skeleton",
+      "file": "generators/humanoid_rig.py",
+      "line": 36,
+      "params": [
+        {
+          "name": "positions",
+          "ts_type": "np.ndarray",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "preset",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"humanoid\""
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "is_humanoid36",
+      "file": "generators/humanoid_rig.py",
+      "line": 100,
+      "params": [
+        {
+          "name": "bone_names",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "compute_humanoid_skin_weights",
+      "file": "generators/humanoid_rig.py",
+      "line": 116,
+      "params": [
+        {
+          "name": "positions",
+          "ts_type": "np.ndarray",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "bones",
+          "ts_type": "Record<string, unknown>[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Tuple",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}
