@@ -31,11 +31,40 @@ Phases are committed separately on `master`.
 - Keep the repository root focused on runnable code and user-facing docs while preserving every loader and build path.
 
 ### Verification
-- See commit checks (python `py_compile`, `cargo check`, `git grep` for stale references).
+- `python -m py_compile generators/ai_copilot.py packaging/build_desktop.py tools/prepare_release.py` -> OK.
+- `load_ai_howto()` resolves `docs/dev/how to for ai.md` (plus `skills/`).
+- `cargo check --manifest-path rust/app/Cargo.toml` -> finished cleanly (1 pre-existing unused-import warning).
+- `cargo check --manifest-path engine/Cargo.toml` -> finished cleanly (1 pre-existing dead-code warning).
+- Commit `bebb4c0`.
 
 ## Phase 2 - README showcase and capture guide
 
-**Status:** pending.
+**Status:** complete.
+
+### What changed
+- `README.md`: added a showcase block directly under the title (animated overview GIF + 3-screenshot grid), plus
+  sections documenting all later phases: GitHub Actions engine releases and prebuilt-binary export fallback, the stdlib
+  MCP server and its tools, deterministic seeds / Lock Seed & Tweak / recipe versioning, Low-VRAM Mode (8GB GPU) and the
+  serialized GPU task queue, Map Maker -> native scene/Luau conversion, and the Rust backend front door.
+- `docs/media/`: checked in real (non-broken) labelled placeholder media at the exact capture paths:
+  `demo-overview.gif` (960x540, 5 frames), `studio-generator.png` (1600x900), `map-maker-survival.png` (1600x900),
+  `bevy-3d-editor.png` (1600x900).
+- `docs/media/CAPTURE_GUIDE.md`: describes each file, suggested dimensions, what each capture must show, how to record
+  the GIF and screenshots, privacy/cleanliness rules, and how to regenerate placeholders.
+- `tools/make_media_placeholders.py`: deterministic Pillow script that rebuilds the four labelled placeholders.
+- `tests/test_docs_media.py`: pytest guard that every README media reference exists, images are real/non-empty (GIF
+  animates), the capture guide lists all four files, README mentions every upgrade phase, and local Markdown links resolve.
+
+### Why
+- Give the repository visual proof with zero broken images before real screenshots are recorded, and make the new
+  capabilities discoverable from the README.
+
+### Verification
+- `python tools/make_media_placeholders.py` -> 4 files written (`demo-overview.gif` 405 KB, PNGs 101-119 KB).
+- Placeholder PNGs and GIF frames inspected visually; fixed top-bar button width handling, clipped labels, layout
+  overlaps and the editor scene geometry before committing.
+- `python -m py_compile tools/make_media_placeholders.py tests/test_docs_media.py` -> OK.
+- `python -m pytest tests/test_docs_media.py -q` -> 4 passed.
 
 ## Phase 3 - GitHub Actions engine releases + prebuilt binary export fallback
 
