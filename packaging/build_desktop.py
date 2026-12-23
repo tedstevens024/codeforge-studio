@@ -9,6 +9,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# AI Copilot manual lives under docs/dev/ in this layout; keep the root fallback for older trees.
+HOWTO = ROOT / "docs" / "dev" / "how to for ai.md"
+if not HOWTO.exists():
+    HOWTO = ROOT / "how to for ai.md"
+
 
 def build() -> None:
     if not shutil.which("pyinstaller"):
@@ -22,7 +27,7 @@ def build() -> None:
         "--name", "CodeForgeStudio",
         "--add-data", f"{ROOT / 'web'};web",
         "--add-data", f"{ROOT / 'skills'};skills",
-        "--add-data", f"{ROOT / 'how to for ai.md'};.",
+        "--add-data", f"{HOWTO};docs/dev",
         "--add-data", f"{ROOT / 'library'};library",
         str(ROOT / "server.py"),
     ]

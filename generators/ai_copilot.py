@@ -31,7 +31,8 @@ from .projects import create_or_update_project, load_projects
 from .local_ai import chat_completion, chat_completion_stream, check_tiel_status, load_ai_settings, load_generation_skills
 
 HOWTO_CANDIDATES = [
-    BASE_DIR / "how to for ai.md",
+    BASE_DIR / "docs" / "dev" / "how to for ai.md",
+    BASE_DIR / "how to for ai.md",  # legacy layout fallback
     BASE_DIR / "how to for ai",
     BASE_DIR / "how to for ai.txt",
 ]

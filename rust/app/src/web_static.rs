@@ -266,8 +266,17 @@ fn load_generation_skills() -> (String, String) {
 async fn api_ai_howto() -> Response {
     let mut text = "You are the AI Copilot for CodeForge Studio Pro (2D/3D/Audio procedural game asset studio).".to_string();
     let mut path = String::new();
-    for name in ["how to for ai.md", "how to for ai", "how to for ai.txt"] {
-        let p = base_dir().join(name);
+    let mut candidates: Vec<PathBuf> = ["how to for ai.md", "how to for ai", "how to for ai.txt"]
+        .iter()
+        .map(|name| base_dir().join("docs").join("dev").join(name))
+        .collect();
+    // Legacy layout fallback for older checkouts.
+    candidates.extend(
+        ["how to for ai.md", "how to for ai", "how to for ai.txt"]
+            .iter()
+            .map(|name| base_dir().join(name)),
+    );
+    for p in candidates {
         if p.is_file()
             && let Some(t) = read_text_ignore(&p)
         {

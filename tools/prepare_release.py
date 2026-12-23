@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Developer and agent notes: useful here, not for the public.
 EXCLUDE = {
+    # Legacy root locations, kept so an older tree is still scrubbed.
     "HANDOFF_CLAUDE.md",
     "HANDOFF_FOR_CLAUDE.md",
     "HANDOFF_NEON.md",
@@ -22,7 +23,7 @@ EXCLUDE = {
     "projects.json",
     "skills/learned_wins.json",
 }
-EXCLUDE_PREFIXES = ("workspaces/", "output/", "exports/", "levels/")
+EXCLUDE_PREFIXES = ("docs/dev/", "workspaces/", "output/", "exports/", "levels/")
 
 # Machine-specific text that must not ship.
 PERSONAL = [
