@@ -62,6 +62,7 @@ from generators.asset_library import (
     search_library,
 )
 from generators.character_forge import forge_character
+from generators.gpu_queue import get_gpu_queue_status, run_unload_hook
 from generators.job_queue import GLOBAL_JOB_QUEUE
 from generators.recipe_dsl import manifest_recipe_version, manifest_seed
 from generators.security import safe_asset_id, safe_resolve_under, verify_auth_token
@@ -308,6 +309,9 @@ class AISettingsRequest(BaseModel):
     online_references: Optional[bool] = None
     auto_compact: Optional[bool] = None
     context_size: Optional[int] = None
+    low_vram_mode: Optional[bool] = None
+    unload_webhook: Optional[str] = None
+    unload_command: Optional[str] = None
 
 
 class AITestRequest(BaseModel):
@@ -529,6 +533,23 @@ def api_ai_launch():
         return launch_tiel_server()
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+# --- GPU Task Queue + Low-VRAM Mode (8 GB GPUs) ---
+
+@app.get("/api/gpu-queue/status")
+def api_gpu_queue_status():
+    """Live GPU task queue: running task, waiting tasks, recent history, Low-VRAM flag and unload hook state."""
+    return get_gpu_queue_status()
+
+
+@app.post("/api/gpu-queue/unload")
+def api_gpu_queue_unload():
+    """Run the configured unload webhook / unload command right now (AI Settings > More options)."""
+    res = run_unload_hook(reason="manual")
+    if not res.get("configured"):
+        raise HTTPException(status_code=400, detail="No unload webhook or unload command is configured (AI Settings > More options).")
+    return res
 
 
 # --- Projects & Style Bible (#10, #21) ---

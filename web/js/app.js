@@ -63,6 +63,39 @@
       const sres = await fetch('/api/ai/settings');
       aiSettingsData = await sres.json();
       if (window.fillAISettingsForm) window.fillAISettingsForm(aiSettingsData);
+      pollGpuQueue();
+    }
+
+    async function pollGpuQueue(manual) {
+      const pill = document.getElementById('gpu-pill');
+      const txt = document.getElementById('gpu-status-text');
+      if (!pill || !txt) return;
+      try {
+        const r = await fetch('/api/gpu-queue/status');
+        if (!r.ok) return;
+        const d = await r.json();
+        const lv = d.low_vram_mode ? ' · Low-VRAM' : '';
+        const busy = !!d.busy;
+        const waiting = d.waiting || 0;
+        pill.classList.toggle('busy', busy || waiting > 0);
+        if (busy) {
+          txt.textContent = `GPU: ${d.active_task || 'busy'}${waiting ? ` (+${waiting} waiting)` : ''}${lv}`;
+          pill.title = `GPU queue running "${d.active_task || 'task'}" (${d.active_for_s || 0}s)` +
+            (waiting ? ` · ${waiting} waiting` : '') + (d.low_vram_mode ? ' · Low-VRAM Mode on' : '');
+        } else if (waiting > 0) {
+          txt.textContent = `GPU: ${waiting} waiting${lv}`;
+          pill.title = `${waiting} GPU task(s) waiting in the queue`;
+        } else {
+          txt.textContent = `GPU Queue: idle${lv}`;
+          pill.title = `GPU queue idle · ${d.total_served || 0} task(s) served` + (d.low_vram_mode ? ' · Low-VRAM Mode on' : '');
+        }
+        if (manual && typeof showToast === 'function') {
+          const last = d.unload && d.unload.last;
+          let msg = `GPU queue: ${d.total_served || 0} task(s) served, ${busy ? 'busy' : 'idle'}` + (d.low_vram_mode ? ' · Low-VRAM on' : '');
+          if (last) msg += ` · last unload ${last.ok ? 'ok' : 'failed'}`;
+          showToast(msg);
+        }
+      } catch (e) { /* keep the last shown state */ }
     }
 
     // applyProviderPreset / saveAISettings live in ai_connect.js
@@ -2204,7 +2237,7 @@
     window.loadAssets = loadAssets;
     document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendCopilotChat(); });
 
-    loadCodeTemplate('3d'); renderExampleChips('3d'); checkAI(); loadProjects().then(loadAssets);
+    loadCodeTemplate('3d'); renderExampleChips('3d'); checkAI(); pollGpuQueue(); setInterval(pollGpuQueue, 4000); loadProjects().then(loadAssets);
 
 // --- Phase A: Resizable Workspace Splitters ---
 function initSplitters() {

@@ -134,7 +134,8 @@ two jobs never fight for the same 8 GB of VRAM.
   what is running, what is waiting and whether the GPU is busy.
 - **Custom unload hook (optional).** Under **More options** in the AI modal you can enter an unload webhook URL or a
   local unload command (`unload_webhook`, `unload_command`). CodeForge calls it after a batch finishes, which is handy
-  for scripts that free VRAM or stop a backend you started yourself.
+  for scripts that free VRAM or stop a backend you started yourself. You can also run it by hand with
+  `POST /api/gpu-queue/unload`.
 
 ## Map Maker to native 3D engine
 

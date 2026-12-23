@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from .gpu_queue import gpu_slot
 from .mesh_builder import MeshBuilder
 from .rig_3d import read_glb_geometry
 from .sandbox import validate_python_ast
@@ -149,12 +150,13 @@ except Exception as e:
         script_path = Path(tf.name)
 
     try:
-        proc = subprocess.run(
-            [blender_exe, "--background", "--factory-startup", "--python", str(script_path)],
-            capture_output=True,
-            text=True,
-            timeout=timeout_sec,
-        )
+        with gpu_slot("Blender script"):
+            proc = subprocess.run(
+                [blender_exe, "--background", "--factory-startup", "--python", str(script_path)],
+                capture_output=True,
+                text=True,
+                timeout=timeout_sec,
+            )
         if not glb_path.exists():
             raise RuntimeError(f"Blender did not produce {glb_path.name}.\nSTDERR:\n{proc.stderr[-800:]}")
     finally:

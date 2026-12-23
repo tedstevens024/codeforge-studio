@@ -18,6 +18,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from .gpu_queue import gpu_slot
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 # CODEFORGE_AI_SETTINGS lets a test server use its own settings file instead of the real one.
@@ -147,7 +149,13 @@ SCAN_PORTS: List[Tuple[int, str]] = [
 _LEGACY_PROVIDER_KIND = {"tiel": "llamacpp", "bonsai": "llamacpp"}
 
 _SETTINGS_KEYS = ("active_provider", "url", "model", "api_key", "temperature", "launcher", "setup_done", "online_references",
-                  "auto_compact", "context_size")
+                  "auto_compact", "context_size", "low_vram_mode", "unload_webhook", "unload_command")
+
+
+def _as_bool(value: Any) -> bool:
+    if isinstance(value, str):
+        return value.strip().lower() in ("1", "true", "yes", "on")
+    return bool(value)
 
 
 def normalize_base_url(url: Optional[str]) -> str:
@@ -186,9 +194,17 @@ def load_ai_settings() -> Dict[str, Any]:
         # oldest conversation so prompt + answer fit the model. context_size 0 = ask the server (llama.cpp /props).
         "auto_compact": True,
         "context_size": 0,
+        # Low-VRAM Mode (8 GB GPUs): serialize GPU work through the GPU queue, lighter Blender bakes,
+        # Ollama `keep_alive: 0`. Optional unload hook fired after a GPU batch finishes.
+        "low_vram_mode": False,
+        "unload_webhook": "",
+        "unload_command": "",
     }
     out.update({k: v for k, v in cfg.items() if k in _SETTINGS_KEYS})
     out["url"] = normalize_base_url(out.get("url"))
+    out["low_vram_mode"] = _as_bool(out.get("low_vram_mode"))
+    out["unload_webhook"] = str(out.get("unload_webhook") or "").strip()
+    out["unload_command"] = str(out.get("unload_command") or "").strip()
     providers = {k: dict(v) for k, v in AI_PROVIDERS.items()}
     for k, v in (cfg.get("providers") or {}).items():  # keep presets a user saved in an older build
         if k not in providers and isinstance(v, dict) and v.get("url"):
@@ -202,6 +218,9 @@ def save_ai_settings(settings: Dict[str, Any]) -> Dict[str, Any]:
     cur.update({k: v for k, v in settings.items() if k in _SETTINGS_KEYS and v is not None})
     cur["url"] = normalize_base_url(cur.get("url"))
     cur["model"] = (cur.get("model") or "auto").strip() or "auto"
+    cur["low_vram_mode"] = _as_bool(cur.get("low_vram_mode"))
+    cur["unload_webhook"] = str(cur.get("unload_webhook") or "").strip()
+    cur["unload_command"] = str(cur.get("unload_command") or "").strip()
     stored = {k: cur[k] for k in _SETTINGS_KEYS if k in cur}
     SETTINGS_PATH.write_text(json.dumps(stored, indent=2), encoding="utf-8")
     _KIND_CACHE.clear()
@@ -238,6 +257,7 @@ def list_models(base_url: Optional[str] = None, api_key: Optional[str] = None, t
 _KIND_CACHE: Dict[str, str] = {}
 _MODEL_CACHE: Dict[str, str] = {}
 _NO_RESPONSE_FORMAT: set = set()  # servers that rejected response_format once
+_NO_KEEP_ALIVE: set = set()  # servers that rejected the Ollama keep_alive field once
 
 
 def detect_server_kind(base_url: str, timeout: float = 1.5) -> str:
@@ -410,8 +430,17 @@ def _build_payload(url: str, mdl: str, system_prompt: str, user_content: Any, te
     if json_mode and url not in _NO_RESPONSE_FORMAT:
         payload["response_format"] = {"type": "json_object"}
     # Thinking models (Qwen3 and others) write long <think> traces first; llama-server can switch that off.
-    if detect_server_kind(url) == "llamacpp":
+    kind = detect_server_kind(url)
+    if kind == "llamacpp":
         payload["chat_template_kwargs"] = {"enable_thinking": False}
+    # Low-VRAM Mode (8 GB GPUs): ask Ollama to unload the model from VRAM as soon as this request finishes.
+    if kind == "ollama" and url not in _NO_KEEP_ALIVE:
+        try:
+            low_vram = _as_bool(load_ai_settings().get("low_vram_mode"))
+        except Exception:
+            low_vram = False
+        if low_vram:
+            payload["keep_alive"] = 0
     return payload
 
 
@@ -483,6 +512,10 @@ def _strip_unsupported(url: str, payload: Dict[str, Any], err_body: str) -> bool
         payload.pop("chat_template_kwargs")
         _KIND_CACHE[url] = "openai"
         changed = True
+    if "keep_alive" in payload and ("keep_alive" in low or "keep" in low or "extra" in low or "unrecognized" in low or "unknown" in low):
+        payload.pop("keep_alive")
+        _NO_KEEP_ALIVE.add(url)
+        changed = True
     return changed
 
 
@@ -508,11 +541,13 @@ def chat_completion(
     if key:
         headers["Authorization"] = f"Bearer {key}"
 
-    # Requests go one at a time in FIFO order: most local servers run a single slot.
+    # Requests go one at a time in FIFO order: most local servers run a single slot. The GPU queue also
+    # serializes AI work with Blender bakes and engine launches (and fires the unload hook when it drains).
+    # Lock order: GPU slot first, then slot0.
     from .ai_memory import acquire_slot0
     loading_deadline = time.monotonic() + 180.0
     shrinks = 0
-    with acquire_slot0("chat_completion"):
+    with gpu_slot("Local AI chat"), acquire_slot0("chat_completion"):
         while True:
             req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
             try:
@@ -571,7 +606,7 @@ def chat_completion_stream(
     headers = {"Content-Type": "application/json"}
     if key:
         headers["Authorization"] = f"Bearer {key}"
-    with acquire_slot0("copilot_stream"):
+    with gpu_slot("Local AI stream"), acquire_slot0("copilot_stream"):
         for _attempt in range(4):
             req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
             try:

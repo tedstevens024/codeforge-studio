@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from .gpu_queue import gpu_slot
 from .security import get_output_dir, safe_asset_id, safe_resolve_under
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -602,7 +603,8 @@ def run_headless_check(scene_name: str = "default_scene.json") -> Dict[str, Any]
     if not exe:
         return {"ok": False, "error": "CodeForge Engine binary not built yet."}
     sp = safe_resolve_under(_active_paths()["scenes"], _safe_name(scene_name, "default_scene.json"))
-    r = subprocess.run([str(exe), "--scene", str(sp), "--headless-test"], capture_output=True, text=True, timeout=60, cwd=str(ENGINE_DIR))
+    with gpu_slot("Engine headless test"):
+        r = subprocess.run([str(exe), "--scene", str(sp), "--headless-test"], capture_output=True, text=True, timeout=60, cwd=str(ENGINE_DIR))
     lines = [ln for ln in (r.stdout or "").splitlines() if ln.strip().startswith("{")]
     if lines:
         return json.loads(lines[-1])
@@ -665,7 +667,8 @@ def run_lua_smoke(
     for m in mouse or []:
         cmd += ["--mouse", str(m)]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=180, cwd=str(ENGINE_DIR))
+        with gpu_slot("Engine Lua smoke"):
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=180, cwd=str(ENGINE_DIR))
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": "Lua smoke test timed out after 180 s (infinite loop in a script?)"}
     res = _last_json(r.stdout)
@@ -699,7 +702,8 @@ def screenshot_scene(
     for c in clicks or []:
         cmd += ["--click", str(c)]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=str(ENGINE_DIR))
+        with gpu_slot("Engine screenshot"):
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=str(ENGINE_DIR))
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": "Screenshot run timed out"}
     if not out.exists():
@@ -755,9 +759,11 @@ def launch_native_engine(scene_name: str = "default_scene.json") -> Dict[str, An
     exe = get_engine_binary()
     if not exe:
         raise FileNotFoundError(_engine_binary_missing_message())
-    stop_native_engine()
-    sp = safe_resolve_under(_active_paths()["scenes"], _safe_name(scene_name, "default_scene.json"))
-    _RUNNING_PROC = subprocess.Popen([str(exe), "--scene", str(sp)], cwd=str(ENGINE_DIR))
+    # Only the launch itself holds a GPU slot; the game window then runs on its own.
+    with gpu_slot("Native engine launch"):
+        stop_native_engine()
+        sp = safe_resolve_under(_active_paths()["scenes"], _safe_name(scene_name, "default_scene.json"))
+        _RUNNING_PROC = subprocess.Popen([str(exe), "--scene", str(sp)], cwd=str(ENGINE_DIR))
     return {"ok": True, "pid": _RUNNING_PROC.pid, "scene": sp.name}
 
 

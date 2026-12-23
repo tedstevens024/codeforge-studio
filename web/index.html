@@ -14,6 +14,7 @@
       <input type="hidden" id="project-select" value="all" />
       <div class="pill-status" id="ai-pill" onclick="checkAI()" style="cursor:pointer;" title="Click to refresh the local AI status"><span class="dot"></span><span id="ai-status-text">Checking AI...</span></div>
       <div class="pill-status" id="slot-pill" title="Live local LLM Slot 0 status"><span class="dot"></span><span id="slot-status-text">Slot: —</span></div>
+      <div class="pill-status" id="gpu-pill" onclick="pollGpuQueue(true)" style="cursor:pointer;" title="GPU task queue: local AI calls, Blender bakes and native engine launches run one at a time"><span class="dot"></span><span id="gpu-status-text">GPU Queue: —</span></div>
       <div class="pill-status" id="blender-pill"><span class="dot"></span><span id="blender-status-text">Blender</span></div>
     </div>
     <div class="tabs">
@@ -729,6 +730,10 @@
         <button class="btn btn-secondary btn-sm" type="button" onclick="aiRefreshModels()" title="List the models this server has">↻</button></span>
         <datalist id="ai-model-list"></datalist>
       </label>
+      <label class="aic-lbl" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:10px 0 8px;padding:8px 10px;border:1px solid #334155;border-radius:8px;background:rgba(245,158,11,0.06);" title="For 8 GB GPUs: one GPU job at a time through the GPU queue, lighter Blender bake settings (lower samples + 512px texture budget), and Ollama models unloaded after each request.">
+        <input id="ai-lowvram-in" type="checkbox" style="width:auto;margin:0;" />
+        <span><b>Low-VRAM Mode (8GB GPU)</b><br /><small style="color:var(--muted);">Serialize AI / Blender / engine GPU work one at a time, lighter Blender bakes, unload Ollama models after each request</small></span>
+      </label>
       <details class="aic-more">
         <summary>More options</summary>
         <label class="aic-lbl">API key (only if your server needs one) <input id="ai-key-in" type="password" autocomplete="off" /></label>
@@ -753,6 +758,10 @@
           </select></label>
         <button class="btn btn-secondary btn-sm" type="button" onclick="launchTiel()">▶ Launch AI server</button>
         <button class="btn btn-secondary btn-sm" type="button" onclick="closeModal('ai-modal');openSetupWizard()">Run the setup wizard again</button>
+        <label class="aic-lbl">Unload webhook URL (optional): POSTed after a GPU batch finishes
+          <input id="ai-unload-webhook-in" type="text" placeholder="http://127.0.0.1:9000/unload" /></label>
+        <label class="aic-lbl">Unload command (optional): local script run after a GPU batch finishes
+          <input id="ai-unload-command-in" type="text" placeholder="C:\path\to\free-vram.bat" /></label>
       </details>
       <div id="ai-test-status" class="aic-status"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">

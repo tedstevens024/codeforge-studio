@@ -15,11 +15,12 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from PIL import Image, ImageEnhance, ImageFilter
 
 from .blender_backend import detect_gpu_vram, find_blender_exe
+from .gpu_queue import gpu_slot, is_low_vram_mode
 from .prompt_parser import AssetSpec
 
 
@@ -45,6 +46,9 @@ C1 = [c / 255.0 for c in CFG["primary_color"]]
 C2 = [c / 255.0 for c in CFG["secondary_color"]]
 C3 = [c / 255.0 for c in CFG["accent_color"]]
 TEX_SIZE = int(CFG.get("tex_size", 1024))
+BAKE_SAMPLES = int(CFG.get("bake_samples", 16))
+AO_SAMPLES = int(CFG.get("ao_samples", 12))
+BAKE_MARGIN = int(CFG.get("bake_margin", 6))
 ADD_RIG_ANIM = bool(CFG.get("add_rig_anim", True))
 USE_GPU_BAKE = bool(CFG.get("use_gpu_bake", False))
 CUSTOM_BPY = CFG.get("custom_bpy", "")
@@ -145,7 +149,7 @@ def make_handcrafted_material(
 
     # AO crevice darkening
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
-    ao.samples = 12
+    ao.samples = AO_SAMPLES
     ao.inputs["Distance"].default_value = 0.24
     nt.links.new(mix_z.outputs["Result"], ao.inputs["Color"])
 
@@ -1629,9 +1633,9 @@ def bake_three_maps(obj):
                     continue
         except Exception:
             scene.cycles.device = "CPU"
-    scene.cycles.samples = 16
+    scene.cycles.samples = BAKE_SAMPLES
     scene.cycles.use_denoising = False
-    scene.render.bake.margin = 6
+    scene.render.bake.margin = BAKE_MARGIN
 
     def _bake_pass(name, filepath, bake_type, colorspace="sRGB"):
         img = bpy.data.images.new(name, width=TEX_SIZE, height=TEX_SIZE)
@@ -2072,6 +2076,37 @@ print("PS2_BLENDER_OK", len(main_obj.data.vertices), len(main_obj.data.polygons)
 '''
 
 
+def ps2_bake_settings(tex_size: int = 1024, low_vram: bool = False,
+                      vram_info: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Bake parameters for the PS2 Blender pipeline.
+
+    Low-VRAM Mode (8 GB GPUs) forces CPU baking with a smaller texture budget (<= 512px), fewer
+    Cycles/AO samples and a tighter bake margin so bakes stay inside 8 GB of VRAM/RAM. Without it,
+    the GPU bake is used only when VRAM was detected and is under 85% used (`usage_pct`).
+    """
+    info = vram_info if isinstance(vram_info, dict) else {}
+    pct = float(info.get("usage_pct", info.get("used_pct", 100.0)) or 0.0)
+    vram_ready = bool(info.get("detected") and not info.get("co_op_cpu_bake", True) and pct < 85.0)
+    size = max(512, min(1024, int(tex_size or 1024)))
+    if low_vram:
+        return {
+            "tex_size": min(size, 512),
+            "use_gpu_bake": False,
+            "bake_samples": 8,
+            "ao_samples": 6,
+            "bake_margin": 4,
+            "low_vram_mode": True,
+        }
+    return {
+        "tex_size": size,
+        "use_gpu_bake": vram_ready,
+        "bake_samples": 16,
+        "ao_samples": 12,
+        "bake_margin": 6,
+        "low_vram_mode": False,
+    }
+
+
 def generate_ps2_blender_asset(
     spec: AssetSpec,
     out_dir: Path,
@@ -2104,8 +2139,7 @@ def generate_ps2_blender_asset(
     rough_path = (out_dir / f"{slug}_ps2_rough.png").resolve()
 
     vram_info = detect_gpu_vram()
-    vram_pct = float(vram_info.get("used_pct", 100.0))
-    use_gpu_bake = bool(vram_info.get("detected") and not vram_info.get("co_op_cpu_bake", True) and vram_pct < 85.0)
+    bake = ps2_bake_settings(tex_size, low_vram=is_low_vram_mode(), vram_info=vram_info)
 
     cfg = {
         "out_glb": str(glb_path),
@@ -2119,10 +2153,14 @@ def generate_ps2_blender_asset(
         "primary_color": list(spec.primary_color),
         "secondary_color": list(spec.secondary_color),
         "accent_color": list(spec.accent_color),
-        "tex_size": max(512, min(1024, tex_size)),
+        "tex_size": bake["tex_size"],
+        "bake_samples": bake["bake_samples"],
+        "ao_samples": bake["ao_samples"],
+        "bake_margin": bake["bake_margin"],
         "ps2_retro": ps2_retro,
         "add_rig_anim": add_rig_anim,
-        "use_gpu_bake": use_gpu_bake,
+        "use_gpu_bake": bake["use_gpu_bake"],
+        "low_vram_mode": bake["low_vram_mode"],
         "custom_bpy": custom_bpy,
     }
 
@@ -2140,12 +2178,14 @@ def generate_ps2_blender_asset(
         except Exception:
             pass
     try:
-        proc = subprocess.run(
-            [blender_exe, "--background", "--factory-startup", "--python", str(script_path), "--", str(cfg_path)],
-            capture_output=True,
-            text=True,
-            timeout=timeout_sec,
-        )
+        # Blender runs one at a time through the GPU queue (Low-VRAM safe).
+        with gpu_slot("Blender PS2 bake"):
+            proc = subprocess.run(
+                [blender_exe, "--background", "--factory-startup", "--python", str(script_path), "--", str(cfg_path)],
+                capture_output=True,
+                text=True,
+                timeout=timeout_sec,
+            )
         if not glb_path.exists() or "PS2_BLENDER_OK" not in (proc.stdout or ""):
             # Put Blender's real Python error on the first line: it is what the AI retry and the
             # failure log see ("PS2 Blender pipeline failed." alone taught the model nothing).

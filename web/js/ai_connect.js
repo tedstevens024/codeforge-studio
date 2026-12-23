@@ -43,6 +43,9 @@
     if ($('ai-online-ref-in')) $('ai-online-ref-in').checked = settings.online_references !== false;
     if ($('ai-autocompact-in')) $('ai-autocompact-in').checked = settings.auto_compact !== false;
     if ($('ai-context-in')) $('ai-context-in').value = String(settings.context_size || 0);
+    if ($('ai-lowvram-in')) $('ai-lowvram-in').checked = settings.low_vram_mode === true;
+    if ($('ai-unload-webhook-in')) $('ai-unload-webhook-in').value = settings.unload_webhook || '';
+    if ($('ai-unload-command-in')) $('ai-unload-command-in').value = settings.unload_command || '';
     showHint();
   };
 
@@ -136,6 +139,9 @@
       online_references: $('ai-online-ref-in') ? $('ai-online-ref-in').checked : true,
       auto_compact: $('ai-autocompact-in') ? $('ai-autocompact-in').checked : true,
       context_size: $('ai-context-in') ? parseInt($('ai-context-in').value, 10) || 0 : 0,
+      low_vram_mode: $('ai-lowvram-in') ? $('ai-lowvram-in').checked : false,
+      unload_webhook: $('ai-unload-webhook-in') ? $('ai-unload-webhook-in').value.trim() : '',
+      unload_command: $('ai-unload-command-in') ? $('ai-unload-command-in').value.trim() : '',
     };
   }
 

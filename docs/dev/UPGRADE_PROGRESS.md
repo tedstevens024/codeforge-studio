@@ -216,7 +216,67 @@ Phases are committed separately on `master`.
 
 ## Phase 6 - Serialized GPU task queue + Low-VRAM mode
 
-**Status:** pending.
+**Status:** complete.
+
+### What changed
+- `generators/gpu_queue.py` (new, stdlib only):
+  - `GPUTaskQueue` FIFO queue: `slot(label)` context manager gives each ticket exclusive turn in arrival order;
+    new work waits for any in-flight unload hook so hooks never overlap a GPU task. `status()` reports `busy`,
+    `active_task`, `active_for_s`, `waiting`, `queued`, `queue_depth`, `total_served`, `recent` (last 12
+    `{task, seconds, waited_s, finished_at}`).
+  - Persistent daemon unload worker: after the queue drains (`drained` = all tickets served) it waits a debounce
+    window (`unload_idle_delay`, 0.25 s); new work inside the window cancels the pending hook and re-arms it when
+    the next batch drains, so one hook fires per drained batch (not per task). `unload_state()` ->
+    `{configured, webhook, command, running, last}`; `run_unload_now(reason)`, `wait_unload_idle(timeout)`.
+  - `run_unload_hooks(reason, webhook, command)`: never raises; webhook = HTTP POST JSON
+    `{event: "gpu_queue_idle", reason, timestamp}` (only `http://`/`https://`, proxy bypass via
+    `local_ai._urlopen` for local/LAN hosts, 10 s timeout, URL not echoed in result); command = `subprocess.run(
+    shell=True, timeout=30)`; combined `ok` is False if any configured hook fails.
+  - Module API: `GLOBAL_GPU_QUEUE`, `gpu_slot(label)`, `is_low_vram_mode()`, `get_gpu_queue_status()`
+    (adds `low_vram_mode` + `unload`), `run_unload_hook(reason)`.
+- `generators/local_ai.py`: settings keys + defaults/coercion for `low_vram_mode` (False), `unload_webhook`,
+  `unload_command`; `_NO_KEEP_ALIVE` cache; `_build_payload` adds `keep_alive: 0` only for `ollama` when
+  Low-VRAM Mode is on (never for llama.cpp / other servers); `_strip_unsupported` drops `keep_alive` on 400/422
+  and remembers the host; `chat_completion` / `chat_completion_stream` wrap their HTTP work in
+  `gpu_slot(...)` outermost, then `ai_memory.acquire_slot0(...)` (lock order GPU -> slot0).
+- `generators/ps2_blender.py`: `ps2_bake_settings(tex_size, low_vram, vram_info)` -> `{tex_size, use_gpu_bake,
+  bake_samples, ao_samples, bake_margin, low_vram_mode}` (Low-VRAM: 512 px max, CPU bake, 8/6/4; normal: 16/12/6
+  and GPU bake only when VRAM detected, not `co_op_cpu_bake`, `usage_pct < 85`); fixed `used_pct` -> `usage_pct`
+  bug (kept `used_pct` fallback); bpy script reads `BAKE_SAMPLES` / `AO_SAMPLES` / `BAKE_MARGIN` from CFG;
+  Blender run wrapped in `gpu_slot("Blender PS2 bake")`.
+- `generators/blender_backend.py`: `run_blender_script` subprocess wrapped in `gpu_slot("Blender script")`.
+- `generators/engine_bridge.py`: GPU slots around the leaf launches/checks only: `run_headless_check`
+  ("Engine headless test"), `run_lua_smoke` ("Engine Lua smoke"), `screenshot_scene` ("Engine screenshot"),
+  `launch_native_engine` ("Native engine launch" - stop + Popen only; the game window runs on its own).
+  `engine_status()` schema and the old "CodeForge Engine binary not built yet." strings are unchanged.
+- `server.py`: `AISettingsRequest` accepts `low_vram_mode`, `unload_webhook`, `unload_command`;
+  `GET /api/gpu-queue/status`; `POST /api/gpu-queue/unload` (400 when no hook is configured).
+- Web UI: top-bar `#gpu-pill` / `#gpu-status-text` pill (click = poll + toast; busy styling `.pill-status.busy`),
+  `pollGpuQueue()` called from `checkAI()` and every 4 s; AI modal gets a visible "Low-VRAM Mode (8GB GPU)"
+  checkbox (`#ai-lowvram-in`) and, under **More options**, unload webhook + unload command inputs
+  (`#ai-unload-webhook-in`, `#ai-unload-command-in`) filled/saved by `ai_connect.js`.
+- `README.md`: documents `POST /api/gpu-queue/unload`.
+- `tests/test_gpu_queue.py` (new, 14 tests): FIFO order + status while blocked; status shape; settings persistence
+  (coercion, legacy file, API); fake Ollama/llama.cpp server verifying `keep_alive: 0` only for Low-VRAM Ollama
+  (chat + stream), rejection fallback, llama.cpp `chat_template_kwargs`; `ps2_bake_settings` matrix + script
+  constants; PS2 Blender cfg + GPU slot (low-VRAM and normal); `blender_backend` GPU slot; engine bridge slots for
+  headless/Lua/smoke/screenshot/launch/stop; unload hook batch-once + marker command + webhook payload; debounce
+  reset on new work; `run_unload_hooks` validation; global queue auto hook + `/api/gpu-queue/*` + `/api/ai/settings`
+  round trip; static UI wiring.
+
+### Why
+- On 8 GB GPUs a local LLM, a Blender bake and a native engine run at the same time exhaust VRAM and crash.
+  Serializing every heavy leaf task through one queue, lightening bakes and unloading Ollama after each request
+  keeps the whole Studio usable on 8 GB cards, with an optional user hook to free VRAM after a batch.
+
+### Verification
+- `python -m py_compile generators/gpu_queue.py generators/local_ai.py generators/blender_backend.py generators/ps2_blender.py generators/engine_bridge.py server.py` -> OK.
+- `node --check web/js/app.js web/js/ai_connect.js web/js/scene_composer.js` -> OK.
+- `python -m pytest tests/test_gpu_queue.py -q` -> 14 passed.
+- `python tests/test_local_ai.py` -> 19 checks passed.
+- `python -m pytest tests/test_gpu_queue.py tests/test_seed_recipe_version.py tests/test_docs_media.py tests/test_mcp_server.py tests/test_phase_a.py -q` -> 34 passed.
+- `python -m pytest tests/test_generator.py tests/test_phase_a.py tests/test_phase_b.py tests/test_level_studio.py tests/test_docs_media.py tests/test_mcp_server.py tests/test_engine_prebuilt.py tests/test_all_6_upgrades.py -q` -> 24 passed.
+- `python tests/test_web_export.py` -> all passed; `python tests/test_phase_c.py` -> passed 100%.
 
 ## Phase 7 - Map Maker -> native Bevy scene/Luau converter
 
