@@ -280,8 +280,139 @@ Phases are committed separately on `master`.
 
 ## Phase 7 - Map Maker -> native Bevy scene/Luau converter
 
-**Status:** pending.
+**Status:** complete (resumed and finished 2026-12-23 after the previous session ran out of usage; Phases 1-6 re-verified first: 36/36 tests green).
+
+### Audit findings before resuming
+- No Phase 7 code existed on disk (working tree clean at the Phase 6 commit); `tools/mcp_server.py` already
+  delegates `convert_level_to_bevy` to `generators.level_to_bevy.convert_level_to_bevy` (lazy import), so that
+  MCP tool currently fails at call time until this module exists.
+- The pre-existing `engine_bridge.import_map_maker_level()` reads an OBSOLETE level format (`brushes`/`items`
+  top-level keys) while the Map Maker has written `objects[]` (`type: brush|asset|<gameplay entity>`) since
+  `codeforge-level` v1, and it emits engine-invalid `kind:"player"` / `physics:"character"` entities. The engine
+  only supports `physics: static|dynamic|kinematic|none` and has no scene `kind:"player"` - the player must come
+  from `cf.spawn_controller` in the Luau script. It is rewired to delegate to the new converter.
+
+### Design (implements the Phase 7 spec)
+- New `generators/level_to_bevy.py` - single entry point `convert_level_to_bevy(level_name, scene_name=None,
+  write_script=True, output_dir=None, workspace_root=None)` used by the Python API, the server endpoint,
+  `cli.py to-bevy`, the MCP server and (via delegation) `engine_bridge.import_map_maker_level`.
+- Writes into the ACTIVE workspace (or an explicit `workspace_root` for tests):
+  - `scenes/<level>.json` - a `SceneManifest` matching `engine/src/scene.rs`: sun/moon directional light,
+    ambient/sky/fog/exposure mapped from level settings (`light_units:"three"` so Map Maker light numbers mean
+    the same as the browser runtime), ground plane-box, every brush shape (box/wall/floor bottom-aligned at
+    `pos.y`; cylinder/pillar via `radius`+`height`; ramp as a rotated slab whose top face matches the browser
+    wedge slope; stairs as `max(2, round(h/0.2))` step boxes rising toward local +Z), library `.glb` props
+    (`fit_height`/`ground`), lamps as `point_light` (browser `LAMP_SCALE` x10), ambient `sound` entities as
+    looping `audio_source`s, closed buyable doors as visuals+static colliders, and `empty`+`tags` markers for
+    every gameplay entity.
+  - `scripts/<level>_survival.lua` - generated from `generators/templates/survival_gamemode.luau`: the full
+    wave-survival game (rounds, zombie spawning through boarded windows with runner chance from
+    `run_from_round`, chase/pathfinding, hitscan shooting with spread/pellets/headshots, points, drops
+    (ammo/one-shot/double cash/shockwave), buyable doors + zone activation, wall weapons (half price ammo when
+    owned), perks (iron_hide 250 HP etc.), mystery crate roll, power switch (lights x1.6, ambient x1.4),
+    overcharger (damage x2), shock traps, ammo crates, extraction win, health regen after 4 s, second-wind
+    revive, HUD + game-over/victory screens, R to restart) using only the documented cf.* Luau API.
+  - `assets/data/<level>_gameplay.json` - entity metadata the script reads via `cf.load_json` (rules, zones,
+    weapons, enemies, spawn point, per-type entity lists with scene entity names).
+  - `assets/{models,textures,audio}/` - every referenced `/output/...` or asset-source `.glb/.png/.wav` copied
+    from the Studio library and rewritten to engine-relative paths.
+- `server.py`: `POST /api/levels/{name}/to-native`. `cli.py`: `to-bevy <level>` command.
+  `web/levels.html` + `web/js/level_editor.js`: "Send to Native 3D Engine" button.
+- `tests/test_level_to_bevy.py`: schema-mirror validation parsed from `engine/src/scene.rs` field names,
+  full-conversion golden checks (every brush shape, all entity types, asset copying, determinism), MCP tool
+  round trip, endpoint test, and - when `engine/target/release/codeforge_engine.exe` exists - real
+  `--validate-lua` + `--headless-test` + `--lua-smoke 300` verification of the emitted scene and script.
+
+### What was implemented (resumed session)
+- `generators/level_to_bevy.py` (new): `convert_level_to_bevy()` + `_AssetCopier` (library URL -> workspace
+  `assets/{models,textures,audio}` copies with collision-safe naming), brush conversion for all 7 shapes
+  (bottom-aligned boxes, cylinder/pillar via `radius`+`height`, ramp as a rotated slab whose top face matches the
+  browser wedge slope, stairs as `max(2, round(h/0.2))` step boxes rising toward local +Z), props with
+  `fit_height`/`ground`, lamps (`LAMP_SCALE` x10, three light units), `audio_source` ambience, closed doors as
+  scene visuals + static colliders, `empty`+`tags` markers for the 9 script-owned gameplay types, sun from
+  elevation/azimuth, ground with texture tiling, and the gameplay metadata document.
+- `generators/templates/survival_gamemode.luau` (new, ~900 lines): the generated wave-survival game. Faithful
+  port of `web/js/engine/cf_runtime.js` semantics: round math (`zombies_base + per_round*(round-1)`, spawn cadence
+  `max(0.35, 2.2 - round*0.12)`, runner chance `min(0.85, 0.15*(round-run_from+1))`), zombie window -> inside ->
+  chase state machine with `cf.find_path` + raycast wall-slide, boards knocked off per spawn, hitscan shooting
+  (spread/pellets/headshot via raycast `part`, blood particles, `cf.weapon_kick`, hitmarker), 4 drop types
+  (ammo/one-shot/double cash/shockwave), the full `interact()` table (doors+zones, half-price wall-buy ammo,
+  perks incl. iron_hide 250 HP + fleet_foot controller speed, mystery crate 3 s roll, power switch with lights
+  x1.6 + ambient x1.4, overcharger damage x2 with 3 s animation, traps 80 dps + sparks + cooldown, ammo refill,
+  extraction win), health regen after 4 s at 60 hp/s, second-wind revive, cf.ui HUD (points/round/ammo/health bar/
+  prompt/messages/power/perks), game-over + victory overlays, and a full data-driven `resetGame()` on R.
+- `engine_bridge.import_map_maker_level` rewired to delegate (accepts `name`, `name.level.json`, `name.json`);
+  the obsolete-format implementation and its dead `_hex_to_rgba` helper were removed.
+- `server.py`: `POST /api/levels/{name}/to-native` (`LevelToNativeRequest {scene_name?, write_script?}`).
+- `cli.py`: `python cli.py to-bevy <level> [--scene NAME] [--no-script]`.
+- `web/levels.html` + `web/js/level_editor.js`: "🚀 Send to Native 3D Engine" toolbar button (saves first when
+  dirty, posts to the endpoint, toasts scene/script/entity/asset counts + warnings + how to launch).
+- README "Map Maker to native 3D engine" section corrected to the implemented commands/endpoint.
+
+### Bugs found and fixed during verification (real-engine loop)
+1. Luau: missing `end` in `fmt()` and `{...}[kind]` table-literal indexing (needs a named local) - caught by
+   `codeforge_engine --validate-lua`.
+2. **`local function on_start/on_update` are invisible to the engine** - it fetches them from the Lua globals
+   (`lua.globals().get("on_start")`); the first smoke run therefore executed nothing (`commands:{}`). Fixed by
+   declaring them global. This is the key integration lesson for all generated scripts.
+3. `lightsData` accumulated duplicates on restart; trap cooldown read another trap's field; drop pickup loop
+   double-despawned; `spawnZombie` lacked the spawner back-reference for the window->inside transition;
+   forward-referenced locals (`damagePlayer`, `spawnDrop`, `buildWorld`) needed pre-declaration.
+
+### Verification
+- `python -m py_compile generators/level_to_bevy.py generators/engine_bridge.py server.py cli.py tests/test_level_to_bevy.py` -> OK.
+- `node --check web/js/level_editor.js` -> OK.
+- `python -m pytest tests/test_level_to_bevy.py -q` -> **9 passed** (incl. the real-engine test).
+- Real engine on a built starter map (`new_level("starter", rooms=3, seed=7)`): `--validate-lua` ok;
+  `--headless-test` ok (65 scene entities, script loaded); `--lua-smoke 420` ok with
+  `commands: {spawn: 49, spawn_controller: 1, set_position: 235, set_rotation_y: 235, set_light: 106, ui: 4669}`,
+  `entities_alive: 112`, `errors: []`, `missing_assets: []`, and visible HUD text
+  (`POINTS 500`, `ROUND 1`, `8 / 80`, `M9 Sidearm`, `POWER OFF`, shock-trap prompt).
+- Regression: `pytest tests/test_codeforge_engine.py tests/test_mcp_server.py tests/test_level_studio.py
+  tests/test_all_6_upgrades.py tests/test_phase_a.py tests/test_phase_b.py -q` -> 17 passed, 1 skipped;
+  `python tests/test_web_export.py` + `python tests/test_phase_c.py` -> all passed (both are script-style, not pytest).
+- Note: `tests/test_web_export.py` / `tests/test_phase_c.py` call `sys.exit()` at module level, so a plain
+  `pytest tests/` collection crashes on them (pre-existing); run those two with `python`.
 
 ## Phase 8 - Rust backend parity
 
-**Status:** pending.
+**Status:** complete (scoped: front-door parity + audit tooling + warning cleanup; the multi-week 0%-fallback
+generator port stays tracked in `docs/dev/PORT_STATUS.md`).
+
+### Audit before editing
+- `rust/app` is an axum front door: native handlers (web_static + core_reads + units) merge into one router whose
+  `.fallback(original::proxy)` forwards everything else to the Python server it starts on a free port; the auth
+  middleware 404s any path missing from the GENERATED `rust/app/src/py_routes.rs` table before routing.
+- **Parity bug found:** `py_routes.rs` was generated before Phases 6-7 added their endpoints, so under
+  `START_CODEFORGE_RUST.bat` the Studio's 4-second GPU-pill poll (`/api/gpu-queue/status`), `/api/gpu-queue/unload`
+  and the new `/api/levels/{name}/to-native` were 404'd instead of proxied.
+- `/api/engine/scene/import-map` is NOT natively wired (engine-bridge-rs has no `import_map_maker_level`), so the
+  copilot's `engine_import_map` action reaches the new Python converter even under the Rust front door.
+- No WebSocket routes exist in server.py (the two SSE streams are plain GET routes, covered by the proxy).
+  Static handlers (`/`, `/levels`, `/engine-editor`, `/static/*`, `/output/*`, `/play-web/*`) are native in
+  `web_static.rs` and serve the live `web/` files, so the new Map Maker button works there too.
+
+### What changed
+- `rust/app/src/py_routes.rs`: regenerated with `python rust/port_tools/gen_py_routes.py` (159 -> 162 routes;
+  adds the three endpoints above).
+- `rust/port_tools/audit_route_parity.py` (new): reusable route-by-route audit - server.py routes vs native Rust
+  handlers vs the generated table; fails when the table is stale. Result: **162 routes = 70 native + 92 proxied,
+  table OK**.
+- `rust/app/src/units/mod.rs`: removed unused `delete`/`put` imports (the pre-existing warning Phase 1 noted).
+- `engine/src/lua_runtime.rs`: removed the never-read `std_modules` field (the pre-existing dead-code warning).
+
+### Verification
+- `cargo check --manifest-path rust/app/Cargo.toml` -> Finished, **0 warnings**.
+- `cargo check --manifest-path engine/Cargo.toml` -> Finished, **0 warnings**.
+- `cargo test --manifest-path rust/engine-bridge-rs/Cargo.toml` -> 3 lib + 1 integration (export_prebuilt) passed.
+- `cargo test --manifest-path engine/Cargo.toml` -> 4 passed, 0 failed.
+- `python rust/port_tools/audit_route_parity.py` -> PARITY TABLE OK (162/162 covered, 70 native, 92 proxied).
+- No recorded HTTP case covers the three new endpoints (`rust/app-cases/http` = 150 cases, none matching), so the
+  replay suite is unaffected by the Python-side changes.
+
+### Final Verification Checklist (run 2026-12-23)
+- Python: `py_compile` on every edited file OK; `pytest tests/test_level_to_bevy.py` 9/9; Phase 1-6 suites
+  (docs/media, engine_prebuilt, seed_recipe, gpu_queue, all_6_upgrades, codeforge_engine, mcp_server, level_studio,
+  phase_a/b) 53 passed + 1 skipped; `python tests/test_web_export.py` + `test_phase_c.py` all passed.
+- Rust: cargo check rust/app + engine warning-free; engine-bridge-rs tests 4/4; engine cargo test below.
+- `git status`: only intentional changes (see commit); no stray temp files (tests use system temp dirs).

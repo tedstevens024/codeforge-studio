@@ -340,7 +340,6 @@ pub struct LuaRuntime {
     lua: Lua,
     script_path: PathBuf,
     last_modified: Option<SystemTime>,
-    std_modules: HashSet<String>,
     pub shared: Arc<Mutex<LuaSharedState>>,
 }
 
@@ -744,8 +743,7 @@ impl LuaRuntime {
         Self::install_json(&lua, asset_root)?;
         // `require "weapons"` / `require("./weapons")` loads scripts/weapons.lua (or .luau) next to the main script.
         Self::install_require(&lua, script_path.parent().map(Path::to_path_buf).unwrap_or_default())?;
-        let std_modules = HashSet::new();
-        let mut rt = Self { lua, script_path, last_modified: None, std_modules, shared };
+        let mut rt = Self { lua, script_path, last_modified: None, shared };
         rt.load_script()?;
         Ok(rt)
     }

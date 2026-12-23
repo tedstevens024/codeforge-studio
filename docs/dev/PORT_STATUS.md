@@ -108,6 +108,19 @@ Python details that matter (all handled in workspaces-rs / codeforge-web, reuse 
 
 ## Now
 
+**PARITY CHECKPOINT (2026-12-23, after the 8-phase upgrade in `docs/dev/UPGRADE_PROGRESS.md`):** the Rust front
+door has full FUNCTIONAL parity with the Python server — every one of the 162 server.py routes answers under
+`START_CODEFORGE_RUST.bat` (70 native Rust handlers + 92 proxied to the Python child), and unknown paths get
+FastAPI's 404. Run `python rust/port_tools/audit_route_parity.py` after ANY server.py route change: it fails when
+`rust/app/src/py_routes.rs` is stale (it was stale for the Phase 6-7 endpoints `/api/gpu-queue/status`,
+`/api/gpu-queue/unload`, `/api/levels/{name}/to-native` — regenerated; those three are proxied, not natively
+ported, because they need the Python generators/queue state). `/api/engine/scene/import-map` is not natively wired,
+so the copilot's `engine_import_map` reaches the new Phase 7 converter (`generators/level_to_bevy.py`) under both
+launchers. No WebSocket routes exist; SSE streams are plain GET routes (proxied). Static pages are native
+(`web_static.rs`) and serve the live `web/` files. cargo check is warning-free in `rust/app` and `engine/`
+(fixed: unused `delete`/`put` imports in `units/mod.rs`, dead `std_modules` field in `lua_runtime.rs`).
+The 92 proxied routes are the remaining 1:1-port work (42 generator modules, ~20,900 lines) tracked below.
+
 **DECIDED 2026-12-09 (user: "whatever is best for PS3-level game development"):** generated PNG/GLB/WAV files are
 compared by decoded content (pixels, GLB structure + accessor data, audio samples), not by file bytes. ADR:
 `D:\vault 1 game stuff\ADR\ADR-020-codeforge-port-compare-decoded-assets.md`. The user also said: keep porting until
@@ -192,3 +205,4 @@ Next, in order:
 - 2026-12-10 Claude: unit 17 asset_qa gated (1121/1121, held-out 122/122) on 40 real asset folders copied to rust/state/qa_assets (ignored; rebuild with port_tools/inputs_asset_qa.py) plus synthetic GLBs. lib.rs hand patch to redo after `refresh`: qa_glb defaults archetype/prompt/require_rig=None (the port takes Option<Value>, as Python accepts None there). pil.rs gained Img::decode_png(bytes). variants moved after pipeline.
 - 2026-12-10 Claude: unit 18 glb_tools gated (108/108 non-rewriting cases, --count 0, --held-out-cases 0 per RULES); the rewrite path is checked by `python rust/port_tools/check_glb_tools.py` = 220/220 decoded-identical (ADR-020: same JSON except offsets/lengths, same pixels, same other views; bytes_after differs because PNG bytes differ). Known gap: images labelled image/jpeg return NotImplementedError (no generated GLB embeds JPEG). lib.rs hand patch to redo after `refresh`: ORIGINAL_PACKAGES += "struct", "json". pyjson gained dumps_compact_ascii; pil.rs gained encode_png.
 - 2026-12-10 Claude: unit 19 humanoid_body gated (1459/1459, held-out 373/373): tube_mesh float32 meshes, joints, finger points and the 36-bone skeleton bit-exact. add_tube/build_humanoid_body/ground_body stay with mesh_builder (they take a MeshBuilder). New shared nd.rs np_encode/np_decode/bridged_number ($numpy values). Recorder input files cannot carry $numpy (the original receives a dict): pass arrays as lists. Hand patches to redo after `refresh`: `python rust/port_tools/patch_pyconv_numpy.py rust/humanoid-body-rs`, and lib.rs signatures style=None and tube_mesh(segments=None, rings=None, flat=None, thin=None, cap_a=None, cap_b=None).
+- 2026-12-23 Qwen4 (8-phase upgrade session): parity checkpoint - regenerated py_routes.rs (159->162; the Phase 6-7 endpoints /api/gpu-queue/status, /api/gpu-queue/unload, /api/levels/{name}/to-native were 404'd under the Rust front door because the generated table predated them), added rust/port_tools/audit_route_parity.py (162 routes = 70 native + 92 proxied, table OK), fixed both pre-existing warnings (units/mod.rs unused delete/put; engine lua_runtime.rs dead std_modules field). cargo check rust/app + engine warning-free; engine-bridge-rs cargo test 4/4. Phase 7 converter (generators/level_to_bevy.py + templates/survival_gamemode.luau) verified against the real engine (--validate-lua, --headless-test, --lua-smoke 420: HUD live, ROUND 1, zero errors). Details: docs/dev/UPGRADE_PROGRESS.md.
